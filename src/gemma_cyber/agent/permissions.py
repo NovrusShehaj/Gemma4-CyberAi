@@ -50,6 +50,7 @@ __all__ = [
     "PermissionGuard",
     "is_blocked_network_host",
     "is_sensitive_path",
+    "is_sensitive_relative_path",
 ]
 
 
@@ -112,6 +113,24 @@ def is_sensitive_path(path: Path | str, *, workspace_root: Path | None = None) -
         for reserved in SENSITIVE_RELATIVE_PATHS:
             if rel == reserved:
                 return f"agent-config:{reserved}"
+    return None
+
+
+def is_sensitive_relative_path(rel_path: str) -> str | None:
+    """:func:`is_sensitive_path` for a *workspace-relative* path.
+
+    For tools that enumerate files themselves (``fs.grep``): the guard only
+    sees their path *argument*, so every file they open must be re-checked
+    here. Judging only the relative part means a workspace that happens to
+    live under, say, ``~/work/credentials/`` does not filter out every file.
+    """
+    rule = is_sensitive_path(rel_path)
+    if rule:
+        return rule
+    posix = Path(rel_path).as_posix()
+    for reserved in SENSITIVE_RELATIVE_PATHS:
+        if posix == reserved:
+            return f"agent-config:{reserved}"
     return None
 
 

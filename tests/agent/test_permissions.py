@@ -16,6 +16,7 @@ from gemma_cyber.agent.permissions import (
     dangerous_command_rule,
     is_blocked_network_host,
     is_sensitive_path,
+    is_sensitive_relative_path,
 )
 from gemma_cyber.agent.tools.base import Tool, ToolContext
 from gemma_cyber.agent.tools.fs import EditFileTool, ReadFileTool, WriteFileTool
@@ -197,6 +198,23 @@ def test_sensitive_paths_are_recognised(candidate: str) -> None:
                                        "docs/environment.md", "keychain_notes.md"])
 def test_ordinary_paths_are_not_sensitive(candidate: str) -> None:
     assert is_sensitive_path(candidate) is None
+
+
+def test_relative_check_ignores_where_the_workspace_lives() -> None:
+    """Only the workspace-relative part is judged, so a repo under
+    `~/work/credentials/` is not treated as one big credential file."""
+    assert is_sensitive_path("/home/u/credentials/repo/src/app.py") is not None
+    assert is_sensitive_relative_path("src/app.py") is None
+
+
+@pytest.mark.parametrize(
+    ("rel", "expected"),
+    [("deploy/server.key", "sensitive-file:*.key"),
+     ("config/credentials.json", "sensitive-file:credentials.json"),
+     (".gemma4/config.toml", "agent-config:.gemma4/config.toml")],
+)
+def test_relative_check_catches_credential_files(rel: str, expected: str) -> None:
+    assert is_sensitive_relative_path(rel) == expected
 
 
 @pytest.mark.parametrize("mode", [R, W, A, T])
