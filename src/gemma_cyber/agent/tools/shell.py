@@ -95,7 +95,7 @@ class ShellArgs(BaseModel):
     command: str | None = Field(
         default=None,
         description="A shell command string. Only use when you need a pipe or "
-                    "redirect; it requires a stricter confirmation.",
+                    "redirect; prefer argv otherwise.",
     )
     cwd: str | None = Field(
         default=None, description="Working directory, relative to the workspace root."

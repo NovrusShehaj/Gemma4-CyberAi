@@ -163,6 +163,23 @@ REPL_COMMANDS = frozenset(
 )
 
 
+#: Characters that let a shell string run a second or substituted command.
+_SHELL_METACHARACTERS = frozenset(";|&<>$`")
+
+
+def _disqualifies_allowlist(raw_command: str) -> bool:
+    """True if ``raw_command`` may not be auto-approved by an allowlist entry.
+
+    Shell metacharacters, and every control character (newline, carriage
+    return, tab, NUL, DEL, ...), disqualify. Must be called on the command
+    exactly as it will be executed, never on a whitespace-normalised copy.
+    """
+    return any(
+        ch in _SHELL_METACHARACTERS or ord(ch) < 0x20 or ord(ch) == 0x7F
+        for ch in raw_command
+    )
+
+
 def dangerous_command_rule(raw_command: str) -> str | None:
     """Return the deny-rule name that ``raw_command`` trips, or ``None``."""
     normalised = " ".join(raw_command.split())
@@ -376,11 +393,17 @@ class PermissionGuard:
 
         Prefix, not substring, and on a whitespace-normalised command, so
         ``git status`` does not also authorise ``echo x; git status``. Any shell
-        metacharacter disqualifies the command from the allowlist entirely.
+        metacharacter or control character disqualifies the command from the
+        allowlist entirely.
+
+        The disqualifying check runs on the *raw* command, before normalisation:
+        ``str.split()`` turns a newline into a space, and ``/bin/sh -c`` treats a
+        newline as a command separator, so ``"git status\\nanything"`` would
+        otherwise ride the ``git status`` entry past the approval prompt.
         """
-        normalised = " ".join(command.split())
-        if any(ch in normalised for ch in ";|&<>$`\n"):
+        if _disqualifies_allowlist(command):
             return None
+        normalised = " ".join(command.split())
         for prefix in self.shell_allowlist:
             wanted = " ".join(prefix.split())
             if normalised == wanted or normalised.startswith(wanted + " "):

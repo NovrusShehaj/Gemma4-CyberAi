@@ -131,6 +131,36 @@ def test_allowlist_cannot_be_smuggled_past_with_metacharacters(workspace: Worksp
     assert guard.authorize(ShellExecTool(), sneaky, _state(A)).requires_confirm
 
 
+@pytest.mark.parametrize(
+    "separator", ["\n", "\r\n", "\r", "\t", "\x00", "\x7f"],
+    ids=["newline", "crlf", "cr", "tab", "nul", "del"],
+)
+def test_allowlist_cannot_be_smuggled_past_with_control_characters(
+    workspace: Workspace, separator: str
+) -> None:
+    """`/bin/sh -c` runs every line, so a newline is a command separator.
+
+    Whitespace normalisation used to turn it into a space *before* the
+    metacharacter check, auto-approving `git status<LF>anything`.
+    """
+    from gemma_cyber.agent.tools.shell import ShellArgs
+
+    guard = _guard(workspace, A, shell_allowlist=("git status",))
+    sneaky = ShellArgs(command=f"git status{separator}touch pwned")
+    decision = guard.authorize(ShellExecTool(), sneaky, _state(A))
+    assert decision.requires_confirm
+    assert decision.rule == "shell-confirm"
+
+
+def test_allowlist_still_tolerates_repeated_spaces(workspace: Workspace) -> None:
+    from gemma_cyber.agent.tools.shell import ShellArgs
+
+    guard = _guard(workspace, A, shell_allowlist=("git status",))
+    assert not guard.authorize(
+        ShellExecTool(), ShellArgs(command="git   status  --short"), _state(A)
+    ).requires_confirm
+
+
 def test_allowlist_matches_prefix_not_substring(workspace: Workspace) -> None:
     from gemma_cyber.agent.tools.shell import ShellArgs
 
