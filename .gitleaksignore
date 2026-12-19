@@ -1,0 +1,5 @@
+# Known false positives, one gitleaks fingerprint per line (commit:file:rule:line).
+#
+# Synthetic, non-functional key shape used as a fixture in the secret-redaction
+# test (tests/agent/test_sanitize.py, test_known_credential_shapes_are_redacted).
+f39c48788f74d40af0dcde140e076a4f941a1e46:tests/agent/test_sanitize.py:gcp-api-key:75
