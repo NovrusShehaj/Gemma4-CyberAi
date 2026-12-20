@@ -19,9 +19,14 @@ from __future__ import annotations
 
 import hmac
 import re
+import threading
 import time
 import uuid
 from collections import defaultdict
+from collections.abc import Callable
+from typing import Any, TypeVar
+
+T = TypeVar("T")
 
 # A request/correlation id we are willing to echo into logs and responses. We
 # accept a client-supplied ``X-Request-ID`` only if it matches this — otherwise a
@@ -42,30 +47,76 @@ class Capacity:
     ``limit <= 0`` disables the bound (unlimited). :meth:`acquire` is non-blocking
     and returns False immediately when at capacity, giving the caller a
     deterministic reject (503) instead of queueing unboundedly and starving the
-    single Ollama host. Integer inc/dec is safe under the GIL for one process; a
-    multi-instance deployment would move this to a shared limiter.
+    single Ollama host. A multi-instance deployment would move this to a shared
+    limiter.
+
+    Locked, not "safe under the GIL": slots are released from worker threads
+    (see :class:`CapacitySlot`) while the event loop acquires, and ``+= 1`` /
+    ``-= 1`` are read-modify-write.
     """
 
     def __init__(self, limit: int) -> None:
         self.limit = limit
         self._active = 0
+        self._lock = threading.Lock()
 
     @property
     def active(self) -> int:
         return self._active
 
     def acquire(self) -> bool:
-        if self.limit <= 0:
+        with self._lock:
+            if self.limit > 0 and self._active >= self.limit:
+                return False
             self._active += 1
             return True
-        if self._active >= self.limit:
-            return False
-        self._active += 1
-        return True
 
     def release(self) -> None:
-        if self._active > 0:
-            self._active -= 1
+        with self._lock:
+            if self._active > 0:
+                self._active -= 1
+
+
+class CapacitySlot:
+    """One acquired :class:`Capacity` slot, held for as long as the *work* runs.
+
+    The request handler acquires the slot, then the worker thread takes it over
+    via :meth:`run` and releases it when the generation actually finishes. The
+    handler calls :meth:`abandon` when it stops waiting (success, error, or the
+    request deadline); that releases the slot only if the work never started.
+
+    Releasing in the handler instead was the bug: on a request-deadline timeout
+    the handler returned 504 and freed the slot while its thread kept generating,
+    so with ``max_concurrent_generations=1`` four generations ran at once.
+    """
+
+    _PENDING, _RUNNING, _DONE, _ABANDONED = "pending", "running", "done", "abandoned"
+
+    def __init__(self, capacity: Capacity) -> None:
+        self._capacity = capacity
+        self._lock = threading.Lock()
+        self._state = self._PENDING
+
+    def run(self, fn: Callable[..., T], /, *args: Any, **kwargs: Any) -> T:
+        """Run ``fn`` on the calling (worker) thread; release the slot when it ends."""
+        with self._lock:
+            if self._state != self._PENDING:
+                raise RuntimeError("capacity slot was abandoned before the work started")
+            self._state = self._RUNNING
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            with self._lock:
+                self._state = self._DONE
+            self._capacity.release()
+
+    def abandon(self) -> None:
+        """The handler stops waiting. Frees the slot only if the work never started."""
+        with self._lock:
+            if self._state != self._PENDING:
+                return
+            self._state = self._ABANDONED
+        self._capacity.release()
 
 
 def token_matches(expected: str, provided: str | None) -> bool:

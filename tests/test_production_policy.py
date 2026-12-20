@@ -7,6 +7,8 @@ controls. All run without Ollama via an injected fake engine.
 
 from __future__ import annotations
 
+import threading
+import time
 from typing import cast
 
 import pytest
@@ -25,6 +27,7 @@ pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 
 from gemma_cyber.api.app import create_app  # noqa: E402
+from gemma_cyber.api.security import Capacity, CapacitySlot  # noqa: E402
 
 
 # --------------------------------------------------------------------------- #
@@ -175,6 +178,99 @@ def test_capacity_released_after_success():
     for _ in range(3):
         assert client.post("/v1/generate", json={"prompt": "hi"}).status_code == 200
     assert app.state.capacity.active == 0
+
+
+class GateEngine(RecordingEngine):
+    """generate() blocks until the test opens the gate, and counts live calls."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.gate = threading.Event()
+        self.running = 0
+        self.peak = 0
+        self._lock = threading.Lock()
+
+    def generate(self, prompt: str, **kw: object) -> GenerationResult:
+        with self._lock:
+            self.running += 1
+            self.peak = max(self.peak, self.running)
+        try:
+            assert self.gate.wait(timeout=10), "test never opened the gate"
+            return super().generate(prompt, **kw)
+        finally:
+            with self._lock:
+                self.running -= 1
+
+
+def _wait_for(predicate, timeout: float = 5.0) -> bool:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if predicate():
+            return True
+        time.sleep(0.01)
+    return predicate()
+
+
+def test_deadline_timeout_keeps_the_slot_until_the_work_ends():
+    """A 504 stops the client waiting, not the generation. The slot must stay
+    taken until the worker finishes, or the limit stops limiting anything:
+    with limit 1 the old code let 4 generations run at once."""
+    engine = GateEngine()
+    app = _app(Settings(max_concurrent_generations=1, request_deadline_s=0.2), engine=engine)
+    client = TestClient(app)
+
+    assert client.post("/v1/generate", json={"prompt": "a"}).status_code == 504
+    assert engine.running == 1 and app.state.capacity.active == 1
+
+    # Still generating, so a second request is refused rather than piled on.
+    for _ in range(3):
+        r = client.post("/v1/generate", json={"prompt": "b"})
+        assert r.status_code == 503
+        assert r.json()["error"] == "at_capacity"
+    assert engine.peak == 1
+
+    engine.gate.set()  # the abandoned generation finishes...
+    assert _wait_for(lambda: app.state.capacity.active == 0)  # ...and frees its slot
+    assert client.post("/v1/generate", json={"prompt": "c"}).status_code == 200
+    assert engine.peak == 1
+    assert app.state.capacity.active == 0
+
+
+def test_capacity_slot_abandoned_before_start_is_released_and_never_runs():
+    capacity = Capacity(1)
+    assert capacity.acquire()
+    slot = CapacitySlot(capacity)
+    slot.abandon()
+    assert capacity.active == 0
+    ran = []
+    with pytest.raises(RuntimeError, match="abandoned"):
+        slot.run(lambda: ran.append(1))
+    assert ran == [] and capacity.active == 0
+
+
+def test_capacity_slot_abandon_after_start_does_not_double_release():
+    capacity = Capacity(2)
+    assert capacity.acquire() and capacity.acquire()
+    slot = CapacitySlot(capacity)
+    assert slot.run(lambda: "done") == "done"
+    slot.abandon()  # handler's finally after normal completion: must be a no-op
+    assert capacity.active == 1
+
+
+def test_capacity_counts_stay_exact_under_thread_contention():
+    capacity = Capacity(0)  # unlimited: exercises the counter, not the bound
+
+    def churn() -> None:
+        for _ in range(5000):
+            capacity.acquire()
+            capacity.release()
+
+    threads = [threading.Thread(target=churn) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert capacity.active == 0
 
 
 # --------------------------------------------------------------------------- #
