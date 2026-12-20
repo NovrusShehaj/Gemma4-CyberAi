@@ -37,6 +37,10 @@ from gemma_cyber.inference.config import ConfigError
 # secret forge tokens; it is rejected at startup when settings.hosted is true.
 HOSTED_JWT_ALGORITHMS: frozenset[str] = frozenset({"RS256"})
 MAX_AUTH_LEEWAY_S = 120
+# Minimum seconds between JWKS refreshes forced by an unknown ``kid``. Bounds how
+# often unauthenticated traffic can make us call the tenant; a genuinely rotated
+# key is picked up within this window (or at the 5-minute cache expiry).
+JWKS_REFRESH_COOLDOWN_S = 30.0
 
 
 class AuthError(Exception):
@@ -189,9 +193,49 @@ class TokenVerifier:
         self._jwk_client: Any | None = None
 
     def _signing_key(self, token: str) -> Any:
+        """Resolve the verification key, classifying failures by whose fault they are.
+
+        * The token is the caller's: a malformed token, a missing ``kid``, or a
+          ``kid`` the tenant does not publish is a 401. Garbage must never look
+          like an identity-provider outage, and parsing it costs no network.
+        * The key set is the IdP's: unreachable, non-JSON, or no signing keys is
+          a 503 (an availability problem, not an authentication decision).
+
+        An unknown ``kid`` forces at most one JWKS refresh per
+        ``JWKS_REFRESH_COOLDOWN_S`` (PyJWT's cooldown), so a stream of forged
+        tokens cannot turn the API into a request amplifier against the tenant.
+        """
         if self._key_resolver is not None:
             return self._key_resolver(token)
-        # Lazily build a caching JWKS client (handles kid lookup + rotation).
+
+        import jwt
+
+        try:
+            header = jwt.get_unverified_header(token)
+        except jwt.InvalidTokenError as exc:
+            raise AuthError("malformed token") from exc
+        kid = header.get("kid")
+        if not isinstance(kid, str) or not kid:
+            raise AuthError("token has no key id")
+
+        client = self._jwks_client()
+        # Phase 1 — the key set itself (cached; fetched on first use or expiry).
+        try:
+            client.get_signing_keys()
+        except Exception as exc:  # unreachable, non-JSON, malformed, or no signing keys
+            raise AuthUnavailableError(f"JWKS unavailable: {exc}") from exc
+
+        # Phase 2 — the token's kid against a key set we know is usable.
+        try:
+            return client.get_signing_key(kid).key
+        except jwt.PyJWKClientConnectionError as exc:
+            # The cooldown-gated refresh for an unknown kid hit an outage.
+            raise AuthUnavailableError(f"JWKS unavailable: {exc}") from exc
+        except jwt.PyJWKClientError as exc:
+            raise AuthError("unknown signing key") from exc
+
+    def _jwks_client(self) -> Any:
+        """Lazily build one caching JWKS client (kid lookup, rotation, cooldown)."""
         if self._jwk_client is None:
             try:
                 from jwt import PyJWKClient
@@ -200,17 +244,11 @@ class TokenVerifier:
                     "PyJWT not installed; install the 'api' extra"
                 ) from exc
             self._jwk_client = PyJWKClient(
-                self.settings.resolved_jwks_url(), cache_keys=True
+                self.settings.resolved_jwks_url(),
+                cache_keys=True,
+                cooldown_duration=JWKS_REFRESH_COOLDOWN_S,
             )
-        try:
-            from jwt import PyJWKClientError
-
-            return self._jwk_client.get_signing_key_from_jwt(token).key
-        except PyJWKClientError as exc:
-            # Unknown kid / JWKS fetch problem: an infra/availability condition.
-            raise AuthUnavailableError(f"could not resolve signing key: {exc}") from exc
-        except Exception as exc:  # network/parse
-            raise AuthUnavailableError(f"JWKS unavailable: {exc}") from exc
+        return self._jwk_client
 
     def verify(self, token: str) -> Principal:
         import jwt

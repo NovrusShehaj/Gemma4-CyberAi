@@ -261,3 +261,127 @@ def test_dev_hs256_is_allowed():
         verifier=object(),  # type: ignore[arg-type]
     )
     assert app.state.auth_mode == "jwt"
+
+
+# -- the REAL JWKS path ------------------------------------------------------
+#
+# Every test above injects `key_resolver`, which skips PyJWKClient entirely — so
+# a malformed token that reached the real client used to surface as a 503
+# "authentication provider unavailable" while `test_malformed_token_401` stayed
+# green. These tests serve the JWKS through urllib's OpenerDirector instead: the
+# real client runs (cache, kid lookup, forced-refresh cooldown) and every
+# network fetch is counted.
+
+import io  # noqa: E402
+import json  # noqa: E402
+import urllib.error  # noqa: E402
+import urllib.request  # noqa: E402
+
+from jwt.algorithms import RSAAlgorithm  # noqa: E402
+
+JWKS_URL = f"https://{DOMAIN}/.well-known/jwks.json"
+KID = "test-kid"
+
+
+def _public_jwk(kid: str = KID) -> dict:
+    jwk: dict = json.loads(RSAAlgorithm.to_jwk(_PUBLIC_KEY))
+    jwk.update(kid=kid, use="sig", alg="RS256")
+    return jwk
+
+
+class FakeJWKSEndpoint:
+    def __init__(self) -> None:
+        self.keys: list[dict] = [_public_jwk()]
+        self.fetches = 0
+        self.down = False
+
+    def open(self, request, *args, **kwargs):
+        url = getattr(request, "full_url", request)
+        assert url == JWKS_URL, f"unexpected outbound request: {url}"
+        self.fetches += 1
+        if self.down:
+            raise urllib.error.URLError("connection refused")
+        return io.BytesIO(json.dumps({"keys": self.keys}).encode())
+
+
+@pytest.fixture
+def jwks(monkeypatch) -> FakeJWKSEndpoint:
+    endpoint = FakeJWKSEndpoint()
+    monkeypatch.setattr(
+        urllib.request.OpenerDirector, "open",
+        lambda _self, request, *a, **kw: endpoint.open(request, *a, **kw),
+    )
+    return endpoint
+
+
+def _real_jwks_client() -> TestClient:
+    auth_settings = AuthSettings(domain=DOMAIN, audience=AUDIENCE, issuer=ISSUER)
+    app = create_app(
+        Settings(environment="dev"),
+        engine=cast(InferenceEngine, FakeEngine()),
+        auth_settings=auth_settings,
+        verifier=TokenVerifier(auth_settings),  # no key_resolver: real PyJWKClient
+    )
+    return TestClient(app)
+
+
+def _kid_token(kid: str = KID, *, signing_key=_PRIVATE_PEM) -> str:
+    now = int(time.time())
+    payload = {"sub": "user-1", "aud": AUDIENCE, "iss": ISSUER, "iat": now, "exp": now + 3600}
+    return jwt.encode(payload, signing_key, algorithm="RS256", headers={"kid": kid})
+
+
+def test_real_jwks_valid_token_200_and_key_set_is_cached(jwks):
+    client = _real_jwks_client()
+    for _ in range(3):
+        r = client.post("/v1/generate", json={"prompt": "hi"}, headers=_auth(_kid_token()))
+        assert r.status_code == 200
+    assert jwks.fetches == 1
+
+
+@pytest.mark.parametrize("token", ["not-a-jwt", "a.b.c", "eyJhbGciOiJSUzI1NiJ9.e30"])
+def test_real_jwks_malformed_token_is_401_without_any_network(jwks, token):
+    r = _real_jwks_client().post("/v1/generate", json={"prompt": "hi"}, headers=_auth(token))
+    assert r.status_code == 401
+    assert jwks.fetches == 0
+
+
+def test_real_jwks_token_without_kid_is_401_without_any_network(jwks):
+    r = _real_jwks_client().post("/v1/generate", json={"prompt": "hi"},
+                                 headers=_auth(make_token()))
+    assert r.status_code == 401
+    assert jwks.fetches == 0
+
+
+def test_real_jwks_unknown_kid_is_401_and_cannot_amplify_fetches(jwks):
+    """Forged tokens with random kids: 401 each, and the refresh they force is
+    rate-limited — they cannot make the API hammer the tenant's JWKS."""
+    client = _real_jwks_client()
+    assert client.post("/v1/generate", json={"prompt": "hi"},
+                       headers=_auth(_kid_token())).status_code == 200
+    for i in range(10):
+        r = client.post("/v1/generate", json={"prompt": "hi"},
+                        headers=_auth(_kid_token(f"attacker-{i}", signing_key=_OTHER_PRIVATE_PEM)))
+        assert r.status_code == 401
+    assert jwks.fetches == 1  # all ten fall inside the refresh cooldown
+
+
+def test_real_jwks_known_kid_wrong_key_is_401(jwks):
+    r = _real_jwks_client().post(
+        "/v1/generate", json={"prompt": "hi"},
+        headers=_auth(_kid_token(signing_key=_OTHER_PRIVATE_PEM)))
+    assert r.status_code == 401
+
+
+def test_real_jwks_outage_is_503(jwks):
+    jwks.down = True
+    r = _real_jwks_client().post("/v1/generate", json={"prompt": "hi"},
+                                 headers=_auth(_kid_token()))
+    assert r.status_code == 503
+
+
+def test_real_jwks_without_signing_keys_is_503(jwks):
+    jwks.keys = []
+    r = _real_jwks_client().post("/v1/generate", json={"prompt": "hi"},
+                                 headers=_auth(_kid_token()))
+    assert r.status_code == 503
