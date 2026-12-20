@@ -208,7 +208,7 @@ def _wait_for(predicate, timeout: float = 5.0) -> bool:
         if predicate():
             return True
         time.sleep(0.01)
-    return predicate()
+    return bool(predicate())
 
 
 def test_deadline_timeout_keeps_the_slot_until_the_work_ends():
