@@ -24,6 +24,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from gemma_cyber.agent.errors import PatchConflict, ToolError, WorkspaceEscape
+from gemma_cyber.agent.permissions import is_sensitive_relative_path
 from gemma_cyber.agent.sessions import UndoStore
 from gemma_cyber.agent.tools.base import Tool, ToolContext
 from gemma_cyber.agent.types import AgentState, SideEffect, ToolResult
@@ -173,7 +174,7 @@ class GrepTool(Tool):
     name = "fs.grep"
     description = (
         "Search workspace file contents with a regular expression. Returns "
-        "file:line:text hits. Skips ignored and binary files."
+        "file:line:text hits. Skips ignored, binary, and credential files."
     )
     input_model = GrepArgs
     side_effect = SideEffect.READ
@@ -213,6 +214,9 @@ class GrepTool(Tool):
             return None
         argv = [
             binary, "--line-number", "--no-heading", "--color", "never",
+            # Always name the file, NUL-terminated, so _relativise can recover the
+            # exact path (names may contain ':') and drop credential files.
+            "--with-filename", "--null",
             "--max-count", str(ctx.grep_max_results), "--max-filesize", "1M",
             "--no-follow",
         ]
@@ -233,11 +237,24 @@ class GrepTool(Tool):
         return self._relativise(completed.stdout.splitlines(), ctx)
 
     def _relativise(self, lines: list[str], ctx: ToolContext) -> list[str]:
+        """Turn ripgrep's ``path<NUL>line:text`` into ``rel:line:text``.
+
+        Hits in credential files are dropped here. ripgrep walks the tree
+        itself, so `PermissionGuard` only ever saw the ``path`` argument, never
+        the files under it — the same files `fs.read` refuses in every mode.
+        """
         out: list[str] = []
-        root = str(ctx.workspace.root) + os.sep
         for line in lines:
-            cleaned = line.replace(root, "")
-            out.append(cleaned[:_MAX_GREP_LINE_CHARS])
+            path, sep, rest = line.partition("\0")
+            if not sep:
+                continue
+            try:
+                rel = ctx.workspace.relative(Path(path))
+            except WorkspaceEscape:
+                continue
+            if is_sensitive_relative_path(rel):
+                continue
+            out.append(f"{rel}:{rest}"[:_MAX_GREP_LINE_CHARS])
         return out
 
     def _python_scan(
@@ -254,12 +271,19 @@ class GrepTool(Tool):
             if args.glob and not fnmatch.fnmatch(candidate.name, args.glob):
                 continue
             try:
+                rel = ctx.workspace.relative(candidate)
+            except WorkspaceEscape:
+                continue
+            # Never open a credential file: fs.read refuses it in every mode,
+            # and a broad regex would otherwise return it line by line.
+            if is_sensitive_relative_path(rel):
+                continue
+            try:
                 data = ctx.workspace.open_read_bytes(candidate, max_bytes=ctx.max_file_bytes)
             except (ToolError, WorkspaceEscape, OSError):
                 continue
             if ctx.workspace.looks_binary(data):
                 continue
-            rel = ctx.workspace.relative(candidate)
             for number, line in enumerate(
                 data.decode("utf-8", errors="replace").splitlines(), start=1
             ):

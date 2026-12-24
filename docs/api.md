@@ -28,7 +28,7 @@ Inherits all `GEMMA_CYBER_*` inference settings (see `docs/cli.md`) plus:
 | `GEMMA_CYBER_RATE_LIMIT_PER_MIN` | `0` dev / `60` hosted | Per-identity generate cap; hosted rejects `0` and non-integers at startup |
 | `GEMMA_CYBER_CORS_ORIGINS` | *(empty)* | Comma-separated exact origins; empty = same-origin only |
 | `GEMMA_CYBER_MAX_CONCURRENT_GENERATIONS` | `4` | Admission bound; saturation → 503 `at_capacity` |
-| `GEMMA_CYBER_REQUEST_DEADLINE_S` | `0` | Total request budget across retries; 0 = per-attempt timeout |
+| `GEMMA_CYBER_REQUEST_DEADLINE_S` | `0` | Total request budget across retries; 0 = per-attempt timeout. On expiry the client gets 504, but the generation keeps its capacity slot until it actually finishes |
 | `GEMMA_CYBER_ALLOW_CLIENT_OVERRIDES` | `true` dev / `false` hosted | Permit client `system` + arbitrary `model` |
 | `GEMMA_CYBER_WEB_AUTH0_CLIENT_ID` | *(empty)* | Public SPA client id for the browser login flow |
 

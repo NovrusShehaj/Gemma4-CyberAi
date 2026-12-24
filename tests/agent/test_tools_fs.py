@@ -124,6 +124,44 @@ def test_grep_skips_ignored_and_binary_files(ctx, monkeypatch) -> None:
     assert "no matches" in result.content
 
 
+@pytest.mark.parametrize("backend", ["ripgrep", "python"])
+def test_grep_never_returns_credential_files(ctx, monkeypatch, backend: str) -> None:
+    """fs.read refuses these files in every mode; fs.grep must not leak them.
+
+    Both backends walk the tree themselves, so the guard never sees the files
+    under a directory argument. A broad regex used to return a private key
+    line by line, in read-only mode, with no approval prompt.
+    """
+    import shutil
+
+    if backend == "python":
+        monkeypatch.setattr("shutil.which", lambda _: None)
+    elif shutil.which("rg") is None:
+        pytest.skip("ripgrep not installed")
+
+    root = ctx.workspace.root
+    (root / "deploy").mkdir(exist_ok=True)
+    (root / "deploy" / "server.key").write_text("needle in a key file\n")
+    (root / "credentials.json").write_text('{"note": "needle in credentials"}\n')
+    (root / "deploy" / "prod.env").write_text("NOTE=needle in an env file\n")
+    (root / "notes.txt").write_text("needle in an ordinary file\n")
+
+    result = GrepTool().run(GrepArgs(pattern="needle"), ctx)
+    assert "notes.txt:1:needle in an ordinary file" in result.content
+    assert "server.key" not in result.content
+    assert "credentials.json" not in result.content
+    assert "prod.env" not in result.content
+
+
+def test_grep_ripgrep_output_names_the_file_for_a_single_file_search(ctx) -> None:
+    import shutil
+
+    if shutil.which("rg") is None:
+        pytest.skip("ripgrep not installed")
+    result = GrepTool().run(GrepArgs(pattern="main", path="src/app.py"), ctx)
+    assert "src/app.py:1:" in result.content
+
+
 def test_grep_invalid_regex_is_a_tool_error(ctx) -> None:
     with pytest.raises(ToolError, match="regular expression"):
         GrepTool().run(GrepArgs(pattern="([unclosed"), ctx)

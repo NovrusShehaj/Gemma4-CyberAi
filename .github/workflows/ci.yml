@@ -36,7 +36,8 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - id: checkout
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0   # gitleaks scans full history
 
@@ -45,20 +46,27 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Sync locked dependencies (dev extra)
+      - id: sync
+        name: Sync locked dependencies (dev extra)
         run: uv sync --locked --extra dev
 
+      # The three scanners are independent: each runs even if another failed, so
+      # a new dependency CVE can never silently switch off secret scanning (it
+      # did: gitleaks sat behind a failing pip-audit and was skipped for weeks).
       # Python static security analysis. -ll = medium severity and up, so the
       # intentional `assert` invariants (B101, low) don't fail the gate.
       - name: Bandit (static security)
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --no-sync bandit -r src -ll
 
       # Dependency vulnerability audit of the LOCKED environment.
       - name: pip-audit (dependency CVEs)
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --no-sync pip-audit --progress-spinner off --skip-editable
 
       # Secret scanning across the full git history.
       - name: Gitleaks (secret scan)
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -73,6 +81,14 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
+
+      # The clean-install steps below use bare `python`. Pin it: the runner's
+      # default moved to 3.14, outside requires-python (>=3.11,<3.13), and pip
+      # then refused to install the wheel at all.
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Build wheel + sdist
         run: uv build

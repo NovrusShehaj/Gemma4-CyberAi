@@ -204,3 +204,79 @@ def test_stdin_is_closed_so_a_command_cannot_block_on_input(ctx) -> None:
                         "import sys; print(repr(sys.stdin.read()))"]), ctx
     )
     assert "''" in result.content
+
+
+# -- bounded capture --------------------------------------------------------
+#
+# `test_output_is_bounded` only checks what reaches the model, which was always
+# capped. The memory problem was upstream of that: communicate() held the whole
+# output until the process ended, so `yes` grew the agent by ~0.5 GB/s until the
+# 60 s timeout. These tests pin the capture itself.
+
+class _EndlessPipe:
+    """A pipe that would produce `chunks` * 64 KiB; counts what was read."""
+
+    def __init__(self, chunks: int) -> None:
+        self.remaining = chunks
+
+    def read1(self, size: int) -> bytes:
+        if self.remaining == 0:
+            return b""
+        self.remaining -= 1
+        return b"y" * size
+
+
+def test_drain_keeps_only_the_limit_but_counts_everything() -> None:
+    from gemma_cyber.agent.tools.shell import _Capture, _drain
+
+    sink = _Capture()
+    _drain(_EndlessPipe(chunks=800), 4096, sink)  # ~50 MB through the reader
+    assert len(sink.data) == 4096
+    assert sink.total == 800 * 65536
+    assert sink.truncated
+
+
+def test_huge_output_completes_and_is_reported_as_truncated(ctx) -> None:
+    result = ShellExecTool().run(
+        ShellArgs(argv=[sys.executable, "-c",
+                        "import sys; sys.stdout.write('x' * 5_000_000)"]), ctx
+    )
+    assert result.metadata["exit_code"] == 0
+    assert result.metadata["stdout_bytes"] == 5_000_000
+    assert result.metadata["output_truncated"] is True
+    assert "stdout truncated: 5000000 bytes produced" in result.content
+
+
+def test_small_output_is_not_marked_truncated(ctx) -> None:
+    result = ShellExecTool().run(
+        ShellArgs(argv=[sys.executable, "-c", "print('hello')"]), ctx
+    )
+    assert result.metadata["output_truncated"] is False
+    assert "truncated" not in result.content
+
+
+def test_crlf_is_normalised_like_text_mode(ctx) -> None:
+    result = ShellExecTool().run(
+        ShellArgs(argv=[sys.executable, "-c",
+                        "import sys; sys.stdout.write('a\\r\\nb\\n')"]), ctx
+    )
+    assert "--- stdout ---\na\nb" in result.content
+
+
+def test_runaway_output_does_not_grow_the_agent_process(ctx) -> None:
+    """End to end: an endless writer until the timeout. The old code grew this
+    process by roughly 0.5 GB per second of output; now it must stay flat."""
+    import resource
+
+    def peak_mib() -> float:
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return peak / (1024 * 1024) if sys.platform == "darwin" else peak / 1024
+
+    before = peak_mib()
+    ctx.shell_timeout_s = 1.5
+    with pytest.raises(CommandTimeout):
+        ShellExecTool().run(ShellArgs(argv=[
+            sys.executable, "-c",
+            "import sys\nwhile True: sys.stdout.write('y' * 65536)",
+        ]), ctx)
+    assert peak_mib() - before < 128, "shell.exec buffered the child's output in memory"

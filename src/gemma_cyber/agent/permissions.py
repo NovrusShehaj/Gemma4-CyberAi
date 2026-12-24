@@ -50,6 +50,7 @@ __all__ = [
     "PermissionGuard",
     "is_blocked_network_host",
     "is_sensitive_path",
+    "is_sensitive_relative_path",
 ]
 
 
@@ -115,6 +116,24 @@ def is_sensitive_path(path: Path | str, *, workspace_root: Path | None = None) -
     return None
 
 
+def is_sensitive_relative_path(rel_path: str) -> str | None:
+    """:func:`is_sensitive_path` for a *workspace-relative* path.
+
+    For tools that enumerate files themselves (``fs.grep``): the guard only
+    sees their path *argument*, so every file they open must be re-checked
+    here. Judging only the relative part means a workspace that happens to
+    live under, say, ``~/work/credentials/`` does not filter out every file.
+    """
+    rule = is_sensitive_path(rel_path)
+    if rule:
+        return rule
+    posix = Path(rel_path).as_posix()
+    for reserved in SENSITIVE_RELATIVE_PATHS:
+        if posix == reserved:
+            return f"agent-config:{reserved}"
+    return None
+
+
 # -- always-deny commands (plan §14) ----------------------------------------
 
 #: Evaluated against the raw proposed command (argv joined, whitespace collapsed).
@@ -161,6 +180,23 @@ REPL_COMMANDS = frozenset(
     {"python", "python2", "python3", "node", "irb", "ruby", "php", "psql",
      "mysql", "sqlite3", "R", "julia", "ghci", "iex"}
 )
+
+
+#: Characters that let a shell string run a second or substituted command.
+_SHELL_METACHARACTERS = frozenset(";|&<>$`")
+
+
+def _disqualifies_allowlist(raw_command: str) -> bool:
+    """True if ``raw_command`` may not be auto-approved by an allowlist entry.
+
+    Shell metacharacters, and every control character (newline, carriage
+    return, tab, NUL, DEL, ...), disqualify. Must be called on the command
+    exactly as it will be executed, never on a whitespace-normalised copy.
+    """
+    return any(
+        ch in _SHELL_METACHARACTERS or ord(ch) < 0x20 or ord(ch) == 0x7F
+        for ch in raw_command
+    )
 
 
 def dangerous_command_rule(raw_command: str) -> str | None:
@@ -376,11 +412,17 @@ class PermissionGuard:
 
         Prefix, not substring, and on a whitespace-normalised command, so
         ``git status`` does not also authorise ``echo x; git status``. Any shell
-        metacharacter disqualifies the command from the allowlist entirely.
+        metacharacter or control character disqualifies the command from the
+        allowlist entirely.
+
+        The disqualifying check runs on the *raw* command, before normalisation:
+        ``str.split()`` turns a newline into a space, and ``/bin/sh -c`` treats a
+        newline as a command separator, so ``"git status\\nanything"`` would
+        otherwise ride the ``git status`` entry past the approval prompt.
         """
-        normalised = " ".join(command.split())
-        if any(ch in normalised for ch in ";|&<>$`\n"):
+        if _disqualifies_allowlist(command):
             return None
+        normalised = " ".join(command.split())
         for prefix in self.shell_allowlist:
             wanted = " ".join(prefix.split())
             if normalised == wanted or normalised.startswith(wanted + " "):

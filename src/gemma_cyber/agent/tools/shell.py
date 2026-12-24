@@ -23,6 +23,7 @@ import os
 import shlex
 import signal
 import subprocess
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -58,6 +59,64 @@ ENV_DENY_SUBSTRINGS = (
 
 _MAX_ARGV = 64
 _MAX_COMMAND_CHARS = 4000
+#: How long to wait for the pipe readers after the process group is killed. A
+#: process that escaped the group (setsid'd daemon) could hold a pipe open
+#: forever; the readers are daemon threads, so we stop waiting rather than hang.
+_READER_JOIN_AFTER_KILL_S = 2.0
+
+
+def _stream_char_budget(ctx: ToolContext) -> int:
+    """Characters of each stream shown to the model (see `_format`)."""
+    return max(1024, ctx.max_output_bytes // 2)
+
+
+def _capture_limit_bytes(ctx: ToolContext) -> int:
+    """Bytes kept per stream: enough for the char budget even if all 4-byte UTF-8."""
+    return 4 * _stream_char_budget(ctx)
+
+
+class _Capture:
+    """What one pipe produced: the first ``limit`` bytes, and how many there were."""
+
+    __slots__ = ("data", "total")
+
+    def __init__(self) -> None:
+        self.data = b""
+        self.total = 0
+
+    @property
+    def truncated(self) -> bool:
+        return self.total > len(self.data)
+
+
+def _drain(stream: Any, limit: int, sink: _Capture) -> None:
+    """Read ``stream`` to EOF, keeping at most ``limit`` bytes in memory.
+
+    The rest is read and thrown away: the child must never block on a full
+    pipe, but `yes` must not be able to grow this process by ~0.5 GB/s either
+    (it did: `communicate()` buffered everything until the timeout fired).
+    """
+    kept = bytearray()
+    total = 0
+    read = getattr(stream, "read1", None) or stream.read
+    try:
+        while True:
+            chunk = read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+            room = limit - len(kept)
+            if room > 0:
+                kept += chunk[:room]
+    except (OSError, ValueError):  # pipe closed under us during a kill
+        pass
+    sink.data = bytes(kept)
+    sink.total = total
+
+
+def _decode(data: bytes) -> str:
+    """Bytes -> text with the same newline handling `text=True` used to give."""
+    return data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
 
 
 def build_child_env(parent: dict[str, str] | None = None, *, workspace_root: Path | None = None
@@ -95,7 +154,7 @@ class ShellArgs(BaseModel):
     command: str | None = Field(
         default=None,
         description="A shell command string. Only use when you need a pipe or "
-                    "redirect; it requires a stricter confirmation.",
+                    "redirect; prefer argv otherwise.",
     )
     cwd: str | None = Field(
         default=None, description="Working directory, relative to the workspace root."
@@ -226,8 +285,7 @@ class ShellExecTool(Tool):
         try:
             process = subprocess.Popen(  # noqa: S603 - argv list, never shell=True
                 argv, cwd=str(cwd), env=env, stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                text=True, errors="replace", **popen_kwargs,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, **popen_kwargs,
             )
         except FileNotFoundError as exc:
             raise ToolError(f"command not found: {argv[0]}") from exc
@@ -236,31 +294,60 @@ class ShellExecTool(Tool):
         except OSError as exc:
             raise ToolError(f"could not start command: {exc.strerror}") from exc
 
+        # One bounded reader per pipe, instead of communicate(), which buffers
+        # the whole output in memory and only gets capped when formatted.
+        limit = _capture_limit_bytes(ctx)
+        out, err = _Capture(), _Capture()
+        readers = [
+            threading.Thread(target=_drain, args=(process.stdout, limit, out), daemon=True),
+            threading.Thread(target=_drain, args=(process.stderr, limit, err), daemon=True),
+        ]
+        for reader in readers:
+            reader.start()
+
         deadline = started + timeout
-        stdout = stderr = ""
+        killed = False
         try:
+            # Done = the child exited AND both pipes hit EOF. A grandchild that
+            # still holds a pipe keeps the command running until the deadline,
+            # where the process-group kill ends it — same as before.
             while True:
-                try:
-                    stdout, stderr = process.communicate(timeout=0.1)
+                alive = [r for r in readers if r.is_alive()]
+                if alive:
+                    alive[0].join(timeout=0.1)
+                else:
+                    try:
+                        process.wait(timeout=0.1)
+                        break
+                    except subprocess.TimeoutExpired:
+                        pass
+                if not any(r.is_alive() for r in readers) and process.poll() is not None:
                     break
-                except subprocess.TimeoutExpired:
-                    if ctx.cancel.is_cancelled():
-                        self._terminate(process)
-                        raise UserCancelled("command cancelled") from None
-                    if time.monotonic() >= deadline:
-                        self._terminate(process)
-                        raise CommandTimeout(
-                            f"command exceeded {timeout:.0f}s and its process group was killed"
-                        ) from None
+                if ctx.cancel.is_cancelled():
+                    killed = True
+                    self._terminate(process)
+                    raise UserCancelled("command cancelled") from None
+                if time.monotonic() >= deadline:
+                    killed = True
+                    self._terminate(process)
+                    raise CommandTimeout(
+                        f"command exceeded {timeout:.0f}s and its process group was killed"
+                    ) from None
         finally:
             if process.poll() is None:  # pragma: no cover - belt and braces
+                killed = True
                 self._terminate(process)
+            for reader in readers:
+                reader.join(timeout=_READER_JOIN_AFTER_KILL_S if killed else None)
+            for pipe in (process.stdout, process.stderr):
+                if pipe is not None:
+                    pipe.close()
 
         duration_ms = int((time.monotonic() - started) * 1000)
-        return self._format(process.returncode, stdout, stderr, args, ctx, duration_ms)
+        return self._format(process.returncode, out, err, args, ctx, duration_ms)
 
     @staticmethod
-    def _terminate(process: subprocess.Popen[str]) -> None:
+    def _terminate(process: subprocess.Popen[bytes]) -> None:
         """SIGTERM the group, then SIGKILL what survives."""
         try:
             if os.name == "nt":  # pragma: no cover - POSIX is the tested platform
@@ -280,22 +367,35 @@ class ShellExecTool(Tool):
                 pass
 
     def _format(
-        self, code: int | None, stdout: str, stderr: str, args: ShellArgs,
+        self, code: int | None, out: _Capture, err: _Capture, args: ShellArgs,
         ctx: ToolContext, duration_ms: int,
     ) -> ToolResult:
         """Streams stay labelled; the pipeline strips escapes and caps the total."""
-        half = max(1024, ctx.max_output_bytes // 2)
+        half = _stream_char_budget(ctx)
         parts = [f"$ {args.raw_command}", f"exit code: {code}"]
-        if stdout.strip():
-            parts.append("--- stdout ---\n" + stdout[:half])
-        if stderr.strip():
-            parts.append("--- stderr ---\n" + stderr[:half])
-        if not stdout.strip() and not stderr.strip():
+        for label, capture in (("stdout", out), ("stderr", err)):
+            text = _decode(capture.data)
+            if not text.strip():
+                continue
+            section = f"--- {label} ---\n" + text[:half]
+            if capture.truncated or len(text) > half:
+                section += (
+                    f"\n... [{label} truncated: {capture.total} bytes produced, "
+                    "only the start is shown]"
+                )
+            parts.append(section)
+        if len(parts) == 2:
             parts.append("(no output)")
 
         result = ToolResult(
             call_id="", name=self.name, ok=True, content="\n".join(parts),
             duration_ms=duration_ms,
         )
-        result.metadata = {"exit_code": code, "command": args.raw_command}
+        result.metadata = {
+            "exit_code": code,
+            "command": args.raw_command,
+            "stdout_bytes": out.total,
+            "stderr_bytes": err.total,
+            "output_truncated": out.truncated or err.truncated,
+        }
         return result

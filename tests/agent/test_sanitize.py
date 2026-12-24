@@ -90,6 +90,27 @@ def test_credential_assignments_are_redacted() -> None:
     assert "wJalrXUtnFEMI" not in out and "hunter2xx" not in out
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"client_secret": "fake-value-for-tests"}',
+        "{'api_key': 'fake-value-for-tests'}",
+        '"private_key_id": "fake-value-for-tests",',
+        "  password: 'fake-value-for-tests'",
+    ],
+    ids=["json", "python-dict", "private-key-id", "yaml-quoted-value"],
+)
+def test_quoted_key_assignments_are_redacted(text: str) -> None:
+    """JSON/YAML put a quote between the key name and the `:`.
+
+    The rule used to require `name\\s*[:=]`, so `"client_secret": "..."` from a
+    credentials.json passed through untouched.
+    """
+    out = redact_secrets(text)
+    assert "fake-value-for-tests" not in out
+    assert "REDACTED:assignment" in out
+
+
 def test_ordinary_code_is_not_over_redacted() -> None:
     code = "def add(x, y):\n    return x + y  # token = word in a comment\n"
     assert redact_secrets(code).startswith("def add(x, y):")

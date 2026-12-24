@@ -83,9 +83,12 @@ _SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b")),
     ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b")),
     ("bearer", re.compile(r"(?i)\b(authorization\s*:\s*bearer\s+)[A-Za-z0-9._~+/=-]{8,}")),
+    # `NAME=value`, `NAME: value`, and quoted keys as in JSON/YAML
+    # (`"client_secret": "value"`): the optional quote after the name is what
+    # lets the rule see past the closing quote of a JSON key.
     ("assignment", re.compile(
-        r"(?i)\b([A-Z0-9_]*(?:api[_-]?key|secret|password|passwd|token|credential)"
-        r"[A-Z0-9_]*)\s*[:=]\s*[\"']?([^\s\"',;)]{6,})")),
+        r"(?i)\b([A-Z0-9_]*(?:api[_-]?key|private[_-]?key|secret|password|passwd|token"
+        r"|credential)[A-Z0-9_]*)[\"']?\s*[:=]\s*[\"']?([^\s\"',;)]{6,})")),
 )
 
 

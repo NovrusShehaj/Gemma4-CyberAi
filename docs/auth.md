@@ -19,7 +19,12 @@ Auth0.
 
 A token is accepted only if **all** hold (`gemma_cyber.api.auth.TokenVerifier`):
 - **Signature** verifies against the tenant JWKS (RS256). Unknown `kid` triggers a
-  JWKS refresh, so **key rotation** is handled automatically.
+  JWKS refresh, so **key rotation** is handled automatically — at most once per
+  30 s (`JWKS_REFRESH_COOLDOWN_S`), so forged tokens cannot make the API hammer the
+  tenant. A `kid` still unknown after that is a **401**, not an outage.
+- **Who is at fault decides the status.** A malformed token, a missing `kid`, or an
+  unknown `kid` is the caller's problem → **401**, decided without any network call.
+  Only a key set that cannot be fetched or has no signing keys → **503**.
 - **Issuer** (`iss`) equals the configured issuer.
 - **Audience** (`aud`) equals the configured API audience.
 - **Expiry** (`exp`) is in the future (±`leeway`, default 60s); `iat` present.
@@ -108,7 +113,10 @@ a self-signed RS256 keypair + mocked JWKS, so no live tenant is needed for CI).
 ## Testing (what the suite proves, no live tenant)
 
 `tests/test_api_auth.py` covers: valid token → 200; missing / malformed / expired /
-wrong-issuer / wrong-audience / bad-signature → 401; JWKS unavailable → 503;
+wrong-issuer / wrong-audience / bad-signature → 401; JWKS unavailable → 503; and,
+through the **real** `PyJWKClient` (JWKS served via a patched urllib opener, every
+fetch counted): malformed / no-`kid` → 401 with zero fetches, unknown `kid` → 401
+with refreshes rate-limited, empty key set → 503;
 authenticated-but-missing-scope → 403; `admin:models` → 200; the gated promotion
 flow; scopes from both `scope` and `permissions` claims; prod fail-closed; and that
 the static token cannot administer models.

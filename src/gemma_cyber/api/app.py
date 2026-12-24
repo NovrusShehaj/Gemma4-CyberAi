@@ -50,6 +50,7 @@ from gemma_cyber.api.schemas import (
 )
 from gemma_cyber.api.security import (
     Capacity,
+    CapacitySlot,
     RateLimiter,
     safe_request_id,
     security_headers,
@@ -603,10 +604,14 @@ def create_app(
                 },
             )
 
+        # The worker thread owns the slot and frees it when generation really ends.
+        # A deadline timeout only stops *waiting*: the thread cannot be killed, so
+        # freeing the slot here would admit new work while the old still runs.
+        slot = CapacitySlot(capacity)
         try:
             # Run blocking inference off the event loop, under an optional total
             # request deadline (across retries), distinct from the per-attempt one.
-            call = run_in_threadpool(eng.generate, req.prompt, **gen_kwargs)
+            call = run_in_threadpool(slot.run, eng.generate, req.prompt, **gen_kwargs)
             if settings.request_deadline_s > 0:
                 import asyncio
 
@@ -626,7 +631,7 @@ def create_app(
                 status_code=status, content=ErrorResponse.of(code, detail, rid)
             )
         finally:
-            capacity.release()
+            slot.abandon()  # frees the slot only if the work never started
 
         return GenerateResponse(request_id=rid, model=result.model, response=result.text)
 

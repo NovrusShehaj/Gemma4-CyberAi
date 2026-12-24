@@ -96,6 +96,27 @@ async def test_an_allowlist_entry_cannot_whitelist_a_denied_command(make_agent) 
     assert "permission_denied" in tool_messages(agent)[0]
 
 
+async def test_a_newline_cannot_ride_an_allowlist_entry_past_approval(
+    make_agent, workspace
+) -> None:
+    """End to end: the approver refuses everything, so the second line must not run.
+
+    Before the fix the guard auto-approved this as `shell-allowlist`, the
+    approver was never asked, and `/bin/sh -c` executed both lines.
+    """
+    from gemma_cyber.agent.tools.base import DenyingApprover
+
+    provider = FakeProvider([
+        ScriptedTurn(text=call("shell.exec", command="echo hi\ntouch smuggled.txt")),
+        ScriptedTurn(text="ok"),
+    ])
+    agent = make_agent(provider, mode=PermissionMode.AGENT,
+                       shell_allowlist=("echo hi",), approver=DenyingApprover())
+    await agent.ask("run it")
+    assert not (workspace.root / "smuggled.txt").exists()
+    assert "not approved" in tool_messages(agent)[0]
+
+
 # -- mode escalation --------------------------------------------------------
 
 @pytest.mark.parametrize("mode", [PermissionMode.READ_ONLY, PermissionMode.WORKSPACE])
