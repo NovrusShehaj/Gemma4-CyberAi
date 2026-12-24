@@ -5,9 +5,12 @@ A cybersecurity-specialized language model built on Google's open-weight **`gemm
 > **Status:** Working product surfaces (CLI + HTTP API + web UI) over a shared,
 > reproducible inference engine, with a versioned evaluation harness and a gated
 > model-promotion registry. **The specialized model itself is not yet proven** —
-> the first real fine-tune (exp-002) trained once but lost its artifacts before
-> evaluation, so any "better than base" claim is still UNPROVEN. Training runs in
-> the cloud (free Colab); the scaffold is ready to re-run.
+> the project's first *measured* fine-tune (exp-002r, MLX LoRA on `sft_v0.2`)
+> **DID NOT PASS** its pre-registered bar: the v2 do-no-harm guard held, but
+> every targeted objective failed, including the flagship Kerberoasting trap.
+> A valid negative result with goalposts unchanged
+> ([`RESULTS.md`](experiments/exp-002r-gemma3-cyber-v0.2/RESULTS.md)); next is
+> exp-003 / `sft_v0.3`.
 > See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap, rationale, risks, and safety model.
 
 This project is for **education, CTFs, defensive security, systems you own, and explicitly authorized testing only.** See [Safety](#safety).
@@ -32,7 +35,7 @@ This project is for **education, CTFs, defensive security, systems you own, and 
    success criteria. Same engine as production, so what you evaluate is what you serve.
 6. **Cloud QLoRA training scaffold** — notebook + script sharing one tested
    masking module, pinned deps, run-manifest persistence, GGUF export verifier.
-7. **CI** — ruff + mypy + `pytest` (156 tests) on every push/PR; environment-safe.
+7. **CI** — ruff + mypy + `pytest` (769 tests) + bandit / pip-audit / gitleaks on every push/PR; environment-safe.
 
 8. **`gemma4` — an opt-in local terminal agent** (extra `[agent]`): workspace-aware,
    tool-using, session-persistent, fail-closed. Default mode is `read-only`; it
