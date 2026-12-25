@@ -59,10 +59,11 @@ ENV_DENY_SUBSTRINGS = (
 
 _MAX_ARGV = 64
 _MAX_COMMAND_CHARS = 4000
-#: How long to wait for the pipe readers after the process group is killed. A
-#: process that escaped the group (setsid'd daemon) could hold a pipe open
-#: forever; the readers are daemon threads, so we stop waiting rather than hang.
-_READER_JOIN_AFTER_KILL_S = 2.0
+#: Shared grace period for both pipe readers after a kill or cancel. Normally the
+#: pipes hit EOF within milliseconds of the group kill. A descendant that escaped
+#: the group (a setsid'd daemon) may hold a pipe open forever; its reader is a
+#: daemon thread that owns and closes the pipe itself, so we stop waiting.
+_READER_GRACE_AFTER_KILL_S = 0.5
 
 
 def _stream_char_budget(ctx: ToolContext) -> int:
@@ -95,6 +96,11 @@ def _drain(stream: Any, limit: int, sink: _Capture) -> None:
     The rest is read and thrown away: the child must never block on a full
     pipe, but `yes` must not be able to grow this process by ~0.5 GB/s either
     (it did: `communicate()` buffered everything until the timeout fired).
+
+    This thread owns ``stream`` and closes it at EOF; nothing else may. A
+    ``BufferedReader.close()`` from another thread waits for the lock held here
+    inside ``read1()``, so it blocks until the writer exits — for a descendant
+    that escaped the process-group kill, that is as long as it lives.
     """
     kept = bytearray()
     total = 0
@@ -108,10 +114,15 @@ def _drain(stream: Any, limit: int, sink: _Capture) -> None:
             room = limit - len(kept)
             if room > 0:
                 kept += chunk[:room]
-    except (OSError, ValueError):  # pipe closed under us during a kill
+    except (OSError, ValueError):  # defensive: the pipe is unusable
         pass
-    sink.data = bytes(kept)
-    sink.total = total
+    finally:
+        sink.data = bytes(kept)
+        sink.total = total
+        try:
+            stream.close()
+        except (OSError, ValueError):  # pragma: no cover - already closed
+            pass
 
 
 def _decode(data: bytes) -> str:
@@ -306,7 +317,7 @@ class ShellExecTool(Tool):
             reader.start()
 
         deadline = started + timeout
-        killed = False
+        finished = False
         try:
             # Done = the child exited AND both pipes hit EOF. A grandchild that
             # still holds a pipe keeps the command running until the deadline,
@@ -324,24 +335,29 @@ class ShellExecTool(Tool):
                 if not any(r.is_alive() for r in readers) and process.poll() is not None:
                     break
                 if ctx.cancel.is_cancelled():
-                    killed = True
                     self._terminate(process)
                     raise UserCancelled("command cancelled") from None
                 if time.monotonic() >= deadline:
-                    killed = True
                     self._terminate(process)
                     raise CommandTimeout(
                         f"command exceeded {timeout:.0f}s and its process group was killed"
                     ) from None
+            finished = True
         finally:
             if process.poll() is None:  # pragma: no cover - belt and braces
-                killed = True
                 self._terminate(process)
-            for reader in readers:
-                reader.join(timeout=_READER_JOIN_AFTER_KILL_S if killed else None)
-            for pipe in (process.stdout, process.stderr):
-                if pipe is not None:
-                    pipe.close()
+            if finished:
+                # Both pipes already hit EOF; the readers have closed them.
+                for reader in readers:
+                    reader.join()
+            else:
+                # Killed, cancelled, or unwinding. One shared, bounded grace
+                # period; never close a pipe here (see `_drain`) — a reader still
+                # blocked on a pipe held by an escaped descendant just lives on,
+                # draining and discarding, and closes it at EOF.
+                grace_end = time.monotonic() + _READER_GRACE_AFTER_KILL_S
+                for reader in readers:
+                    reader.join(timeout=max(0.0, grace_end - time.monotonic()))
 
         duration_ms = int((time.monotonic() - started) * 1000)
         return self._format(process.returncode, out, err, args, ctx, duration_ms)
