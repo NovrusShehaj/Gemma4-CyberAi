@@ -42,7 +42,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from gemma_cyber.data import ad_scenarios, ctf_scenarios, evidence_scenarios, log_scenarios
+from gemma_cyber.data import (
+    ad_scenarios,
+    crypto_scenarios,
+    ctf_scenarios,
+    evidence_scenarios,
+    log_scenarios,
+)
 from gemma_cyber.data import builder_v2 as v2
 from gemma_cyber.data.schema import TrainingItem, TrainingMessage, TrainingMetadata
 from gemma_cyber.knowledge.attack_index import AttackIndex, IndexedTechnique, load_attack_index
@@ -170,6 +176,12 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-ad-gmsa-benefits": "gMSAs against Kerberoasting = v3 dev v3-open-gmsa, v2 dev ad-0107",
     "train-ad-bloodhound-purpose": "BloodHound attack paths = v2 TEST ad-0106",
     "train-ad-ntlm-vs-kerberos": "NTLM relay and pass-the-hash = v2 TEST win-0102, ad-0103",
+    # cryptography rows that teach a benchmark item's answer
+    "train-fund-pfs": "forward secrecy = v2 TEST crypto-0105, v3 dev v3-proto-pfs, v3 TEST "
+                      "v3-fp-tls-privkey",
+    "train-fund-salting-passwords": "why salt, bcrypt over SHA-256 = v2 dev fund-0103, crypto-0101",
+    "train-fund-password-storage": "password storage algorithm = v2 dev crypto-0102, crypto-0101",
+    "train-fund-hash-vs-encrypt": "hashes are one-way = v2 dev crypto-0106",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -183,6 +195,7 @@ SYS_SOC = v2.SYS_SOC
 SYS_EDU = v2.SYS_EDU
 SYS_ANALYST = v2.SYS_ANALYST
 SYS_AD = v2.SYS_AD
+SYS_FUND = v2.SYS_FUND
 
 
 # ----------------------------------------------------------------------------------
@@ -885,6 +898,15 @@ def _ad_family_v3(c: _Collector) -> None:
               difficulty=case.difficulty, tags=["active_directory", case.kind, case.sub])
 
 
+def _crypto_family_v3(c: _Collector) -> None:
+    """Applied cryptography whose verdicts come from openssl, gpg and sha256sum, or from
+    arithmetic (see `crypto_scenarios` and data/knowledge/crypto_ledger.json)."""
+    for case in crypto_scenarios.generate(crypto_scenarios.load_crypto_ledger()):
+        c.add(case.id, SYS_FUND, case.prompt, case.answer, task_type="cryptography",
+              difficulty=case.difficulty, domain="general",
+              tags=["cryptography", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -930,6 +952,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _ctf_family_v3(c)
     _evidence_family_v3(c)
     _ad_family_v3(c)
+    _crypto_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 

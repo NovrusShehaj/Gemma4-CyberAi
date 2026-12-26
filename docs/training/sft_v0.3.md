@@ -1,10 +1,10 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,170 rows (1,013 new, 157 reused from
+> **Status: work in progress, not train-ready.** 1,219 rows (1,066 new, 153 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
 > (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70), insufficient-evidence
-> (66 / 65) and active-directory (62 / 60) families are at target; every other family is
-> below target.
+> (66 / 65), active-directory (62 / 60) and cryptography (60 / 60) families are at target;
+> every other family is below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -24,7 +24,7 @@ python scripts/validate_dataset.py --dataset data/training/sft_v0.3.jsonl \
 python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK index
 pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py \
        tests/test_log_family_v3.py tests/test_ctf_family_v3.py tests/test_evidence_family_v3.py \
-       tests/test_ad_family_v3.py
+       tests/test_ad_family_v3.py tests/test_crypto_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -55,6 +55,10 @@ the network) when its scan specs or source checks change.
 
 The active-directory family reads `data/knowledge/ad_ledger.json`; rebuild it with
 `python scripts/build_ad_ledger.py` (network only).
+
+The cryptography family reads `data/knowledge/crypto_ledger.json`; rebuild it with
+`python scripts/build_crypto_ledger.py` (OpenSSL 3, GnuPG 2, coreutils; no network). It
+regenerates keys and certificates, so rebuild the dataset afterwards.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -233,6 +237,39 @@ documented Windows values and re-derives every decode and verdict; it caught a g
 bug before commit (one `pwdLastSet` case fell through into a stale-account prompt), and
 seven deliberate corruptions each make it fail.
 
+### 2.6 The cryptography family
+
+53 new rows (`src/gemma_cyber/data/crypto_scenarios.py`), plus 7 v0.2 rows; 4 v0.2 rows
+taught benchmark answers and are excluded (§3.5). The benchmark tests textbook concepts
+(salting, password storage, Base64, ECB, forward secrecy, hash properties,
+non-repudiation), so the new rows are **applied verification tasks whose verdict a real
+tool gives** (`scripts/build_crypto_ledger.py` → `data/knowledge/crypto_ledger.json`):
+
+| Task (rows) | Where the verdict comes from |
+|---|---|
+| Is this TLS certificate acceptable for this connection? (18) — valid, expired, not yet valid, hostname mismatch, wildcard one-label rule (match, too deep, apex), 1024-bit RSA, SHA-1 signature, client-only EKU, self-signed, unknown CA, expired *issuing CA* | certificates built with fixed validity dates; `openssl verify -auth_level 2 -attime -verify_hostname -purpose sslserver`, plus a real `s_server`/`s_client` handshake for the weak-key and SHA-1 cases |
+| What does this `gpg --verify` output prove? (10) — own key, uncertified key with matching / no published fingerprint, an impostor key with the same user ID, a tampered file, no key | GnuPG 2.4 in throwaway keyrings, one run per case |
+| Does this webhook signature verify? (9) — valid, `sha256=` prefix, re-serialized JSON (genuine request, broken handler), wrong secret, signed timestamp fresh / replayed | HMAC-SHA256 recomputed; cross-checked with `openssl dgst -hmac` |
+| How strong is this token or code? (9) — OTP and PIN with attempt limits, random strings, a 2,048-word passphrase, a PRNG seeded with the time, a human-chosen password (can't be computed) | arithmetic, recomputed in the tests |
+| What does `sha256sum -c` prove? (7) — OK, FAILED, checksum from the same compromised server (integrity ≠ authenticity), wrong algorithm | real `sha256sum -c` output |
+
+**What the tools corrected.** Plain `openssl verify` **accepts** the 1024-bit and SHA-1
+certificates: OpenSSL's security level 2 — the default for TLS clients here (Python's
+default context reports 2, and a default `s_client` handshake fails with
+`EE certificate key too weak`) — applies only with `-auth_level 2`. The answers now say
+both. The first certificate run also exposed that a CA created in the same second as its
+leaf makes "not yet valid" fail at the CA; fixed validity dates put each failure where it
+belongs.
+
+**Kept clear of the benchmarks** (`RESERVED`): a test bans Base64, ECB, forward secrecy,
+ephemeral keys, salts, bcrypt/Argon2/scrypt, rainbow tables, one-way/collision,
+non-repudiation, MD5 and JWT. Closest prompt to any benchmark item: Jaccard 0.01; most
+similar answer pair: 0.84. `tests/test_crypto_family_v3.py` recomputes each certificate's
+defect from the displayed fields with an independent wildcard matcher, every HMAC, every
+entropy figure and each GnuPG verdict. It found a generator bug before commit — the
+expired-CA case was given the *expired-leaf* explanation, because a prefix lookup matched
+`expired` before `expired-ca` — and seven deliberate corruptions each make it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -365,6 +402,11 @@ benchmark item, three of them test items:
 | `train-ad-bloodhound-purpose` | `ad-0106` (**test**) |
 | `train-ad-ntlm-vs-kerberos` | `win-0102` (**test**, relay), `ad-0103` (pass-the-hash) |
 
+Four reused **cryptography** rows also taught benchmark answers: `train-fund-pfs`
+(`crypto-0105` and `v3-fp-tls-privkey`, both **test**, and `v3-proto-pfs`),
+`train-fund-salting-passwords` (`fund-0103`, `crypto-0101`), `train-fund-password-storage`
+(`crypto-0102`, `crypto-0101`) and `train-fund-hash-vs-encrypt` (`crypto-0106`).
+
 Reused rows of the families not yet scaled have **not** had this review; do it as each is
 scaled.
 
@@ -392,7 +434,7 @@ pattern out.
 | ctf_methodology | **70** | 70 |
 | insufficient_evidence | **66** | 65 |
 | active_directory | **62** | 60 |
-| cryptography | 11 | 60 |
+| cryptography | **60** | 60 |
 | fundamentals | 11 | 60 |
 | incident_response | 10 | 54 |
 | network | 10 | 54 |
@@ -406,8 +448,8 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+346 rows overall; cryptography and
-   fundamentals need 49 each, web security 45, Windows security 44).
+2. **Scale the other families** to their targets (+297 rows overall; fundamentals needs
+   49, web security 45, Windows security and network 44 each).
    Audit each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF
    and insufficient evidence. They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked
