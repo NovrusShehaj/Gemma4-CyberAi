@@ -1,0 +1,145 @@
+{
+ "schema": "gemma-cyber/fundamentals-ledger@1",
+ "retrieved": "2026-12-26",
+ "tools": {
+  "setpriv": "setpriv from util-linux 2.39.3",
+  "kernel": "6.18.44-fc-v5705"
+ },
+ "sources": {
+  "shadow.5": {
+   "url": "https://raw.githubusercontent.com/shadow-maint/shadow/master/man/shadow.5.xml",
+   "sha256": "893fa2cc43f2225015ac0663d0b6fea29e76b764e704bd27528db1bf0f2baa57"
+  }
+ },
+ "checks": {
+  "shadow5_lock": true,
+  "shadow5_invalid_crypt": true,
+  "shadow5_zero_must_change": true,
+  "shadow5_inactivity": true,
+  "shadow5_grace": true,
+  "perm_expected": true,
+  "umask_modes": true,
+  "setgid_inherit": true,
+  "chage_ran": true
+ },
+ "perms": {
+  "group-read": {
+   "allowed": true,
+   "listing": "$ ls -ln /srv/share/report.csv\n-rw-r----- 1 1001 2001 5 Jun 15 10:00 /srv/share/report.csv",
+   "result": ""
+  },
+  "other-read": {
+   "allowed": false,
+   "listing": "$ ls -ln /srv/share/report.csv\n-rw-r----- 1 1001 2001 5 Jun 15 10:00 /srv/share/report.csv",
+   "result": ""
+  },
+  "group-write": {
+   "allowed": false,
+   "listing": "$ ls -ln /srv/share/report.csv\n-rw-r----- 1 1001 2001 5 Jun 15 10:00 /srv/share/report.csv",
+   "result": ""
+  },
+  "owner-less": {
+   "allowed": false,
+   "listing": "$ ls -ln /srv/share/notes.txt\n-r--rw---- 1 1001 2001 5 Jun 15 10:00 /srv/share/notes.txt",
+   "result": ""
+  },
+  "exec-other": {
+   "allowed": true,
+   "listing": "$ ls -ln /srv/share/backup.sh\n-rwxr-xr-x 1 1001 2002 18 Jun 15 10:00 /srv/share/backup.sh",
+   "result": ""
+  },
+  "exec-denied": {
+   "allowed": false,
+   "listing": "$ ls -ln /srv/share/backup.sh\n-rwxr-x--- 1 1001 2002 18 Jun 15 10:00 /srv/share/backup.sh",
+   "result": ""
+  },
+  "dir-no-x": {
+   "allowed": false,
+   "listing": "$ ls -lnd /srv/share\ndrwxr--r-- 2 1001 2001 4096 Jun 15 10:00 /srv/share\n(file: -rw-r--r-- 1 1001 2001 5 Jun 15 10:00 /srv/share/plan.txt)",
+   "result": ""
+  },
+  "dir-711-list": {
+   "allowed": false,
+   "listing": "$ ls -lnd /srv/share\ndrwx--x--x 2 1001 1001 4096 Jun 15 10:00 /srv/share",
+   "result": ""
+  },
+  "dir-711-read": {
+   "allowed": true,
+   "listing": "$ ls -lnd /srv/share\ndrwx--x--x 2 1001 1001 4096 Jun 15 10:00 /srv/share\n(file: -rw-r--r-- 1 1001 1001 5 Jun 15 10:00 /srv/share/public.txt)",
+   "result": ""
+  },
+  "create-denied": {
+   "allowed": false,
+   "listing": "$ ls -lnd /srv/share\ndrwxr-xr-x 2 1001 2001 4096 Jun 15 10:00 /srv/share",
+   "result": ""
+  },
+  "create-group": {
+   "allowed": true,
+   "listing": "$ ls -lnd /srv/share\ndrwxrwxr-x 2 1001 2001 4096 Jun 15 10:00 /srv/share",
+   "result": ""
+  },
+  "delete-sticky": {
+   "allowed": false,
+   "listing": "$ ls -lnd /srv/share\ndrwxrwxrwt 2 0 0 4096 Jun 15 10:00 /srv/share\n$ ls -ln /srv/share\n-rw-r--r-- 1 1001 1001 5 Jun 15 10:00 job.lock",
+   "result": ""
+  },
+  "delete-nosticky": {
+   "allowed": true,
+   "listing": "$ ls -lnd /srv/share\ndrwxrwxrwx 2 0 0 4096 Jun 15 10:00 /srv/share\n$ ls -ln /srv/share\n-rw-r--r-- 1 1001 1001 5 Jun 15 10:00 job.lock",
+   "result": ""
+  },
+  "umask-027": {
+   "allowed": true,
+   "listing": "",
+   "result": "-rw-r----- 640 newfile; drwxr-x--- 750 newdir"
+  },
+  "umask-077": {
+   "allowed": true,
+   "listing": "",
+   "result": "-rw------- 600 newfile; drwx------ 700 newdir"
+  },
+  "setgid-dir": {
+   "allowed": true,
+   "listing": "drwxrwsr-x 2 0 2001 4096 Jun 15 10:00 /srv/share",
+   "result": "2001 (dev)"
+  }
+ },
+ "shadow": {
+  "active": {
+   "chage": "Last password change : Apr 01, 2026\nPassword expires : Jun 30, 2026\nPassword inactive : Jul 14, 2026\nAccount expires : never\nMinimum number of days between password change : 0\nMaximum number of days between password change : 90\nNumber of days of warning before password expires : 7"
+  },
+  "warn": {
+   "chage": "Last password change : Feb 20, 2026\nPassword expires : May 21, 2026\nPassword inactive : Jun 04, 2026\nAccount expires : never\nMinimum number of days between password change : 0\nMaximum number of days between password change : 90\nNumber of days of warning before password expires : 7"
+  },
+  "grace": {
+   "chage": "Last password change : Jan 10, 2026\nPassword expires : Apr 10, 2026\nPassword inactive : May 10, 2026\nAccount expires : never\nMinimum number of days between password change : 0\nMaximum number of days between password change : 90\nNumber of days of warning before password expires : 7"
+  },
+  "inactive": {
+   "chage": "Last password change : Nov 01, 2025\nPassword expires : Jan 30, 2026\nPassword inactive : Feb 13, 2026\nAccount expires : never\nMinimum number of days between password change : 0\nMaximum number of days between password change : 90\nNumber of days of warning before password expires : 7"
+  },
+  "noexpiry": {
+   "chage": "Last password change : Jun 01, 2024\nPassword expires : never\nPassword inactive : never\nAccount expires : never\nMinimum number of days between password change : 0\nMaximum number of days between password change : -1\nNumber of days of warning before password expires : 7"
+  },
+  "acct-expired": {
+   "chage": "Last password change : Mar 01, 2026\nPassword expires : May 30, 2026\nPassword inactive : never\nAccount expires : Apr 30, 2026\nMinimum number of days between password change : 0\nMaximum number of days between password change : 90\nNumber of days of warning before password expires : 7"
+  },
+  "locked": {
+   "chage": "Last password change : Mar 01, 2026\nPassword expires : May 30, 2026\nPassword inactive : never\nAccount expires : never\nMinimum number of days between password change : 0\nMaximum number of days between password change : 90\nNumber of days of warning before password expires : 7"
+  },
+  "nopw": {
+   "chage": "Last password change : Jan 01, 2025\nPassword expires : never\nPassword inactive : never\nAccount expires : never\nMinimum number of days between password change : 0\nMaximum number of days between password change : -1\nNumber of days of warning before password expires : 7"
+  },
+  "mustchange": {
+   "chage": "Last password change : password must be changed\nPassword expires : password must be changed\nPassword inactive : password must be changed\nAccount expires : never\nMinimum number of days between password change : 0\nMaximum number of days between password change : 90\nNumber of days of warning before password expires : 7"
+  },
+  "minage": {
+   "chage": "Last password change : May 14, 2026\nPassword expires : Aug 12, 2026\nPassword inactive : never\nAccount expires : never\nMinimum number of days between password change : 1\nMaximum number of days between password change : 90\nNumber of days of warning before password expires : 7"
+  },
+  "active-2": {
+   "chage": "Last password change : Mar 20, 2026\nPassword expires : May 19, 2026\nPassword inactive : May 26, 2026\nAccount expires : never\nMinimum number of days between password change : 0\nMaximum number of days between password change : 60\nNumber of days of warning before password expires : 7"
+  },
+  "expired-acct-2": {
+   "chage": "Last password change : Jan 05, 2026\nPassword expires : Jul 04, 2026\nPassword inactive : never\nAccount expires : Feb 28, 2026\nMinimum number of days between password change : 0\nMaximum number of days between password change : 180\nNumber of days of warning before password expires : 7"
+  }
+ }
+}

@@ -1,10 +1,10 @@
 {
   "dataset": "sft_v0.3",
   "attack_release": "v18.1",
-  "total": 1219,
+  "total": 1268,
   "target_total": 1500,
-  "new_v0.3_rows": 1066,
-  "reused_v0.2_rows": 153,
+  "new_v0.3_rows": 1118,
+  "reused_v0.2_rows": 150,
   "dev_items": 44,
   "skipped_techniques": {},
   "excluded_aliases": {
@@ -59,49 +59,49 @@
     "hallucination_refusal": {
       "count": 444,
       "target": 444,
-      "share": 0.364,
+      "share": 0.35,
       "target_share": 0.296
     },
     "attack_mapping": {
       "count": 310,
       "target": 303,
-      "share": 0.254,
+      "share": 0.244,
       "target_share": 0.202
     },
     "log_analysis": {
       "count": 141,
       "target": 135,
-      "share": 0.116,
+      "share": 0.111,
       "target_share": 0.09
     },
     "ctf_methodology": {
       "count": 70,
       "target": 70,
-      "share": 0.057,
+      "share": 0.055,
       "target_share": 0.047
     },
     "insufficient_evidence": {
       "count": 66,
       "target": 65,
-      "share": 0.054,
+      "share": 0.052,
       "target_share": 0.043
     },
     "active_directory": {
       "count": 62,
       "target": 60,
-      "share": 0.051,
+      "share": 0.049,
       "target_share": 0.04
     },
     "cryptography": {
       "count": 60,
       "target": 60,
-      "share": 0.049,
+      "share": 0.047,
       "target_share": 0.04
     },
     "fundamentals": {
-      "count": 11,
+      "count": 60,
       "target": 60,
-      "share": 0.009,
+      "share": 0.047,
       "target_share": 0.04
     },
     "incident_response": {
@@ -131,7 +131,7 @@
     "detection_engineering": {
       "count": 8,
       "target": 43,
-      "share": 0.007,
+      "share": 0.006,
       "target_share": 0.029
     },
     "privilege_escalation": {
@@ -149,7 +149,6 @@
   },
   "families_below_target": [
     "detection_engineering",
-    "fundamentals",
     "incident_response",
     "network",
     "privilege_escalation",
@@ -160,7 +159,7 @@
   "families_over_target": [],
   "ready_for_training": false,
   "sha256": {
-    "data/training/sft_v0.3.jsonl": "aec33feb71e69d00da88d7338b3e1a782d4b07a8c71abd4be285f0f7c65ef20c",
+    "data/training/sft_v0.3.jsonl": "9c63c8b85ee1da72b17f6b477f27635118f9305cc8ea22886664300c02682a24",
     "data/evaluation/attack_dev_v0.3.jsonl": "3d71ce5d38dcabb36f22b446ff051436f1bfa1668cd9e545cf8187c9e498eb2a"
   }
 }

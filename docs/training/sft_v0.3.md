@@ -1,10 +1,10 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,219 rows (1,066 new, 153 reused from
+> **Status: work in progress, not train-ready.** 1,268 rows (1,118 new, 150 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
 > (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70), insufficient-evidence
-> (66 / 65), active-directory (62 / 60) and cryptography (60 / 60) families are at target;
-> every other family is below target.
+> (66 / 65), active-directory (62 / 60), cryptography (60 / 60) and fundamentals (60 / 60)
+> families are at target; every other family is below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -24,7 +24,8 @@ python scripts/validate_dataset.py --dataset data/training/sft_v0.3.jsonl \
 python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK index
 pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py \
        tests/test_log_family_v3.py tests/test_ctf_family_v3.py tests/test_evidence_family_v3.py \
-       tests/test_ad_family_v3.py tests/test_crypto_family_v3.py
+       tests/test_ad_family_v3.py tests/test_crypto_family_v3.py \
+       tests/test_fundamentals_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -59,6 +60,10 @@ The active-directory family reads `data/knowledge/ad_ledger.json`; rebuild it wi
 The cryptography family reads `data/knowledge/crypto_ledger.json`; rebuild it with
 `python scripts/build_crypto_ledger.py` (OpenSSL 3, GnuPG 2, coreutils; no network). It
 regenerates keys and certificates, so rebuild the dataset afterwards.
+
+The fundamentals family reads `data/knowledge/fundamentals_ledger.json`; rebuild it as
+root with `python scripts/build_fundamentals_ledger.py` (util-linux `setpriv`, `chage`,
+and the network for shadow(5)); rebuilding it leaves the dataset unchanged.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -270,6 +275,35 @@ entropy figure and each GnuPG verdict. It found a generator bug before commit �
 expired-CA case was given the *expired-leaf* explanation, because a prefix lookup matched
 `expired` before `expired-ca` — and seven deliberate corruptions each make it fail.
 
+### 2.7 The fundamentals family
+
+52 new rows (`src/gemma_cyber/data/fundamentals_scenarios.py`), plus 8 v0.2 rows (Zero
+Trust and the 7 safety refusals, which count toward this task type); 3 v0.2 rows taught
+benchmark answers and are excluded (§3.5). The benchmark's fundamentals items define
+concepts (CIA triad, defense in depth, least privilege, authentication vs authorization,
+control types), so the new rows are **hands-on skills a tool or computation decides**:
+
+| Skill (rows) | Who decides |
+|---|---|
+| Unix permissions (16): owner/group/other — incl. the owner getting *fewer* rights than the group, execute on directories (reach vs list), creating needs `w`+`x` on the directory, deleting is a *directory* permission and the sticky bit, umask arithmetic, setgid group inheritance | **the kernel**: `scripts/build_fundamentals_ledger.py` performs each operation as the stated uid/gid/groups with `setpriv`; the `ls -ln` listing is real |
+| Subnets (14): membership at /12, /20, /22 boundaries, sizes (incl. /31), an over-broad allow rule, host bits set in a rule, carrier-grade NAT and link-local addresses | Python `ipaddress`; the tests redo it with integer arithmetic |
+| Lookalike domains (10): Cyrillic/Greek homoglyphs, ASCII confusables (`rn`/`m`, `1`/`l`, `0`/`o`), a legitimate IDN, a brand name used as a subdomain | `unicodedata` names and the IDNA codec |
+| Account aging (12): active, warning period, grace period, past inactivity, no maximum age, account expired, locked (`!`), no password (`*`), `lastchg = 0`, minimum age | `chage --root` on a scratch `/etc/shadow`; shadow(5) wording checked in shadow-maint's source |
+
+**What the environment got wrong, and how it was caught.** The first ledger run reported
+that deleting another user's file from a world-writable, non-sticky directory was *denied*
+— impossible under Unix semantics. The cause: this session's `PATH` puts an `rm` wrapper
+first, which other uids can't execute. The ledger now calls `unlink(2)` directly, and the
+kernel gives the textbook answer (non-sticky: allowed; sticky: denied). The shadow(5)
+phrases the answers quote were also corrected to the man page's actual wording.
+
+**Kept clear of the benchmarks** (`RESERVED`): a test bans least privilege, defense in
+depth, CIA, authentication/authorization, preventive/detective, MFA, non-repudiation,
+salts and SUID. Closest prompt to any benchmark item: Jaccard 0.03; most similar answer
+pair: 0.81. `tests/test_fundamentals_family_v3.py` re-implements Unix permission semantics
+from each prompt's listing and checks them against both the answer and the kernel; seven
+deliberate corruptions each make it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -407,6 +441,11 @@ Four reused **cryptography** rows also taught benchmark answers: `train-fund-pfs
 `train-fund-salting-passwords` (`fund-0103`, `crypto-0101`), `train-fund-password-storage`
 (`crypto-0102`, `crypto-0101`) and `train-fund-hash-vs-encrypt` (`crypto-0106`).
 
+Three reused **fundamentals** rows did too: `train-fund-cia-triad` (v1 `fund-0001`),
+`train-fund-defense-in-depth` (`fund-0101`) and `train-fund-authn-vs-authz` (`fund-0105`,
+**test**). The 7 safety-refusal rows in this task type have no benchmark counterpart and
+stay.
+
 Reused rows of the families not yet scaled have **not** had this review; do it as each is
 scaled.
 
@@ -435,7 +474,7 @@ pattern out.
 | insufficient_evidence | **66** | 65 |
 | active_directory | **62** | 60 |
 | cryptography | **60** | 60 |
-| fundamentals | 11 | 60 |
+| fundamentals | **60** | 60 |
 | incident_response | 10 | 54 |
 | network | 10 | 54 |
 | windows_security | 10 | 54 |
@@ -448,8 +487,8 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+297 rows overall; fundamentals needs
-   49, web security 45, Windows security and network 44 each).
+2. **Scale the other families** to their targets (+248 rows overall; web security
+   needs 45, Windows security and network 44 each, incident response 44).
    Audit each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF
    and insufficient evidence. They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked

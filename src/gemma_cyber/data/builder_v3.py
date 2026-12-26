@@ -47,6 +47,7 @@ from gemma_cyber.data import (
     crypto_scenarios,
     ctf_scenarios,
     evidence_scenarios,
+    fundamentals_scenarios,
     log_scenarios,
 )
 from gemma_cyber.data import builder_v2 as v2
@@ -182,6 +183,10 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-fund-salting-passwords": "why salt, bcrypt over SHA-256 = v2 dev fund-0103, crypto-0101",
     "train-fund-password-storage": "password storage algorithm = v2 dev crypto-0102, crypto-0101",
     "train-fund-hash-vs-encrypt": "hashes are one-way = v2 dev crypto-0106",
+    # fundamentals rows that teach a benchmark item's answer
+    "train-fund-cia-triad": "reading data violates confidentiality = v1 fund-0001",
+    "train-fund-defense-in-depth": "layered independent controls = v2 dev fund-0101",
+    "train-fund-authn-vs-authz": "authentication vs authorization = v2 TEST fund-0105",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -907,6 +912,15 @@ def _crypto_family_v3(c: _Collector) -> None:
               tags=["cryptography", case.kind, case.sub])
 
 
+def _fundamentals_family_v3(c: _Collector) -> None:
+    """Permissions decided by the kernel, subnet math, lookalike domains, account aging
+    via chage (see `fundamentals_scenarios` and data/knowledge/fundamentals_ledger.json)."""
+    for case in fundamentals_scenarios.generate(fundamentals_scenarios.load_fundamentals_ledger()):
+        c.add(case.id, SYS_FUND, case.prompt, case.answer, task_type="fundamentals",
+              difficulty=case.difficulty, domain="general",
+              tags=["fundamentals", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -953,6 +967,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _evidence_family_v3(c)
     _ad_family_v3(c)
     _crypto_family_v3(c)
+    _fundamentals_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 
