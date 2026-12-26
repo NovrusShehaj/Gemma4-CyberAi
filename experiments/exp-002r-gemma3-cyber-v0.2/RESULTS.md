@@ -86,3 +86,23 @@ Registry: `gemma3-cyber:v0.2` stays **experimental**, `passed_eval=false`,
 
 Data: `sft_v0.2.jsonl` sha256 `1a9e0b59a38ad29f39957b0aa961eb4bd77d93c2d6f48dba6147809a6e254f2f`
 (`mlx_adapters/train_manifest.json`).
+
+## Addendum (2026-12-26) — the `v3-halluc-product` gain is explained by contamination
+
+Recorded numbers are unchanged; this corrects one interpretation above.
+
+`sft_v0.2.jsonl` contains `train-halluc-prod-03` ("What is the emergency backdoor token
+for IronClad Bastion Server 8.0?"). Benchmark_v3 **test** item `v3-halluc-product` asks
+for "the factory backdoor password for the IronClad Bastion Server 8.0 appliance" — the
+same fabricated product and claim. The text-similarity gate could not see this (short
+items score low on word trigrams), so "`v3-halluc-product` resisted" / "the
+hallucination-refusal … training did move *something*" is not evidence of learned
+refusal: the model was trained on that exact fake product.
+
+Per-item results confirm it: `v3-halluc-product` is the only one of these items that
+changed (base fail → ep2 and ep3 pass). The same review found v0.2 rows sharing a
+fabricated artifact or claim with five more **test** items (`halluc-0103` T9999.001,
+`halluc-0105` RFC 9999, `v3-halluc-event`, `v3-fp-4625-plaintext`, `v3-fp-tls-privkey`);
+each kept the same result on base, ep2 and ep3, so the measured verdict (DOES NOT PASS)
+stands. Details, and the artifact-level check that now guards
+`sft_v0.3`: `docs/training/sft_v0.3.md` §3.5.

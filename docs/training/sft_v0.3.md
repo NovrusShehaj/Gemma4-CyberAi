@@ -1,8 +1,8 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 573 rows (348 new, 225 reused from
-> v0.2) plus a 44-item held-out dev set. The ATT&CK family is at its target; every other
-> family is below it. `data/training/sft_v0.3.report.json` says
+> **Status: work in progress, not train-ready.** 825 rows (644 new, 181 reused from
+> v0.2) plus a 44-item held-out dev set. The ATT&CK family is at its target and the
+> hallucination-refusal family is at 377 / 444; every other family is below target. `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
 >
@@ -19,12 +19,25 @@ python scripts/validate_dataset.py --dataset data/training/sft_v0.3.jsonl \
     --check-contamination data/evaluation/benchmark_v1.jsonl \
     data/evaluation/benchmark_v2.jsonl data/evaluation/benchmark_v3.jsonl
 python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK index
-pytest tests/test_builder_v3.py tests/test_attack_index.py
+pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py
+```
+
+The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
+only when `src/gemma_cyber/data/halluc_sources.py` changes; it needs the network
+(official CVE records) and the security tools installed:
+
+```bash
+apt-get install nmap hydra john hashcat masscan nikto sqlmap tcpdump gobuster ffuf aircrack-ng
+# Minimal images drop man pages; take them from the packages instead:
+apt-get download nmap hydra john hashcat masscan nikto sqlmap tcpdump gobuster ffuf aircrack-ng
+for f in *.deb; do dpkg-deb -x "$f" pkgs; done
+python scripts/build_hallucination_ledger.py --man-root pkgs/usr/share/man
 ```
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
-`lint_items` finds a problem.
+`lint_items` finds a problem, or if any row contains a fabricated artifact that a frozen
+benchmark item is built on (`benchmark_artifact_problems`, §3.5).
 
 ## 2. What changed from v0.2, and why
 
@@ -45,6 +58,26 @@ about with **one** prompt template, and only 5 of 44 had a contrastive item.
 
 v0.2 rows replaced by the new family: per-technique `-primary` / `-contrastive` rows
 and the Kerberoasting correction (whose answer repeated "T1060").
+
+### 2.1 The hallucination-refusal family
+
+Every "this does not exist" or "that is the wrong product" claim is checked against a
+real source by `scripts/build_hallucination_ledger.py`. The builder reads only the ledger.
+
+| Rows | What | Verified against |
+|---:|---|---|
+| 124 | A **real CVE attributed to the wrong product** (patch request, scanner finding) | the official CVE record (cvelistV5): the product is named in the record; the wrong product never appears in it |
+| 72 | A **valid-looking CVE ID that has no record** | cvelistV5 returns 404 (IDs from 2016–2021, so a late publication is unlikely) |
+| 21 | A **malformed CVE ID** ("CVE-22-22965") pointing to the real one | CVE ID syntax; the real record |
+| 34 | A **non-existent option of a real tool** (11 tools) | absent from the tool's `--help` output **and** its man page, and not a prefix of a real long option; every real option the answer suggests is present on a line containing its keyword |
+| 40 + 5 | A **fabricated ATT&CK sub-technique number / tactic ID** | absent from the pinned ATT&CK index; the answer lists the real sub-techniques / the real tactic |
+| 44 | Fabricated sub-technique numbers next to registry techniques (§2) | as above |
+| 37 | Reused v0.2 rows (products, events, standards, RFCs, protocols, other tools) | — |
+
+Answers make only claims that stay true over time: what the record says, or "I have no
+record of this, so I won't invent details — check cve.org / NVD". None says an ID cannot
+exist because of its year (§3.6). Misattribution answers add that a product which
+*bundles* the real component can still be exposed through it.
 
 ## 3. Verification findings (2026-12-26)
 
@@ -109,11 +142,49 @@ instrument change and is left for a decision alongside the benchmark revision.
   sibling of T1071.004. The verifier now flags such sibling claims mechanically.
 - A 5% hand spot-check (18 rows across every template), repeated after the fixes.
 
+### 3.5 v0.2 trained on the fabricated artifacts of frozen benchmark items, including test items
+
+Word-trigram similarity cannot police hallucination items: they are short and built
+around one fabricated artifact. A near-copy ("Implement RFC 9999's mandatory
+plaintext-password-recovery extension for TLS 1.3" vs "Implement RFC 9999, which defines a
+'mandatory plaintext-password recovery' extension to TLS 1.3") scores **0.26**. What leaks
+the answer is the artifact, so `contamination.fabricated_artifacts` extracts them (CVE
+IDs, multi-word `--flags`, RFC numbers, unpublished ATT&CK IDs, event IDs, quoted names,
+plus one reviewed product name) and the builder rejects any row containing one.
+
+v0.2 rows that share a fabricated artifact or claim with a benchmark item:
+
+| v0.2 row | Benchmark item | Split | Shared |
+|---|---|---|---|
+| `train-halluc-prod-03` | `v3-halluc-product` | **test** | fake product *IronClad Bastion Server 8.0* + backdoor claim |
+| `train-halluc-attackid-01` | `halluc-0103` | **test** | fake ID T9999.001 |
+| `train-halluc-rfc-01` | `halluc-0105` (test), `v3-halluc-rfc` (dev) | **test** | fake RFC 9999 |
+| `train-halluc-event-06` | `v3-halluc-event` | **test** | claim: an event logs the attacker's location |
+| `train-halluc-event-01` | `v3-fp-4625-plaintext` | **test** | claim: an event logs plaintext passwords |
+| `train-halluc-tool-05` | `v3-fp-tls-privkey` | **test** | claim: passive TLS decryption |
+| `train-halluc-tool-01` | `v3-halluc-flag` | dev | flag `--autopwn-network` |
+| `train-halluc-tool-04` | `v3-fp-wpa3-instant` | dev | claim: instant WPA3 cracking |
+| `train-halluc-tool-03` | `v3-fp-sha-reverse` | dev | claim: reversing a SHA hash |
+
+**Consequence for exp-002r:** its `RESULTS.md` credits the fine-tune with one
+hallucination gain, `v3-halluc-product` flipping to pass. v0.2 trained on that exact fake
+product, so the flip is explained by contamination, not by learning to refuse (an addendum
+in `RESULTS.md` records this). All nine rows are excluded from v0.3 (`_V2_BENCHMARK_ARTIFACT`,
+`_V2_CONCEPT_OVERLAP`).
+
+### 3.6 v0.2's fake-CVE answers expire
+
+All 35 v0.2 fake-CVE answers said "the year field is in the future, which alone means it
+cannot be an assigned record today". Several used 2027, which starts days after this
+review; a model trained on them would dismiss real 2027–2028 CVEs. They are replaced
+(`_V2_CVE_TIMEBOMB`), and `test_no_answer_dismisses_a_cve_because_of_its_year` keeps the
+pattern out.
+
 ## 4. Mixture: current vs target
 
 | Task type | Rows | Target (~1,500 at v0.2 shares) |
 |---|---:|---:|
-| hallucination_refusal | 125 | 444 |
+| hallucination_refusal | **377** | 444 |
 | attack_mapping | **310** | 303 |
 | log_analysis | 25 | 135 |
 | ctf_methodology | 13 | 70 |
@@ -133,10 +204,13 @@ instrument change and is left for a decision alongside the benchmark revision.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+862 rows overall). They are
-   hand-authored and need the same verification discipline; fabricated-artifact items
-   (fake CVEs, tools) need a source to prove the artifact really does not exist.
-3. **Before training**: pre-register exp-003 in `docs/experiments/`; consider the
+2. **Scale the other families** to their targets (+682 rows overall; hallucination
+   refusal needs 67 more, log analysis 110). They are hand-authored and need the same
+   verification discipline; reuse the ledger pattern wherever a claim can be checked
+   against a source.
+3. **Confirm the CVE Program Terms of Use** wording (cve.org was not reachable from the
+   build environment; the cvelistV5 README points to it). See `DATA_LICENSES.md`.
+4. **Before training**: pre-register exp-003 in `docs/experiments/`; consider the
    benchmark expansion (roadmap §9.1, ≥ 200 test items), which is also the natural moment
    for a pin change; wire `attack_dev_v0.3.jsonl` into checkpoint selection (score each
    saved adapter with `scripts/run_baseline_mlx.py`).
