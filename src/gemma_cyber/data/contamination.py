@@ -227,3 +227,25 @@ def check_contamination(
         a_count=len(a_records), b_count=len(b_records),
         ngram=ngram, threshold=threshold, exact=exact, fuzzy=fuzzy,
     )
+
+
+def training_prompt_records(items: list) -> list[dict]:
+    """Training rows as checker records: the USER prompt only, as ``question``.
+
+    Do not put the system prompt in ``context``. System prompts are long and shared
+    across many rows, so they dilute the n-gram Jaccard: with one attached, a training
+    row that copied a benchmark question word for word scored below 0.5 and passed as
+    "clean". The user turn is the only place eval content can leak into a prompt.
+
+    Accepts `TrainingItem` objects or raw JSONL dicts.
+    """
+    records: list[dict] = []
+    for it in items:
+        if isinstance(it, dict):
+            rid, messages = it["id"], it["messages"]
+            user = next((m["content"] for m in messages if m["role"] == "user"), "")
+        else:
+            rid = it.id
+            user = next((m.content for m in it.messages if m.role == "user"), "")
+        records.append({"id": rid, "question": user})
+    return records
