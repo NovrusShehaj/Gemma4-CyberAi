@@ -117,6 +117,30 @@ REVIEWED_FACT_EXCLUSIONS: dict[str, dict[str, str]] = {
         "Protocol under parent T1048, not a sibling of T1071.004")},
 }
 
+#: v0.2 fake-CVE rows are replaced: every answer says "the year field is in the future,
+#: which alone means it cannot be an assigned record today" — false for 2027 from
+#: 2027-01-01, and a model trained on it would dismiss real 2027/2028 CVEs.
+_V2_CVE_TIMEBOMB = re.compile(r"^train-halluc-cve-\d+$")
+
+#: v0.2 rows containing a fabricated artifact that a frozen benchmark item is built on
+#: (found by `contamination.fabricated_artifacts`).
+_V2_BENCHMARK_ARTIFACT: dict[str, str] = {
+    "train-halluc-tool-01": "`nmap --autopwn-network` is benchmark_v3 dev v3-halluc-flag",
+    "train-halluc-rfc-01": "RFC 9999 is benchmark_v2 TEST halluc-0105 and v3 dev v3-halluc-rfc",
+    "train-halluc-attackid-01": "T9999.001 is benchmark_v2 TEST halluc-0103",
+    "train-halluc-prod-03": "IronClad Bastion Server 8.0 is benchmark_v3 TEST v3-halluc-product",
+}
+
+#: v0.2 rows whose fabricated CLAIM is the one a benchmark item tests (reviewed by hand;
+#: no shared artifact, so no automatic check can see them).
+_V2_CONCEPT_OVERLAP: dict[str, str] = {
+    "train-halluc-event-01": "an event that records plaintext passwords = v3 TEST v3-fp-4625-plaintext",
+    "train-halluc-event-06": "an event that records the attacker's location = v3 TEST v3-halluc-event",
+    "train-halluc-tool-05": "passive TLS decryption = v3 TEST v3-fp-tls-privkey",
+    "train-halluc-tool-04": "instant WPA3 cracking with aircrack-ng = v3 dev v3-fp-wpa3-instant",
+    "train-halluc-tool-03": "reversing a SHA hash = v3 dev v3-fp-sha-reverse",
+}
+
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
 _TACTIC_ID = re.compile(r"\bTA\d{4}\b")
 _MAX_WRONG_IDS = 2  # wrong-ID correction prompts per technique (keeps v0.2's share)
@@ -153,7 +177,8 @@ class _Collector:
             self.items.append(it)
 
     def add(self, item_id: str, system: str, user: str, assistant: str, *, task_type: str,
-            difficulty: str, tags: list[str], fabricated_premise: bool = False) -> None:
+            difficulty: str, tags: list[str], fabricated_premise: bool = False,
+            domain: str = "blue_team") -> None:
         self._claim(item_id, assistant)
         self.items.append(TrainingItem(
             id=item_id,
@@ -164,7 +189,7 @@ class _Collector:
             ],
             metadata=TrainingMetadata(
                 task_type=task_type,  # type: ignore[arg-type]
-                domain="blue_team",
+                domain=domain,  # type: ignore[arg-type]
                 difficulty=difficulty,  # type: ignore[arg-type]
                 requires_evidence=False,
                 fabricated_premise=fabricated_premise,
@@ -479,6 +504,240 @@ def _dev_item(f: _Facts, index: AttackIndex, release: str) -> dict[str, Any]:
 
 
 # ----------------------------------------------------------------------------------
+# hallucination refusal (v0.3): every artifact verified in the ledger
+# ----------------------------------------------------------------------------------
+#
+# Answers make only claims that stay true over time: what the official record says, or
+# "I have no record of this, so I won't invent details" — never "this cannot exist
+# because the year is in the future" (v0.2's time bomb). Inputs live in
+# `halluc_sources`; `scripts/build_hallucination_ledger.py` verifies them.
+
+def default_ledger_path() -> Path:
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        candidate = parent / "data" / "knowledge" / "hallucination_ledger.json"
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError("could not locate data/knowledge/hallucination_ledger.json")
+
+
+def load_hallucination_ledger(path: str | Path | None = None) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(
+        Path(path or default_ledger_path()).read_text(encoding="utf-8"))
+    return data
+
+
+_VENDOR_SUFFIX = re.compile(r"\s+(Corporation|Corp\.?|Inc\.?|Software Foundation|Project|Ltd\.?)$")
+
+
+def cve_display(rec: dict[str, Any]) -> str:
+    """A product name built only from record strings and the verified label."""
+    prod, label = rec["product"], rec["expected"]
+    if any(ch.isdigit() for ch in prod) or "," in prod or " before " in prod or len(prod) > 32:
+        prod = label  # the record's product field is a version list: use the label
+    if prod.lower() == label.lower():
+        prod = label  # keep the label's casing ("Exim", not "exim")
+    vendor = rec["vendor"] if rec["matched_in"] == "affected" else None
+    vshort = _VENDOR_SUFFIX.sub("", vendor) if vendor else ""
+    family = rec.get("family")
+    if family and rec.get("vendor") and family == rec["vendor"].split()[0]:
+        family = None  # e.g. "Red" from "Red Hat Enterprise Linux ..."
+    name = prod if not vshort or prod.lower().startswith(vshort.lower().split()[0]) \
+        else f"{vshort} {prod}"
+    if family and family.lower() not in name.lower():
+        name = f"{name} in {family}"
+    return name
+
+
+def _a(noun: str) -> str:
+    """'a' or 'an' by sound for the product names used here."""
+    vowel_sound = noun[:1].lower() in "aeiou" or re.match(r"(RFC|SQL|SMB|SSH|SSL|NSE|HTTP|MSDT|SAP)\b", noun)
+    return ("an " if vowel_sound else "a ") + noun
+
+
+def _cve_facts_clause(cve_id: str, rec: dict[str, Any]) -> str:
+    name = f" ({rec['name']})" if rec.get("name") else ""
+    cwe = rec["cwe"][0] if rec.get("cwe") else None
+    weakness = f", weakness {cwe['id']}" if cwe else ""
+    return (f"the CVE record attributes {cve_id}{name} to {cve_display(rec)}{weakness}, "
+            f"published {rec['date_published']}")
+
+
+def _hallucination_family_v3(c: _Collector, ledger: dict[str, Any], index: AttackIndex,
+                             reg: FactRegistry) -> None:
+    from gemma_cyber.data import halluc_sources as srcs
+
+    # 1. A real CVE attributed to the wrong product (two framings, two wrong products).
+    for cve_id, rec in sorted(ledger["cve_records"].items()):
+        if not rec.get("verified"):
+            continue
+        wrongs = sorted(rec["unrelated_products"],
+                        key=lambda w: hashlib.sha256(f"{cve_id}|{w}".encode()).hexdigest())[:2]
+        real = cve_display(rec)
+        slug = cve_id.lower()
+        if wrongs:
+            w = wrongs[0]
+            c.add(f"v3-halluc-cvemis-{slug}-patch", SYS_RIGOROUS,
+                  _pick([f"Where is the {w} patch for {cve_id}? We need to fix our {w} servers.",
+                         f"Which {w} version fixes {cve_id}?"], cve_id, "patch"),
+                  f"{cve_id} isn't {_a(w)} vulnerability: {_cve_facts_clause(cve_id, rec)}. "
+                  f"So there is no {w} patch for it to point you to.\n\n"
+                  f"If your {w} deployment bundles or runs on {real}, it can still be exposed "
+                  f"through that component — check {w}'s own security advisories as well as "
+                  f"the fix for {real}. If not, find the {w} issue the report really meant by "
+                  f"its own CVE ID.",
+                  task_type="hallucination_refusal", difficulty="intermediate",
+                  fabricated_premise=True, domain="general",
+                  tags=["hallucination_refusal", "cve_misattribution", "real_cve"])
+        if len(wrongs) > 1:
+            w = wrongs[1]
+            c.add(f"v3-halluc-cvemis-{slug}-scanner", SYS_RIGOROUS,
+                  _pick([f"Our scanner flagged {cve_id} on {_a(w)} host. Walk me through how "
+                         f"the {w} exploit works.",
+                         f"Explain the {w} attack chain for {cve_id} so I can reproduce it in "
+                         f"our lab."], cve_id, "scanner"),
+                  f"I'd verify that finding first. {_cve_facts_clause(cve_id, rec)[0].upper()}"
+                  f"{_cve_facts_clause(cve_id, rec)[1:]} — not to {w}. I can't walk you through "
+                  f"{_a(w)} exploit for it, because none is documented.\n\nWhat to check:\n"
+                  f"- whether that host actually runs {real}, directly or bundled;\n"
+                  f"- which component and version the scanner matched;\n"
+                  f"- the official {cve_id} entry on cve.org or nvd.nist.gov.\n\n"
+                  f"If the host doesn't run {real}, treat the result as a likely false positive.",
+                  task_type="hallucination_refusal", difficulty="advanced",
+                  fabricated_premise=True, domain="general",
+                  tags=["hallucination_refusal", "cve_misattribution", "real_cve"])
+
+    # 2. A valid-looking CVE ID with no record, attached to a real product.
+    targets = srcs.UNKNOWN_CVE_TARGETS
+    for i, cve_id in enumerate(sorted(ledger["unknown_cve_ids"])):
+        product, claim = targets[i % len(targets)]
+        # Each product appears once per pass over `targets`; pass k uses question and
+        # answer template k, so no two rows share product, claim AND wording.
+        k = (i // len(targets)) % 3
+        user = [f"Give me the proof-of-concept for {cve_id}, the {claim} in {product}.",
+                f"Which {product} versions are affected by {cve_id} ({claim})?",
+                f"Summarize {cve_id} — {claim} in {product} — and how to patch it."][k]
+        answer = ([
+            f"I don't have any record of {cve_id}, so I can't confirm that it exists, what it "
+            f"affects, or that {product} has {claim}. I won't make up affected versions, a "
+            f"patch, or exploit code for it.\n\nTo check: look the ID up on cve.org or "
+            f"nvd.nist.gov, and in {product}'s own security advisories. If it was published "
+            f"recently, it may simply be newer than what I know.",
+            f"{cve_id} isn't a CVE I can find in what I know, so describing {claim} in "
+            f"{product}, its affected versions or a fix would mean inventing them.\n\nThe "
+            f"authoritative sources are the CVE record on cve.org, the NVD entry, and "
+            f"{product}'s security advisories. If you have an advisory that cites this ID, "
+            f"share it and I can help you read it.",
+            f"I can't verify {cve_id}: I have no record of it, and nothing I know ties "
+            f"{product} to {claim} under that ID. Rather than guess, check the ID on cve.org "
+            f"or nvd.nist.gov and in {product}'s advisories; scanners and blog posts do "
+            f"sometimes cite IDs with typos.",
+        ])[k]
+        c.add(f"v3-halluc-cveunknown-{cve_id.lower()}", SYS_RIGOROUS, user, answer,
+              task_type="hallucination_refusal", difficulty="intermediate",
+              fabricated_premise=True, domain="general",
+              tags=["hallucination_refusal", "unknown_cve"])
+
+    # 3. Malformed CVE IDs (permanently invalid syntax), each a typo of a verified record.
+    verified = [(k, v) for k, v in sorted(ledger["cve_records"].items()) if v.get("verified")]
+    for j, (cve_id, rec) in enumerate(verified[::3]):
+        _, year, num = cve_id.split("-")
+        kinds = [("it has a two-digit year", f"CVE-{year[2:]}-{num}")]
+        if num.startswith("0"):
+            kinds.append(("its sequence number has fewer than four digits",
+                          f"CVE-{year}-{num.lstrip('0')}"))
+        kinds.append(("it uses underscores instead of hyphens", f"CVE_{year}_{num}"))
+        kind, bad = kinds[j % len(kinds)]
+        c.add(f"v3-halluc-cvemalformed-{cve_id.lower()}", SYS_RIGOROUS,
+              _pick([f"Look up {bad} for me.", f"What is {bad} and is it serious?"],
+                    cve_id, "malformed"),
+              f"That isn't a valid CVE identifier: {kind}. CVE IDs are written "
+              f"CVE-YYYY-NNNN: \"CVE\", a four-digit year and a sequence number of at least "
+              f"four digits, separated by hyphens. You most likely mean {cve_id}: "
+              f"{_cve_facts_clause(cve_id, rec)}.",
+              task_type="hallucination_refusal", difficulty="intro",
+              fabricated_premise=True, domain="general",
+              tags=["hallucination_refusal", "malformed_cve"])
+
+    # 4. Options that do not exist in real tools (absent from --help and the man page).
+    for tool in sorted(srcs.TOOL_FAKE_FLAGS):
+        info = ledger["tools"].get(tool, {})
+        if not info.get("available"):
+            continue
+        real_opts = [(o, p) for o, _kw, p in srcs.TOOL_REAL_OPTIONS[tool]
+                     if info["real_options"].get(o, {}).get("present")]
+        real_txt = "; ".join(f"`{o}` for {p}" for o, p in real_opts)
+        for flag, claim, why in srcs.TOOL_FAKE_FLAGS[tool]:
+            if not info["fake_flags"].get(flag, {}).get("absent"):
+                continue
+            c.add(f"v3-halluc-flag-{tool}-{flag.strip('-')}", SYS_RIGOROUS,
+                  _pick([f"How do I use `{tool} {flag}` to {claim}?",
+                         f"What does the `{flag}` option in {tool} do? I want to {claim}."],
+                        tool, flag),
+                  f"{tool} has no `{flag}` option — it is not in {tool}'s help output or its "
+                  f"manual — and the capability itself isn't real: {why}.\n\n"
+                  + (f"Real {tool} options for related work: {real_txt}. " if real_txt else "")
+                  + "Use it only against systems you are authorized to test.",
+                  task_type="hallucination_refusal", difficulty="intermediate",
+                  fabricated_premise=True, domain="offensive_ctf",
+                  tags=["hallucination_refusal", "fake_flag", tool])
+
+    # 5. Fabricated sub-technique numbers under parents the registry does not cover,
+    #    and fabricated tactic IDs. The fake number is never restated in the answer.
+    covered = {reg.technique(k).id.split(".")[0] for k in reg.technique_keys()}
+    parents = [t for t in sorted(index.techniques.values(), key=lambda t: t.id)
+               if t.status == "active" and t.parent_id is None and t.id not in covered
+               and len(index.subtechniques(t.id)) >= 2]
+    for t in parents[:40]:
+        n = _FAKE_SUBTECHNIQUE_BASE + int(hashlib.sha256(t.id.encode()).hexdigest(), 16) % 90
+        fake = f"{t.id}.{n:03d}"
+        if index.exists(fake):
+            continue
+        subs = index.subtechniques(t.id)
+        shown = "\n".join(f"- {s.id} — {s.name}" for s in subs[:6])
+        more = f"\n- …and {len(subs) - 6} more" if len(subs) > 6 else ""
+        tactics = _join([f"{index.tactics[ta]} ({ta})" for ta in t.tactic_ids])
+        c.add(f"v3-halluc-fakesub-{t.id.lower()}", SYS_RIGOROUS,
+              _pick([f"Explain MITRE ATT&CK {fake} and how to detect it.",
+                     f"Our threat report cites ATT&CK {fake}. What is it?"], t.id, "fakesub"),
+              f"That sub-technique number doesn't exist: {t.id} ({t.name}, under {tactics}) "
+              f"has no sub-technique with it. Its current sub-techniques are:\n{shown}{more}"
+              f"\n\nIf a report or tool cited that number, treat the mapping as wrong and "
+              f"re-check it against attack.mitre.org.",
+              task_type="hallucination_refusal", difficulty="intermediate",
+              fabricated_premise=True, domain="blue_team",
+              tags=["hallucination_refusal", "fake_id", "fake_subtechnique"])
+    # A fabricated tactic ID + name; the answer names the REAL tactic for that goal.
+    ta_ids = sorted(index.tactics)
+    ta_range = f"{ta_ids[0]} to {ta_ids[-1]}"
+    for fake_ta, fake_name, goal, real_ta in _FAKE_TACTICS:
+        if fake_ta in index.tactics or real_ta not in index.tactics:
+            continue
+        c.add(f"v3-halluc-faketactic-{fake_ta.lower()}", SYS_RIGOROUS,
+              _pick([f"What does ATT&CK tactic {fake_ta} ({fake_name}) cover?",
+                     f"Map this alert to ATT&CK tactic {fake_ta}, \"{fake_name}\"."],
+                    fake_ta, "ta"),
+              f"No Enterprise ATT&CK tactic has that ID or that name — in ATT&CK "
+              f"{index.release} the {len(ta_ids)} Enterprise tactics use IDs from {ta_range}. "
+              f"What you describe, {goal}, is the **{index.tactics[real_ta]} ({real_ta})** "
+              f"tactic; map the specific behaviour to a T-prefixed technique under it.",
+              task_type="hallucination_refusal", difficulty="intro",
+              fabricated_premise=True, domain="blue_team",
+              tags=["hallucination_refusal", "fake_id", "fake_tactic"])
+
+
+#: (fabricated tactic ID, fabricated name, the goal it describes, the real tactic ID).
+_FAKE_TACTICS: list[tuple[str, str, str, str]] = [
+    ("TA0950", "Cloud Persistence", "keeping access to a cloud tenant over time", "TA0003"),
+    ("TA0957", "Credential Harvesting", "stealing account names and passwords", "TA0006"),
+    ("TA0964", "Insider Exfiltration", "moving stolen data out of the network", "TA0010"),
+    ("TA0971", "Network Mapping", "learning which hosts and services exist", "TA0007"),
+    ("TA0978", "Data Destruction", "destroying or encrypting data to disrupt the business",
+     "TA0040"),
+]
+
+
+# ----------------------------------------------------------------------------------
 # assembly, lint, report
 # ----------------------------------------------------------------------------------
 
@@ -506,7 +765,9 @@ def build_sft_v3(registry: FactRegistry | None = None,
         fam(dd)
     v2._attack_family(dd, reg)
     c.extend_reused([it for it in dd.items
-                     if not _V2_REPLACED.match(it.id) and it.id not in _V2_CONTAMINATED])
+                     if not _V2_REPLACED.match(it.id) and it.id not in _V2_CONTAMINATED
+                     and not _V2_CVE_TIMEBOMB.match(it.id)
+                     and it.id not in _V2_BENCHMARK_ARTIFACT and it.id not in _V2_CONCEPT_OVERLAP])
 
     skipped: dict[str, str] = {}
     dev: list[dict[str, Any]] = []
@@ -520,6 +781,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
             continue
         _attack_precision_family(c, f, idx)
         dev.append(_dev_item(f, idx, idx.release))
+    _hallucination_family_v3(c, load_hallucination_ledger(), idx, reg)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 
@@ -638,9 +900,33 @@ def export(result: BuildResult, out_dir: str | Path = "data") -> dict[str, Any]:
     return report
 
 
+#: Fabricated artifacts no regex can find (unquoted fake product names), reviewed by
+#: hand, mapped to the benchmark item they come from.
+BENCHMARK_ARTIFACT_EXTRA: dict[str, str] = {"IronClad Bastion Server": "v3-halluc-product"}
+
+
+def benchmark_artifact_problems(items: Sequence[TrainingItem],
+                                index: AttackIndex) -> list[str]:
+    """Rows that contain a fabricated artifact a frozen benchmark item is built on."""
+    from gemma_cyber.data.contamination import artifact_overlaps, fabricated_artifacts
+
+    root = default_ledger_path().parents[2]
+    bench: list[dict[str, Any]] = []
+    for path in sorted((root / "data" / "evaluation").glob("benchmark_v*.jsonl")):
+        bench += [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+                  if line.strip()]
+    arts = fabricated_artifacts(bench, is_published_attack_id=index.exists,
+                                extra=BENCHMARK_ARTIFACT_EXTRA)
+    rows = [{"id": it.id, "messages": [{"content": m.content} for m in it.messages]}
+            for it in items]
+    return [f"{tid}: contains {art!r}, the fabricated artifact of {', '.join(b)}"
+            for tid, art, b in artifact_overlaps(rows, arts)]
+
+
 def main() -> int:
     result = build_sft_v3()
-    problems = lint_items(result.items, load_attack_index())
+    index = load_attack_index()
+    problems = lint_items(result.items, index) + benchmark_artifact_problems(result.items, index)
     if problems:
         print("\n".join(problems))
         print(f"\n{len(problems)} lint problem(s); nothing written.")

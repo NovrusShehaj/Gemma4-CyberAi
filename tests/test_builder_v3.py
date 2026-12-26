@@ -70,11 +70,12 @@ def test_every_new_answer_uses_only_current_ids() -> None:
 def test_fake_ids_are_not_published_ids() -> None:
     idx = load_attack_index()
     fakes = [i for i in _build().items if "fake_id" in i.metadata.tags]
-    assert len(fakes) == len(_build().dev)  # one per covered technique
+    per_technique = [i for i in fakes if i.id.startswith("v3-halluc-fakeid-")]
+    assert len(per_technique) == len(_build().dev)  # one per covered technique
     for it in fakes:
-        (fake,) = re.findall(r"\bT\d{4}\.9\d\d\b", it.messages[1].content)
-        assert not idx.exists(fake)
-        assert fake not in it.messages[2].content
+        (fake,) = re.findall(r"\bT\d{4}\.9\d\d\b|\bTA09\d\d\b", it.messages[1].content)
+        assert not idx.exists(fake) and fake not in idx.tactics
+        assert fake not in it.messages[2].content  # never restated in the answer
         assert it.metadata.fabricated_premise
 
 

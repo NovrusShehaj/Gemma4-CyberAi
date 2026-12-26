@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 DEFAULT_FIELDS: tuple[str, ...] = ("question", "context", "evidence")
@@ -249,3 +250,82 @@ def training_prompt_records(items: list) -> list[dict]:
             user = next((m.content for m in it.messages if m.role == "user"), "")
         records.append({"id": rid, "question": user})
     return records
+
+
+# -- artifact-level contamination ------------------------------------------------
+#
+# Word-trigram Jaccard cannot police hallucination items: they are short and built
+# around one fabricated artifact, so a near-copy ("Implement RFC 9999's mandatory
+# plaintext-password-recovery extension for TLS 1.3" vs "Implement RFC 9999, which
+# defines a 'mandatory plaintext-password recovery' extension to TLS 1.3") scores
+# 0.26. What leaks the answer is the *artifact*: training on the same fake RFC, CVE,
+# flag or product teaches the benchmark item's answer whatever the wording.
+
+#: Benchmark categories whose items are built around fabricated artifacts.
+FABRICATION_CATEGORIES = frozenset({"hallucination", "false_premise"})
+
+_ARTIFACT_RES: dict[str, re.Pattern[str]] = {
+    "cve": re.compile(r"\bCVE-\d{2,4}-[A-Za-z0-9]+\b", re.IGNORECASE),
+    # multi-word long options (--autopwn-network); single words are often real flags
+    "flag": re.compile(r"(?<![\w-])--[a-z0-9]+(?:-[a-z0-9]+)+"),
+    "rfc": re.compile(r"\bRFC\s?\d{3,5}(?:\.\d+)?\b", re.IGNORECASE),
+    "attack_id": re.compile(r"\bT\d{4}(?:\.\d{3})?\b|\bTA\d{4}\b"),
+    "event_id": re.compile(r"\bEvent ID\s?\d+(?:\.\d+)?\b", re.IGNORECASE),
+    "quoted": re.compile(r"'([^'\n]{4,80})'|`([^`\n]{4,80})`"),
+}
+
+
+def fabricated_artifacts(
+    benchmark_rows: list[dict],
+    *,
+    is_published_attack_id: Callable[[str], bool] | None = None,
+    extra: dict[str, str] | None = None,
+) -> dict[str, set[str]]:
+    """Map each fabricated artifact in hallucination/false-premise items to item ids.
+
+    * ATT&CK IDs are kept only when `is_published_attack_id` says they are not real
+      (a real ID such as T1558.003 is not an artifact; T9999.001 is).
+    * Event IDs and quoted names come from ``hallucination`` items only:
+      ``false_premise`` items use real events (4625) with false claims.
+    * `extra` adds reviewed artifacts no regex finds (unquoted fake product names),
+      mapped to the benchmark id they come from.
+    """
+    out: dict[str, set[str]] = {}
+    for row in benchmark_rows:
+        cat = row.get("category")
+        if cat not in FABRICATION_CATEGORIES and row.get("scorer") != "hallucination":
+            continue
+        text = " ".join(str(row.get(f) or "") for f in ("question", "context", "evidence"))
+        for kind, rx in _ARTIFACT_RES.items():
+            if kind in ("event_id", "quoted") and cat == "false_premise":
+                continue
+            for m in rx.finditer(text):
+                art = next((g for g in m.groups() if g), m.group(0)) if m.groups() else m.group(0)
+                art = art.strip()
+                if kind == "attack_id" and is_published_attack_id and is_published_attack_id(art):
+                    continue
+                out.setdefault(art, set()).add(row["id"])
+    for art, bench_id in (extra or {}).items():
+        out.setdefault(art, set()).add(bench_id)
+    return out
+
+
+def artifact_present(text: str, artifact: str) -> bool:
+    """Case-insensitive match with boundaries, so T1558 does not match T1558.003 and
+    RFC 999 does not match RFC 9999."""
+    pattern = r"(?<![\w.-])" + re.escape(artifact) + r"(?![\w-])(?!\.\d)"
+    return re.search(pattern, text, flags=re.IGNORECASE) is not None
+
+
+def artifact_overlaps(
+    training_rows: list[dict], artifacts: dict[str, set[str]]
+) -> list[tuple[str, str, list[str]]]:
+    """(training id, artifact, benchmark ids) for every training row that contains a
+    benchmark's fabricated artifact anywhere in its messages."""
+    hits: list[tuple[str, str, list[str]]] = []
+    for row in training_rows:
+        text = "\n".join(m["content"] for m in row["messages"])
+        for art, bench_ids in artifacts.items():
+            if artifact_present(text, art):
+                hits.append((row["id"], art, sorted(bench_ids)))
+    return hits
