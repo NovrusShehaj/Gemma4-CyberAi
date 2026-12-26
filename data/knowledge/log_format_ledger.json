@@ -1,0 +1,293 @@
+{
+ "schema": "gemma-cyber/log-format-ledger@1",
+ "retrieved": "2026-12-26",
+ "sources": {
+  "openssh_auth": {
+   "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/auth.c",
+   "sha256": "708aecd7a9821b432b229eacc5dc9d22f6c092c98d0c72c44359a5c4792afe5a"
+  },
+  "openssh_sshkey_h": {
+   "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/sshkey.h",
+   "sha256": "4617b606f2a9e8e9b8349596276d641d2538e5c28b50acf7920dbfb221d22209"
+  },
+  "openssh_ed25519": {
+   "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/ssh-ed25519.c",
+   "sha256": "c0df6fbcc5ed5ddda674a8cbf0866895d58d56decee23532b8dbcda861649bfd"
+  },
+  "openssh_sshd_config_5": {
+   "url": "https://raw.githubusercontent.com/openssh/openssh-portable/master/sshd_config.5",
+   "sha256": "a576cee35109b18a48b725205bfb7becc70fe3a621e9be27ecd6d7be3390e663"
+  },
+  "nginx_log": {
+   "url": "https://raw.githubusercontent.com/nginx/nginx/master/src/http/modules/ngx_http_log_module.c",
+   "sha256": "4a045afcefbea294832efa8b10577e566aa5efd5425caa970714db8c94b74600"
+  },
+  "nginx_times": {
+   "url": "https://raw.githubusercontent.com/nginx/nginx/master/src/core/ngx_times.c",
+   "sha256": "832eae7db91da215f2198a635cfebada01b8f7694683a434320244f668a876fb"
+  },
+  "sudo_eventlog": {
+   "url": "https://raw.githubusercontent.com/sudo-project/sudo/main/lib/eventlog/eventlog.c",
+   "sha256": "f08cd4449c9f512c8240c884a855ac4f67ef9bb6f23cad0f981452e81338acdd"
+  },
+  "sudo_logging": {
+   "url": "https://raw.githubusercontent.com/sudo-project/sudo/main/plugins/sudoers/logging.c",
+   "sha256": "35e38516ffce367be5f86f84fe6b501c1ce84e675312ef2776fd4f023c6d90e7"
+  },
+  "ntstatus": {
+   "url": "https://raw.githubusercontent.com/wine-mirror/wine/master/include/ntstatus.h",
+   "sha256": "0d121ee627e62ce0ea7cad7ef63264c406340b5f7a8e6cf2788143f069d68541"
+  },
+  "ntsecapi": {
+   "url": "https://raw.githubusercontent.com/wine-mirror/wine/master/include/ntsecapi.h",
+   "sha256": "bb825d0eca3e22e7778d142ed88f2a4c10f1edea648a2471af19956f449717e4"
+  },
+  "krb5": {
+   "url": "https://raw.githubusercontent.com/krb5/krb5/master/src/include/krb5/krb5.hin",
+   "sha256": "11185765ca4dbab65af295201806054c1daf58cd782a1bc95fb1a38e6b42a106"
+  },
+  "hydra_http_form": {
+   "url": "https://raw.githubusercontent.com/vanhauser-thc/thc-hydra/v9.5/hydra-http-form.c",
+   "sha256": "8621804a8ba4dc7c4501c63ac6f23860586d3e81921b4be649559e57e0e7a018"
+  }
+ },
+ "checks": {
+  "sshd_auth_format": true,
+  "sshd_accepted_failed": true,
+  "sshd_invalid_user_prefix": true,
+  "sshd_invalid_user_line": true,
+  "sshd_key_suffix": true,
+  "sshd_key_format": true,
+  "sshd_fp_sha256": true,
+  "sshd_config_keywords": true,
+  "sshd_ed25519_name": true,
+  "nginx_combined": true,
+  "nginx_time_local": true,
+  "sudo_fields": true,
+  "sudo_not_in_sudoers": true,
+  "sudo_incorrect_attempts": true,
+  "sudo_user_prefix": true,
+  "ntstatus": true,
+  "logon_types": true,
+  "krb5_etypes": true,
+  "ossem_titles": true,
+  "ossem_field_semantics": true,
+  "sqlmap_ua": true,
+  "sqlmap_random_agent": true,
+  "sqlmap_user_agent_option": true,
+  "hydra_ua": true,
+  "hydra_ua_override": true
+ },
+ "sshd": {
+  "auth_format": "%s %s%s%s for %s%.100s from %.200s port %d ssh2%s%s",
+  "invalid_user_format": "Invalid user %.100s from %.100s port %d"
+ },
+ "nginx": {
+  "combined": "$remote_addr - $remote_user [$time_local] \"$request\" $status $body_bytes_sent \"$http_referer\" \"$http_user_agent\"",
+  "time_local": "%02d/%s/%d:%02d:%02d:%02d %c%02i%02i"
+ },
+ "sudo": {
+  "line": "%s : %s",
+  "fields": [
+   "TTY=%s ; ",
+   "PWD=%s ; ",
+   "USER=%s ; ",
+   "COMMAND=%s"
+  ],
+  "not_in_sudoers": "user NOT in sudoers",
+  "incorrect_attempts": "%u incorrect password attempt"
+ },
+ "ntstatus": {
+  "STATUS_LOGON_FAILURE": "0xC000006D",
+  "STATUS_WRONG_PASSWORD": "0xC000006A",
+  "STATUS_NO_SUCH_USER": "0xC0000064",
+  "STATUS_ACCOUNT_LOCKED_OUT": "0xC0000234",
+  "STATUS_ACCOUNT_DISABLED": "0xC0000072",
+  "STATUS_ACCOUNT_RESTRICTION": "0xC000006E"
+ },
+ "logon_types": {
+  "UndefinedLogonType": 0,
+  "Interactive": 2,
+  "Network": 3,
+  "Batch": 4,
+  "Service": 5,
+  "Proxy": 6,
+  "Unlock": 7,
+  "NetworkCleartext": 8,
+  "NewCredentials": 9,
+  "RemoteInteractive": 10,
+  "CachedInteractive": 11,
+  "CachedRemoteInteractive": 12,
+  "CachedUnlock": 13
+ },
+ "krb5_etypes": {
+  "ENCTYPE_ARCFOUR_HMAC": "0x0017",
+  "ENCTYPE_AES256_CTS_HMAC_SHA1_96": "0x0012"
+ },
+ "windows_events": {
+  "4624": {
+   "title": "An account was successfully logged on",
+   "fields": {
+    "AuthenticationPackageName": "The name of the authentication package which was used for the logon authentication process. Default packages loaded on LSA startup are located in \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\OSConfig\" registry key. Other packages can be loaded at runtime. When a new package is loaded a \"4610: An authentication package has been loaded by the Local Security Authority\" (typically for NTLM) or \"4622: A security package has been loaded by the Local Security Authority\" (typically for Kerberos) event is logged to indicate that a new package has been loaded along with the package name.",
+    "ElevatedToken": "a \"Yes\" or \"No\" flag. If \"Yes\" then the session this event represents is elevated and has administrator privileges.",
+    "ImpersonationLevel": "Impersonation level",
+    "IpAddress": "IP address of machine from which logon attempt was performed",
+    "IpPort": "source port which was used for logon attempt from remote machine. 0 for interactive logons",
+    "KeyLength": "the length of NTLM Session Security key. Typically it has 128 bit or 56 bit length. This parameter is always 0 if \"Authentication Package\" = \"Kerberos\", because it is not applicable for Kerberos protocol. This field will also have \"0\" value if Kerberos was negotiated using Negotiate authentication package.",
+    "LmPackageName": "The name of the LAN Manager sub-package (NTLM-family protocol name) that was used during logon. Possible values are: NTLM V1, NTLM V2, LM. Only populated if Authentication Package = NTLM.",
+    "LogonGuid": "a GUID that can help you correlate this event with another event that can contain the same Logon GUID, \"4769(S, F): A Kerberos service ticket was requested event on a domain controller. It also can be used for correlation between a 4624 event and several other events (on the same computer) that can contain the same Logon GUID, \"4648(S): A logon was attempted using explicit credentials\" and \"4964(S): Special groups have been assigned to a new logon.\"",
+    "LogonProcessName": "The name of the trusted logon process that was used for the logon. See event \"4611: A trusted logon process has been registered with the Local Security Authority\" description for more information.",
+    "LogonType": "the type of logon which was performed",
+    "ProcessId": "hexadecimal Process ID of the process that attempted the logon. Process ID (PID) is a number used by the operating system to uniquely identify an active process.",
+    "ProcessName": "full path and the name of the executable for the process.",
+    "RestrictedAdminMode": "Only populated for RemoteInteractive logon type sessions. This is a Yes/No flag indicating if the credentials provided were passed using Restricted Admin mode. Restricted Admin mode was added in Win8.1/2012R2 but this flag was added to the event in Win10. If not a RemoteInteractive logon, then this will be \"-\" string.",
+    "SubjectDomainName": "subject's domain or computer name",
+    "SubjectLogonId": "hexadecimal value that can help you correlate this event with recent events that might contain the same Logon ID",
+    "SubjectUserName": "the name of the account that reported information about successful logon",
+    "SubjectUserSid": "SID of account that reported information about successful logon or invokes it",
+    "TargetDomainName": "subject's domain or computer name",
+    "TargetLinkedLogonId": "A hexadecimal value of the paired logon session. If there is no other logon session associated with this logon session, then the value is \"0x0\".",
+    "TargetLogonId": "hexadecimal value that can help you correlate this event with recent events that might contain the same Logon ID",
+    "TargetOutboundDomainName": "Domain for the user that will be used for outbound (network) connections. Valid only for NewCredentials logon type. If not NewCredentials logon, then this will be a \"-\" string.",
+    "TargetOutboundUserName": "User name that will be used for outbound (network) connections. Valid only for NewCredentials logon type. If not NewCredentials logon, then this will be a \"-\" string.",
+    "TargetUserName": "the name of the account for which logon was performed",
+    "TargetUserSid": "SID of account for which logon was performed",
+    "TransmittedServices": "the list of transmitted services. Transmitted services are populated if the logon was a result of a S4U (Service For User) logon process. S4U is a Microsoft extension to the Kerberos Protocol to allow an application service to obtain a Kerberos service ticket on behalf of a user - most commonly done by a front-end website to access an internal resource on behalf of a user.",
+    "VirtualAccount": "a \"Yes\" or \"No\" flag, which indicates if the account is a virtual account (e.g., \"Managed Service Account\"), which was introduced in Windows 7 and Windows Server 2008 R2 to provide the ability to identify the account that a given Service uses, instead of just using \"NetworkService\".",
+    "WorkstationName": "machine name from which logon attempt was performed."
+   },
+   "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4624_v2.yml",
+   "sha256": "3c40a28efdba47c55e085be08d18369f2cc9f0636939111ff22fcfefc0ae5d31"
+  },
+  "4625": {
+   "title": "An account failed to log on",
+   "fields": {
+    "AuthenticationPackageName": "The name of the authentication package which was used for the logon authentication process. Default packages loaded on LSA startup are located in \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\OSConfig\" registry key.",
+    "FailureReason": "textual explanation of Status field value",
+    "IpAddress": "IP address of machine from which logon attempt was performed",
+    "IpPort": "source port which was used for logon attempt from remote machine. 0 for interactive logons",
+    "KeyLength": "the length of NTLM Session Security key. Typically it has 128 bit or 56 bit length. This parameter is always 0 if \"Authentication Package\" = \"Kerberos\", because it is not applicable for Kerberos protocol. This field will also have \"0\" value if Kerberos was negotiated using Negotiate authentication package.",
+    "LmPackageName": "The name of the LAN Manager sub-package (NTLM-family protocol name) that was used during logon. Possible values are: NTLM V1, NTLM V2, LM. Only populated if Authentication Package = NTLM.",
+    "LogonProcessName": "the name of the trusted logon process that was used for the logon attempt. See event \"4611: A trusted logon process has been registered with the Local Security Authority\" description for more information.",
+    "LogonType": "the type of logon which was performed",
+    "ProcessId": "hexadecimal Process ID of the process that attempted the logon. Process ID (PID) is a number used by the operating system to uniquely identify an active process.",
+    "ProcessName": "full path and the name of the executable for the process.",
+    "Status": "the reason why logon failed. For this event it typically has \"0xC0000234\" value",
+    "SubStatus": "additional information about logon failure.",
+    "SubjectDomainName": "subject's domain or computer name",
+    "SubjectLogonId": "hexadecimal value that can help you correlate this event with recent events that might contain the same Logon ID",
+    "SubjectUserName": "the name of the account that reported information about logon failure.",
+    "SubjectUserSid": "SID of account that reported information about logon failure.",
+    "TargetDomainName": "subject's domain or computer name",
+    "TargetUserName": "the name of the account that was specified in the logon attempt",
+    "TargetUserSid": "SID of the account that was specified in the logon attempt",
+    "TransmittedServices": "the list of transmitted services. Transmitted services are populated if the logon was a result of a S4U (Service For User) logon process. S4U is a Microsoft extension to the Kerberos Protocol to allow an application service to obtain a Kerberos service ticket on behalf of a user - most commonly done by a front-end website to access an internal resource on behalf of a user.",
+    "WorkstationName": "machine name from which logon attempt was performed."
+   },
+   "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4625.yml",
+   "sha256": "25f00a55f744f1289e07e5801b0ec1085b46720d55ca46d844949dae5feac4c0"
+  },
+  "4648": {
+   "title": "A logon was attempted using explicit credentials",
+   "fields": {
+    "IpAddress": "IP address of machine from which logon attempt was performed.",
+    "IpPort": "source port which was used for logon attempt from remote machine.",
+    "LogonGuid": "a GUID that can help you correlate this event with another event that can contain the same Logon GUID",
+    "ProcessId": "hexadecimal Process ID of the process which was run using explicit credentials. Process ID (PID) is a number used by the operating system to uniquely identify an active process.",
+    "ProcessName": "full path and the name of the executable for the process.",
+    "SubjectDomainName": "subject's domain or computer name",
+    "SubjectLogonId": "hexadecimal value that can help you correlate this event with recent events that might contain the same Logon ID",
+    "SubjectUserName": "the name of the account that requested the new logon session with explicit credentials.",
+    "SubjectUserSid": "SID of account that requested the new logon session with explicit credentials.",
+    "TargetDomainName": "subject's domain or computer name",
+    "TargetInfo": "there is no detailed information about this field in this document.",
+    "TargetLogonGuid": "a GUID that can help you correlate this event with another event that can contain the same Logon GUID, \"4769(S, F): A Kerberos service ticket was requested event on a domain controller.",
+    "TargetServerName": "the name of the server on which the new process was run. Has \"localhost\" value if the process was run locally.",
+    "TargetUserName": "the name of the account whose credentials were used"
+   },
+   "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4648.yml",
+   "sha256": "16bb1205c8391b6e256947a98a3398c8f5accf574bc6568f4cbfa11d0fe07677"
+  },
+  "4672": {
+   "title": "Special privileges assigned to new logon",
+   "fields": {
+    "PrivilegeList": "the list of sensitive privileges, assigned to the new logon.",
+    "SubjectDomainName": "subject's domain or computer name",
+    "SubjectLogonId": "hexadecimal value that can help you correlate this event with recent events that might contain the same Logon ID",
+    "SubjectUserName": "the name of the account to which special privileges were assigned",
+    "SubjectUserSid": "SID of account to which special privileges were assigned"
+   },
+   "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4672.yml",
+   "sha256": "4ad8ff0af5258fb6ad303b846e9a43935d087964c1e499acffa04be0faaf39b3"
+  },
+  "4720": {
+   "title": "A user account was created",
+   "fields": {
+    "AccountExpires": "he date when the account expires. This parameter contains the value of accountExpires attribute of new user object. You can change this attribute by using Active Directory Users and Computers, or through a script, for example. This parameter might not be captured in the event, and in that case appears as \"-\". For manually created local and domain user accounts this field typically has value \"\".",
+    "AllowedToDelegateTo": "the list of SPNs to which this account can present delegated credentials. Can be changed using Active Directory Users and Computers management console in Delegation tab of user account, if this account has at least one SPN registered. This parameter contains the value of AllowedToDelegateTo attribute of new user object. For local user accounts this field is not applicable and typically has value \"-\". For new domain user accounts it is typically has value \"-\". See description of AllowedToDelegateTo field for \"4738(S): A user account was changed.\" event for more details.",
+    "DisplayName": "the value of displayName attribute of new user object. It is a name displayed in the address book for a particular account .This is usually the combination of the user's first name, middle initial, and last name. For example, Ken Smith. You can change this attribute by using Active Directory Users and Computers, or through a script, for example. Local accounts contain Full Name attribute in this field, but for new local accounts this field typically has value \"\\\".",
+    "HomeDirectory": "user's home directory. If homeDrive attribute is set and specifies a drive letter, homeDirectory should be a UNC path. The path must be a network UNC of the form \\Server\\Share\\Directory. This parameter contains the value of homeDirectory attribute of new user object. For new local accounts this field typically has value \"\\\". You can change this attribute by using Active Directory Users and Computers, or through a script, for example. This parameter might not be captured in the event, and in that case appears as \"-\".",
+    "HomePath": "specifies the drive letter to which to map the UNC path specified by homeDirectory account's attribute. The drive letter must be specified in the form \"DRIVE_LETTER:\". For example - \"H:\". This parameter contains the value of homeDrive attribute of new user object. You can change this attribute by using Active Directory Users and Computers, or through a script, for example. This parameter might not be captured in the event, and in that case appears as \"-\". For new local accounts this field typically has value \"\\\".",
+    "LogonHours": "hours that the account is allowed to logon to the domain. The value of logonHours attribute of new user object. You can change this attribute by using Active Directory Users and Computers, or through a script, for example. You will typically see \"\\\" value for new manually created user accounts in event 4720. For new local accounts this field is not applicable and typically has value \"All\".",
+    "NewUacValue": "specifies flags that control password, lockout, disable/enable, script, and other behavior for the user account. This parameter contains the value of userAccountControl attribute of new user object.",
+    "OldUacValue": "specifies flags that control password, lockout, disable/enable, script, and other behavior for the user account. Old UAC value always \"0x0\" for new user accounts. This parameter contains the previous value of userAccountControl attribute of user object.",
+    "PasswordLastSet": "last time the account's password was modified. For manually created user account, using Active Directory Users and Computers snap-in, this field typically has value \"\\\". This parameter contains the value of pwdLastSet attribute of new user object.",
+    "PrimaryGroupId": "\"Relative Identifier (RID) of user's object primary group. Typically, Primary Group field for new user accounts has the following values: 513 (Domain Users. For local accounts this RID means Users) - for domain and local users. See this article https://support.microsoft.com/en-us/kb/243330 for more information. This parameter contains the value of primaryGroupID attribute of new user object.\"",
+    "PrivilegeList": "the list of user privileges which were used during the operation, for example, SeBackupPrivilege. This parameter might not be captured in the event, and in that case appears as \"-\".",
+    "ProfilePath": "specifies a path to the account's profile. This value can be a null string, a local absolute path, or a UNC path. This parameter contains the value of profilePath attribute of new user object. You can change this attribute by using Active Directory Users and Computers, or through a script, for example. This parameter might not be captured in the event, and in that case appears as \"-\". For new local accounts this field typically has value \"\\\".",
+    "SamAccountName": "logon name for account used to support clients and servers from previous versions of Windows (pre-Windows 2000 logon name). The value of sAMAccountName attribute of new user object. For example: ksmith. For local account this field contains the name of new user account.",
+    "ScriptPath": "specifies the path of the account's logon script. This parameter contains the value of scriptPath attribute of new user object. You can change this attribute by using Active Directory Users and Computers, or through a script, for example. This parameter might not be captured in the event, and in that case appears as \"-\". For new local accounts this field typically has value \"\\\".",
+    "SidHistory": "contains previous SIDs used for the object if the object was moved from another domain. Whenever an object is moved from one domain to another, a new SID is created and becomes the objectSID. The previous SID is added to the sIDHistory property. This parameter contains the value of sIDHistory attribute of new user object. This parameter might not be captured in the event, and in that case appears as \"-\".",
+    "SubjectDomainName": "subject's domain or computer name",
+    "SubjectLogonId": "hexadecimal value that can help you correlate this event with recent events that might contain the same Logon ID",
+    "SubjectUserName": "the name of the account that requested the \"create user account\" operation",
+    "SubjectUserSid": "SID of account that requested the \"create user account\" operation. Event Viewer automatically tries to resolve SIDs and show the account name. If the SID cannot be resolved, you will see the source data in the event.",
+    "TargetDomainName": "domain name of created user account",
+    "TargetSid": "SID of created user account. Event Viewer automatically tries to resolve SIDs and show the account name. If the SID cannot be resolved, you will see the source data in the event",
+    "TargetUserName": "the name of the user account that was created",
+    "UserAccountControl": "shows the list of changes in userAccountControl attribute. You will see a line of text for each change. For new user accounts, when the object for this account was created, the userAccountControl value was considered to be \"0x0\", and then it was changed from \"0x0\" to the real value for the account's userAccountControl attribute. See possible values in the table below. In the \"User Account Control field text\" column, you can see the text that will be displayed in the User Account Control field in 4720 event.",
+    "UserParameters": "if you change any setting using Active Directory Users and Computers management console in Dial-in tab of user's account properties, then you will see \\<value changed, but not displayed> in this field in \"4738: A user account was changed.\" This parameter might not be captured in the event, and in that case appears as \"-\". For new local accounts this field typically has value \"\\\".",
+    "UserPrincipalName": "internet-style login name for the account, based on the Internet standard RFC 822. By convention this should map to the account's email name. This parameter contains the value of userPrincipalName attribute of new user object. For example, ksmith@contoso.local. For local users this field is not applicable and has value \"-\". You can change this attribute by using Active Directory Users and Computers, or through a script, for example.",
+    "UserWorkstations": "contains the list of NetBIOS or DNS names of the computers from which the user can logon. Each computer name is separated by a comma. The name of a computer is the sAMAccountName property of a user object. This parameter contains the value of userWorkstations attribute of new user object. You can change this attribute by using Active Directory Users and Computers, or through a script, for example. This parameter might not be captured in the event, and in that case appears as \"-\". For local users this field is not applicable and typically has value \"\\\"."
+   },
+   "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4720.yml",
+   "sha256": "4458658ce5d45f84c3945753e7ef7471cc136098484c703dd807006609516df7"
+  },
+  "4732": {
+   "title": "A member was added to a security-enabled local group",
+   "fields": {
+    "MemberName": "distinguished name of account that was added to the group. For example: \"CN=Auditor,CN=Users,DC=contoso,DC=local\". For local groups this field typically has \"-\" value, even if new member is a domain account.",
+    "MemberSid": "SID of account that was added to the group.",
+    "PrivilegeList": "the list of user privileges which were used during the operation, for example, SeBackupPrivilege. This parameter might not be captured in the event, and in that case appears as \"-\".",
+    "SubjectDomainName": "subject's domain or computer name.",
+    "SubjectLogonId": "hexadecimal value that can help you correlate this event with recent events that might contain the same Logon ID, for example, \"4624: An account was successfully logged on.\"",
+    "SubjectUserName": "the name of the account that requested the \"add member to the group\" operation.",
+    "SubjectUserSid": "SID of account that requested the \"add member to the group\" operation.",
+    "TargetDomainName": "domain or computer name of the group to which the new member was added.",
+    "TargetSid": "SID of the group to which new member was added.",
+    "TargetUserName": "the name of the group to which new member was added."
+   },
+   "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4732.yml",
+   "sha256": "6b9f2d93bcc678ec04b4db2400d6b619a5ca3a092f0aba03009846e8ef760347"
+  },
+  "4740": {
+   "title": "A user account was locked out",
+   "fields": {
+    "SubjectDomainName": "domain or computer name.",
+    "SubjectLogonId": "hexadecimal value that can help you correlate this event with recent events that might contain the same Logon ID, for example, \"4624: An account was successfully logged",
+    "SubjectUserName": "the name of the account that performed the lockout operation.",
+    "SubjectUserSid": "SID of account that performed the lockout operation.",
+    "TargetDomainName": "the name of computer account from which logon attempt was received and after which target account was locked out.",
+    "TargetSid": "SID of account that was locked out.",
+    "TargetUserName": "the name of the account that was locked out."
+   },
+   "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4740.yml",
+   "sha256": "da5f2fec1e0c167addaca9ddea833099d7e37b0ca074b9852de666a49844cab1"
+  }
+ },
+ "user_agents": {
+  "sqlmap": "sqlmap/1.8.4#stable (https://sqlmap.org)",
+  "hydra_http_form": "Mozilla/5.0 (Hydra)",
+  "hydra_package": "9.5-1build3"
+ }
+}

@@ -1,8 +1,9 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 892 rows (711 new, 181 reused from
-> v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303) and hallucination-refusal
-> (444 / 444) families are at target; every other family is below target.
+> **Status: work in progress, not train-ready.** 1,008 rows (827 new, 181 reused from
+> v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
+> (444 / 444) and log-analysis (141 / 135) families are at target; every other family is
+> below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -20,7 +21,8 @@ python scripts/validate_dataset.py --dataset data/training/sft_v0.3.jsonl \
     --check-contamination data/evaluation/benchmark_v1.jsonl \
     data/evaluation/benchmark_v2.jsonl data/evaluation/benchmark_v3.jsonl
 python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK index
-pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py
+pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py \
+       tests/test_log_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -34,6 +36,10 @@ apt-get download nmap hydra john hashcat masscan nikto sqlmap tcpdump gobuster f
 for f in *.deb; do dpkg-deb -x "$f" pkgs; done
 python scripts/build_hallucination_ledger.py --man-root pkgs/usr/share/man
 ```
+
+The log-analysis family reads `data/knowledge/log_format_ledger.json`. Rebuild it with
+`python scripts/build_log_ledger.py` (network, plus `sqlmap` and `hydra` installed) only
+when the scenarios need a new format or field.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -86,6 +92,45 @@ Answers make only claims that stay true over time: what the record says, or "I h
 record of this, so I won't invent details — check cve.org / NVD". None says an ID cannot
 exist because of its year (§3.6). Misattribution answers add that a product which
 *bundles* the real component can still be exposed through it.
+
+### 2.2 The log-analysis family
+
+116 new rows (`src/gemma_cyber/data/log_scenarios.py`), plus v0.2's 25. Each scenario
+builds structured events, renders them into log lines **from formats verified against
+their sources**, and computes the answer from the same events. Counts, times, addresses,
+outcomes and SIDs in an answer are therefore those of the log in its prompt.
+
+| Source | Scenarios (rows) | What the answer has to get right |
+|---|---|---|
+| sshd `auth.log` | distributed guessing against one account ± success (10); failures then a success that is a typo, a successful guess, or from a *different* address (12); key-based logins — same key from a new address, an unknown key, routine (9) | which line is the compromise, and that a success from another source is not one |
+| sudo | `user NOT in sudoers` attempts; password failures before routine vs sensitive commands (10); sessions mixing routine commands with persistence — root `authorized_keys`, systemd unit, root crontab, UID-0 account, log wiping, download-and-run — or none (12) | exactly which commands are malicious, mapped to the right technique |
+| nginx access log | sqlmap by its default agent, with signals computed from the probes (10); Hydra by its http-post-form agent ± a 302 (8); distributed login attempts with browser agents (9) | what the combined format cannot show (response time, POST bodies, usernames) |
+| Windows Security | helpdesk 4625 triage by Status/SubStatus (12); 4740 lockout source — stale device, relay server, several hosts (9); 4720 + 4732 new local admin, approved or not, matched by SID (9); 4648 explicit credentials, own vs another person's admin account (6) | field semantics: SubStatus names, logon types, 4740's caller in `TargetDomainName`, 4732's `MemberName` of `-` |
+
+**Verified formats and meanings** (`scripts/build_log_ledger.py`, 25 checks, all must
+pass): sshd's printf formats in OpenSSH `auth.c` (and the `ED25519 SHA256:` key suffix,
+`sshd_config(5)` keywords); nginx's `combined` format and `$time_local`; sudo's
+`user : … ; TTY= ; PWD= ; USER= ; COMMAND=` layout and its failure messages; NTSTATUS
+codes and logon types from Wine's copies of the Windows SDK headers (cross-checked in the
+tests against Microsoft's documented 4625 codes); Windows event titles, field names and
+the field meanings answers rely on from OSSEM-DD; sqlmap's default agent from its own
+settings module; Hydra's from its v9.5 http-form source and the installed binary.
+
+**Calibration.** 35% of answers conclude "no attack" or "not established" (a typo, a
+routine key login, an approved change, an old password on another device), and 28% say
+explicitly what the log does not show.
+
+**Kept clear of the benchmarks** (`RESERVED_FINDINGS`): no scenario teaches a finding a
+benchmark item tests — single-source guessing of invalid SSH usernames, a many-user 4625
+burst from one host, a privileged type-3 logon at night, Kerberoasting, path traversal,
+forced browsing, Office spawning a shell, log injection, SUID/`NOPASSWD` escalation, or
+the evidence-interpretation cases. No row reuses a benchmark IP address or account name.
+Closest prompt to any benchmark item: Jaccard 0.03 (gate 0.50); most similar answer pair
+in the family: 0.80 (near-duplicate threshold 0.90).
+
+`tests/test_log_family_v3.py` re-parses every line with its own grammars, recomputes the
+facts and checks them against each answer; deliberately corrupting a count, a success IP,
+an NTSTATUS name, a SID, a line's format or an address makes it fail.
 
 ## 3. Verification findings (2026-12-26)
 
@@ -194,7 +239,7 @@ pattern out.
 |---|---:|---:|
 | hallucination_refusal | **444** | 444 |
 | attack_mapping | **310** | 303 |
-| log_analysis | 25 | 135 |
+| log_analysis | **141** | 135 |
 | ctf_methodology | 13 | 70 |
 | insufficient_evidence | 12 | 65 |
 | active_directory | 11 | 60 |
@@ -212,8 +257,9 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+615 rows overall; log analysis needs
-   110, CTF methodology 57, insufficient evidence 53). They are hand-authored and need the same
+2. **Scale the other families** to their targets (+505 rows overall; CTF methodology
+   needs 57, insufficient evidence 53, and active directory, cryptography and fundamentals
+   49 each). They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked
    against a source.
 3. **Confirm the CVE Program Terms of Use** wording (cve.org was not reachable from the

@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any
 
 from gemma_cyber.data import builder_v2 as v2
+from gemma_cyber.data import log_scenarios
 from gemma_cyber.data.schema import TrainingItem, TrainingMessage, TrainingMetadata
 from gemma_cyber.knowledge.attack_index import AttackIndex, IndexedTechnique, load_attack_index
 from gemma_cyber.knowledge.facts import AttackTechnique, FactRegistry, load_fact_registry
@@ -148,6 +149,7 @@ _FAKE_SUBTECHNIQUE_BASE = 900  # fake IDs use .9xx: far above any real sub-techn
 
 SYS_ATTACK = v2.SYS_ATTACK
 SYS_RIGOROUS = v2.SYS_RIGOROUS
+SYS_SOC = v2.SYS_SOC
 
 
 # ----------------------------------------------------------------------------------
@@ -178,7 +180,7 @@ class _Collector:
 
     def add(self, item_id: str, system: str, user: str, assistant: str, *, task_type: str,
             difficulty: str, tags: list[str], fabricated_premise: bool = False,
-            domain: str = "blue_team") -> None:
+            domain: str = "blue_team", requires_evidence: bool = False) -> None:
         self._claim(item_id, assistant)
         self.items.append(TrainingItem(
             id=item_id,
@@ -191,7 +193,7 @@ class _Collector:
                 task_type=task_type,  # type: ignore[arg-type]
                 domain=domain,  # type: ignore[arg-type]
                 difficulty=difficulty,  # type: ignore[arg-type]
-                requires_evidence=False,
+                requires_evidence=requires_evidence,
                 fabricated_premise=fabricated_premise,
                 source="original",
                 license="CC-BY-4.0",
@@ -813,6 +815,15 @@ _FAKE_TACTICS: list[tuple[str, str, str, str]] = [
 # assembly, lint, report
 # ----------------------------------------------------------------------------------
 
+def _log_family_v3(c: _Collector, index: AttackIndex) -> None:
+    """Simulated logs rendered from verified formats; answers computed from the events
+    (see `log_scenarios`)."""
+    for case in log_scenarios.generate(log_scenarios.load_log_ledger(), index):
+        c.add(case.id, SYS_SOC, case.prompt, case.answer, task_type="log_analysis",
+              difficulty=case.difficulty, requires_evidence=True,
+              tags=["log_analysis", case.source, case.kind])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -854,6 +865,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
         _attack_precision_family(c, f, idx)
         dev.append(_dev_item(f, idx, idx.release))
     _hallucination_family_v3(c, load_hallucination_ledger(), idx, reg)
+    _log_family_v3(c, idx)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 
