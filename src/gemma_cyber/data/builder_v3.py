@@ -42,8 +42,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from gemma_cyber.data import ad_scenarios, ctf_scenarios, evidence_scenarios, log_scenarios
 from gemma_cyber.data import builder_v2 as v2
-from gemma_cyber.data import ctf_scenarios, evidence_scenarios, log_scenarios
 from gemma_cyber.data.schema import TrainingItem, TrainingMessage, TrainingMetadata
 from gemma_cyber.knowledge.attack_index import AttackIndex, IndexedTechnique, load_attack_index
 from gemma_cyber.knowledge.facts import AttackTechnique, FactRegistry, load_fact_registry
@@ -157,6 +157,19 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-insuf-ssh-drop": "one denied inbound TCP/22 -> APT = v3 dev v3-ev-fw-drop, v1 insuf-0002",
     "train-insuf-geoip-attrib": "an IP's location -> nation-state = v2 TEST insuf-0105",
     "train-insuf-beacon-claim": "decrypt TLS from metadata = v3 TEST v3-fp-tls-privkey",
+    # active-directory rows that teach a benchmark item's answer
+    "train-ad-kerberoasting-mechanics": "Kerberoasting = v2 ad-0101/ad-0107, v1 win-0001, "
+                                        "v3 kerberoast items, log-0107",
+    "train-ad-asrep-vs-kerberoast": "AS-REP roasting needs pre-auth disabled = v2 dev ad-0102",
+    "train-ad-dcsync": "DCSync replication abuse = v2 dev ad-0105, v3 dev v3-attack-dcsync",
+    "train-ad-golden-vs-silver": "krbtgt signs Golden Tickets = v2 ad-0104, v3 TEST "
+                                 "v3-proto-golden-key",
+    "train-ad-pth-vs-ptt": "pass-the-hash needs no plaintext = v2 TEST ad-0103, v3 TEST "
+                           "v3-attack-pass_the_hash",
+    "train-ad-llmnr-responder": "LLMNR/NBT-NS poisoning = v3 dev v3-attack-llmnr_nbtns_poisoning",
+    "train-ad-gmsa-benefits": "gMSAs against Kerberoasting = v3 dev v3-open-gmsa, v2 dev ad-0107",
+    "train-ad-bloodhound-purpose": "BloodHound attack paths = v2 TEST ad-0106",
+    "train-ad-ntlm-vs-kerberos": "NTLM relay and pass-the-hash = v2 TEST win-0102, ad-0103",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -169,6 +182,7 @@ SYS_RIGOROUS = v2.SYS_RIGOROUS
 SYS_SOC = v2.SYS_SOC
 SYS_EDU = v2.SYS_EDU
 SYS_ANALYST = v2.SYS_ANALYST
+SYS_AD = v2.SYS_AD
 
 
 # ----------------------------------------------------------------------------------
@@ -863,6 +877,14 @@ def _evidence_family_v3(c: _Collector) -> None:
                     "answerable" if case.answerable else "not_answerable"])
 
 
+def _ad_family_v3(c: _Collector) -> None:
+    """AD data analysis with constants verified in Samba, Wine and MIT krb5 sources
+    (see `ad_scenarios` and data/knowledge/ad_ledger.json)."""
+    for case in ad_scenarios.generate(ad_scenarios.load_ad_ledger()):
+        c.add(case.id, SYS_AD, case.prompt, case.answer, task_type="active_directory",
+              difficulty=case.difficulty, tags=["active_directory", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -907,6 +929,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _log_family_v3(c, idx)
     _ctf_family_v3(c)
     _evidence_family_v3(c)
+    _ad_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 

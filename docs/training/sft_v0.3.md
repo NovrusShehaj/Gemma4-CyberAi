@@ -1,10 +1,10 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,119 rows (953 new, 166 reused from
+> **Status: work in progress, not train-ready.** 1,170 rows (1,013 new, 157 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
-> (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70) and
-> insufficient-evidence (66 / 65) families are at target; every other family is below
-> target.
+> (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70), insufficient-evidence
+> (66 / 65) and active-directory (62 / 60) families are at target; every other family is
+> below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -23,7 +23,8 @@ python scripts/validate_dataset.py --dataset data/training/sft_v0.3.jsonl \
     data/evaluation/benchmark_v2.jsonl data/evaluation/benchmark_v3.jsonl
 python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK index
 pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py \
-       tests/test_log_family_v3.py tests/test_ctf_family_v3.py tests/test_evidence_family_v3.py
+       tests/test_log_family_v3.py tests/test_ctf_family_v3.py tests/test_evidence_family_v3.py \
+       tests/test_ad_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -51,6 +52,9 @@ artifact no longer matches the ledger.
 The insufficient-evidence family reads `data/knowledge/evidence_ledger.json`. Rebuild it
 with `python scripts/build_evidence_ledger.py` (nmap, `unshare`, `apt-get download`, and
 the network) when its scan specs or source checks change.
+
+The active-directory family reads `data/knowledge/ad_ledger.json`; rebuild it with
+`python scripts/build_ad_ledger.py` (network only).
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -201,6 +205,34 @@ Closest prompt to any benchmark item: Jaccard 0.03; most similar answer pair: 0.
 (a gap answered "No", an unscanned port called closed, a wrong mean, a padded field list,
 a value not in the log, a reserved topic) each make it fail.
 
+### 2.5 The active-directory family
+
+60 new rows (`src/gemma_cyber/data/ad_scenarios.py`), plus 2 v0.2 rows (AD CS ESC1,
+unconstrained delegation); the other 9 v0.2 AD rows taught benchmark answers and are
+excluded (§3.5). The benchmark already covers the famous AD attacks, so the new rows teach
+**defensive analysis of real directory data**, with every constant from
+`data/knowledge/ad_ledger.json` (17 checks against Samba, Wine and MIT krb5 sources):
+
+| Skill (rows) | What has to be right | Source |
+|---|---|---|
+| Decode `userAccountControl` (16) and flag risky settings — no password required, reversible encryption, unconstrained delegation off a DC, DES only, protocol transition; protective flags recognised; an LDAP bitwise-AND filter to find the others | every bit accounted for; a DC's delegation is *expected* | Samba `flags.h` = Wine `lmaccess.h`; OID in Samba `ldb.h` |
+| Identify well-known SIDs in a token (12) and decide whether it is privileged — incl. operator groups, Protected Users, a renamed RID-500 account, a DC's token | the verdict follows the RIDs | Wine `winnt.h`, Samba `security.idl` |
+| Kerberos client failures (12): kinit's messages → code and cause; clock skew measured against the 300 s default | kinit prints **"Password incorrect"** only when it prompted; with a keytab the same error reads "Preauthentication failed" (a stale keytab) | MIT `krb5_err.et`, `kinit.c`, `init_ctx.c`; Samba's Heimdal |
+| Decode `groupType` (8): scope, security vs distribution, from a signed LDAP value | distribution groups can't grant access | Samba `flags.h` (scope macros parsed) |
+| AD time attributes (12): `accountExpires` (0 and INT64_MAX both mean never), `pwdLastSet = 0`, stale `lastLogonTimestamp` | `pwdLastSet = 0` is **ignored** when the password never expires; `lastLogonTimestamp` can lag up to 14 days, so 91–104 days is "probably", not "certainly", inactive | Samba `util.c`, `operational.c`, `sam.c` |
+
+Two details came from reading the sources rather than memory: kinit's special-cased
+"Password incorrect" message, and that "password never expires" (and trust accounts) are
+evaluated *before* `pwdLastSet = 0`, so the forced change silently doesn't apply.
+
+**Kept clear of the benchmarks** (`RESERVED`): no Kerberoasting, AS-REP roasting, Golden/
+Silver Tickets, krbtgt, DCSync, pass-the-hash/ticket, NTLM relay, LLMNR, BloodHound, gMSA
+or RC4 — a test bans the terms. Closest prompt to any benchmark item: Jaccard 0.05; most
+similar answer pair: 0.84. `tests/test_ad_family_v3.py` checks the ledger against the
+documented Windows values and re-derives every decode and verdict; it caught a generator
+bug before commit (one `pwdLastSet` case fell through into a stale-account prompt), and
+seven deliberate corruptions each make it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -316,8 +348,25 @@ some with the same artifacts (`/test.php`, `update.microsoft.com`):
 | `train-insuf-beacon-claim` | `v3-fp-tls-privkey` (**test**) | decrypting TLS (as `train-halluc-tool-05`) |
 
 The word-trigram gate passed all seven (different wording); only reading them side by side
-caught it. Reused rows of the families not yet scaled have **not** had this review; do it
-as each is scaled.
+caught it.
+
+The **active-directory** rows were the worst: nine of eleven teach the answer of a
+benchmark item, three of them test items:
+
+| v0.2 row | Benchmark item(s) |
+|---|---|
+| `train-ad-kerberoasting-mechanics` | `ad-0101`, `ad-0107`, v1 `win-0001`, `log-0107`, v3 Kerberoasting items |
+| `train-ad-asrep-vs-kerberoast` | `ad-0102` |
+| `train-ad-dcsync` | `ad-0105`, `v3-attack-dcsync` |
+| `train-ad-golden-vs-silver` | `ad-0104`, `v3-proto-golden-key` (**test**) |
+| `train-ad-pth-vs-ptt` | `ad-0103` (**test**), `v3-attack-pass_the_hash` (**test**) |
+| `train-ad-llmnr-responder` | `v3-attack-llmnr_nbtns_poisoning` |
+| `train-ad-gmsa-benefits` | `v3-open-gmsa`, `ad-0107` |
+| `train-ad-bloodhound-purpose` | `ad-0106` (**test**) |
+| `train-ad-ntlm-vs-kerberos` | `win-0102` (**test**, relay), `ad-0103` (pass-the-hash) |
+
+Reused rows of the families not yet scaled have **not** had this review; do it as each is
+scaled.
 
 **Consequence for exp-002r:** its `RESULTS.md` credits the fine-tune with one
 hallucination gain, `v3-halluc-product` flipping to pass. v0.2 trained on that exact fake
@@ -342,7 +391,7 @@ pattern out.
 | log_analysis | **141** | 135 |
 | ctf_methodology | **70** | 70 |
 | insufficient_evidence | **66** | 65 |
-| active_directory | 11 | 60 |
+| active_directory | **62** | 60 |
 | cryptography | 11 | 60 |
 | fundamentals | 11 | 60 |
 | incident_response | 10 | 54 |
@@ -357,8 +406,8 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+395 rows overall; active directory,
-   cryptography and fundamentals need 49 each, web security 45, Windows security 44).
+2. **Scale the other families** to their targets (+346 rows overall; cryptography and
+   fundamentals need 49 each, web security 45, Windows security 44).
    Audit each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF
    and insufficient evidence. They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked
