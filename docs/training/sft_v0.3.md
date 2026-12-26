@@ -6,8 +6,8 @@
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
 >
-> **Open decision: which MITRE ATT&CK release to pin** (§3.1). The build currently pins
-> **v18.1**, the release the registry and the frozen benchmarks assume.
+> **ATT&CK release: pinned to v18.1** (owner decision, 2026-12-26; see §3.1 and
+> `docs/decisions.md`), the release the registry and the frozen benchmarks assume.
 
 ## 1. Build and validate
 
@@ -48,7 +48,7 @@ and the Kerberoasting correction (whose answer repeated "T1060").
 
 ## 3. Verification findings (2026-12-26)
 
-### 3.1 The registry matches ATT&CK v18.1, not the current release — decision needed
+### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
 
 `scripts/verify_fact_registry.py` against each release:
 
@@ -63,7 +63,10 @@ Evasion"/"TA0005", and `benchmark_v2 att-0104` (clearing logs + disabling Defend
 expects "Defense Evasion" as its answer — in v20 both behaviours moved to revoked-and-
 replaced techniques.
 
-- **Pin v18.1** (current choice): consistent with the frozen benchmarks and with
+**Decision (2026-12-26): keep v18.1 for now**, and revisit with the benchmark
+expansion. The two options were:
+
+- **Pin v18.1** (chosen): consistent with the frozen benchmarks and with
   exp-002r, so exp-003 stays a one-variable experiment. Cost: the model learns facts
   MITRE superseded in April 2026.
 - **Pin v20**: teaches current ATT&CK. Cost: re-author the two revoked techniques in the
@@ -128,7 +131,8 @@ instrument change and is left for a decision alongside the benchmark revision.
 
 ## 5. Next steps
 
-1. **Decide the ATT&CK pin** (§3.1). It changes the registry and benchmarks, not just data.
+1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
+   changes the registry and benchmarks, not just data.
 2. **Scale the other families** to their targets (+862 rows overall). They are
    hand-authored and need the same verification discipline; fabricated-artifact items
    (fake CVEs, tools) need a source to prove the artifact really does not exist.
