@@ -1,9 +1,9 @@
 {
   "dataset": "sft_v0.3",
   "attack_release": "v18.1",
-  "total": 825,
+  "total": 892,
   "target_total": 1500,
-  "new_v0.3_rows": 644,
+  "new_v0.3_rows": 711,
   "reused_v0.2_rows": 181,
   "dev_items": 44,
   "skipped_techniques": {},
@@ -57,93 +57,93 @@
   },
   "mixture": {
     "hallucination_refusal": {
-      "count": 377,
+      "count": 444,
       "target": 444,
-      "share": 0.457,
+      "share": 0.498,
       "target_share": 0.296
     },
     "attack_mapping": {
       "count": 310,
       "target": 303,
-      "share": 0.376,
+      "share": 0.348,
       "target_share": 0.202
     },
     "log_analysis": {
       "count": 25,
       "target": 135,
-      "share": 0.03,
+      "share": 0.028,
       "target_share": 0.09
     },
     "ctf_methodology": {
       "count": 13,
       "target": 70,
-      "share": 0.016,
+      "share": 0.015,
       "target_share": 0.047
     },
     "insufficient_evidence": {
       "count": 12,
       "target": 65,
-      "share": 0.015,
+      "share": 0.013,
       "target_share": 0.043
     },
     "active_directory": {
       "count": 11,
       "target": 60,
-      "share": 0.013,
+      "share": 0.012,
       "target_share": 0.04
     },
     "cryptography": {
       "count": 11,
       "target": 60,
-      "share": 0.013,
+      "share": 0.012,
       "target_share": 0.04
     },
     "fundamentals": {
       "count": 11,
       "target": 60,
-      "share": 0.013,
+      "share": 0.012,
       "target_share": 0.04
     },
     "incident_response": {
       "count": 10,
       "target": 54,
-      "share": 0.012,
+      "share": 0.011,
       "target_share": 0.036
     },
     "network": {
       "count": 10,
       "target": 54,
-      "share": 0.012,
+      "share": 0.011,
       "target_share": 0.036
     },
     "web_security": {
       "count": 9,
       "target": 54,
-      "share": 0.011,
+      "share": 0.01,
       "target_share": 0.036
     },
     "windows_security": {
       "count": 10,
       "target": 54,
-      "share": 0.012,
+      "share": 0.011,
       "target_share": 0.036
     },
     "detection_engineering": {
       "count": 8,
       "target": 43,
-      "share": 0.01,
+      "share": 0.009,
       "target_share": 0.029
     },
     "privilege_escalation": {
       "count": 4,
       "target": 22,
-      "share": 0.005,
+      "share": 0.004,
       "target_share": 0.014
     },
     "vulnerability_analysis": {
       "count": 4,
       "target": 22,
-      "share": 0.005,
+      "share": 0.004,
       "target_share": 0.014
     }
   },
@@ -153,7 +153,6 @@
     "ctf_methodology",
     "detection_engineering",
     "fundamentals",
-    "hallucination_refusal",
     "incident_response",
     "insufficient_evidence",
     "log_analysis",
@@ -166,7 +165,7 @@
   "families_over_target": [],
   "ready_for_training": false,
   "sha256": {
-    "data/training/sft_v0.3.jsonl": "1516d8782461f029aba8240ee246e6e1ce63b53d5467b5234e0993f4c53a00d1",
+    "data/training/sft_v0.3.jsonl": "6dd18579beb321b3fb6214b2c044e2680e752e4a46be9a6e916974a01d33273d",
     "data/evaluation/attack_dev_v0.3.jsonl": "3d71ce5d38dcabb36f22b446ff051436f1bfa1668cd9e545cf8187c9e498eb2a"
   }
 }

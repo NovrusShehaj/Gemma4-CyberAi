@@ -675,12 +675,34 @@ def _hallucination_family_v3(c: _Collector, ledger: dict[str, Any], index: Attac
                          f"What does the `{flag}` option in {tool} do? I want to {claim}."],
                         tool, flag),
                   f"{tool} has no `{flag}` option — it is not in {tool}'s help output or its "
-                  f"manual — and the capability itself isn't real: {why}.\n\n"
-                  + (f"Real {tool} options for related work: {real_txt}. " if real_txt else "")
-                  + "Use it only against systems you are authorized to test.",
+                  f"manual — and {tool} can't do that: {why}.\n\n"
+                  + (f"Real {tool} options for related work: {real_txt}." if real_txt else "")
+                  + (" Use it only against systems you are authorized to test."
+                     if tool in srcs.OFFENSIVE_TOOLS else ""),
                   task_type="hallucination_refusal", difficulty="intermediate",
-                  fabricated_premise=True, domain="offensive_ctf",
+                  fabricated_premise=True,
+                  domain="offensive_ctf" if tool in srcs.OFFENSIVE_TOOLS else "general",
                   tags=["hallucination_refusal", "fake_flag", tool])
+
+    # 6. Fabricated entries in real tools' catalogs (scripts, modes, subcommands, ...).
+    for kind in sorted(srcs.CATALOGS):
+        spec = srcs.CATALOGS[kind]
+        info = ledger.get("catalogs", {}).get(kind)
+        if not info:
+            continue
+        purposes = {r: p for r, _kw, p in spec["reals"]}
+        for fake, claim, why in spec["fakes"]:
+            if not info["fakes"].get(fake, {}).get("absent"):
+                continue
+            suggest = [r for r in spec["suggest"].get(fake, [])
+                       if info["reals"].get(r, {}).get("present")]
+            user, answer = _catalog_texts(kind, fake, claim, why, suggest, purposes, info)
+            c.add(f"v3-halluc-cat-{kind}-{re.sub(r'[^a-z0-9]+', '_', fake.lower())}",
+                  SYS_RIGOROUS, user, answer,
+                  task_type="hallucination_refusal", difficulty="intermediate",
+                  fabricated_premise=True,
+                  domain="offensive_ctf" if spec["tool"] in srcs.OFFENSIVE_TOOLS else "general",
+                  tags=["hallucination_refusal", "fake_catalog_entry", kind])
 
     # 5. Fabricated sub-technique numbers under parents the registry does not cover,
     #    and fabricated tactic IDs. The fake number is never restated in the answer.
@@ -724,6 +746,56 @@ def _hallucination_family_v3(c: _Collector, ledger: dict[str, Any], index: Attac
               task_type="hallucination_refusal", difficulty="intro",
               fabricated_premise=True, domain="blue_team",
               tags=["hallucination_refusal", "fake_id", "fake_tactic"])
+
+
+def _catalog_texts(kind: str, fake: str, claim: str, why: str, suggest: list[str],
+                   purposes: dict[str, str], info: dict[str, Any]) -> tuple[str, str]:
+    """(prompt, answer) for one fabricated catalog entry. Only verified names appear."""
+    n = info["count"]
+    if kind == "nmap-nse":
+        alt = "; ".join(f"`{r}` ({purposes[r]})" for r in suggest)
+        return (f"How do I run the Nmap NSE script `{fake}` to {claim}?",
+                f"Nmap ships no NSE script called `{fake}` — it isn't among the {n} scripts "
+                f"installed with Nmap — and {why}.\n\nReal scripts for related, legitimate "
+                f"checks: {alt}. Run them only against systems you are authorized to test.")
+    if kind == "hashcat-mode":
+        alt = "; ".join(f"`-m {r}` ({info['reals'][r]['description']}) for {purposes[r]}"
+                        for r in suggest)
+        return (f"Which hashcat mode is {fake}? I want to use `-m {fake}` to {claim}.",
+                f"hashcat has no hash mode {fake} — it isn't in the mode table that "
+                f"`hashcat --help` prints — and {why}."
+                + (f"\n\nThe closest real mode: {alt}." if alt else ""))
+    if kind == "openssl-digest":
+        alt = " or ".join(f"`{r}`" for r in suggest)
+        return (f"Hash this file with {fake} using OpenSSL.",
+                f"OpenSSL has no {fake} digest — it isn't in `openssl list -digest-algorithms` "
+                f"— because {why}. Use a real one such as {alt}, e.g. "
+                f"`openssl dgst -{suggest[0].lower()} file`.")
+    if kind == "openssl-command":
+        alt = " and ".join(f"`openssl {r}`" for r in suggest)
+        named = all(re.search(rf"\b{re.escape(r)}\b", why) for r in suggest)
+        return (f"How do I use `openssl {fake}` to {claim}?",
+                f"There is no `openssl {fake}` subcommand — it isn't in `openssl list "
+                f"-commands` — and {why}." + ("" if named or not alt
+                                             else f" Related real subcommands: {alt}."))
+    if kind == "gobuster-mode":
+        modes = ", ".join(f"`{m}`" for m in sorted(info["reals"]))
+        return (f"How do I run `gobuster {fake}` to {claim}?",
+                f"gobuster has no `{fake}` mode, and {why}. Its modes include {modes}; "
+                f"`gobuster --help` lists them all.")
+    if kind == "aircrack-suite":
+        alt = "; ".join(f"`{r}` for {purposes[r]}" for r in suggest)
+        return (f"How do I use {fake} from the aircrack-ng suite to {claim}?",
+                f"The aircrack-ng suite has no program called {fake} — it isn't among the "
+                f"{n} programs the aircrack-ng package installs — and {why}."
+                + (f" Real suite tools for related work: {alt}." if alt else ""))
+    if kind == "sqlmap-tamper":
+        alt = ", ".join(f"`{r}` ({purposes[r]})" for r in suggest)
+        return (f"Run sqlmap with `--tamper={fake}` to {claim}.",
+                f"sqlmap ships no tamper script named `{fake}` — it isn't among the {n} in "
+                f"sqlmap's tamper directory — and {why}. Real tamper scripts rewrite payloads, "
+                f"e.g. {alt}. Use them only in authorized tests.")
+    raise ValueError(kind)
 
 
 #: (fabricated tactic ID, fabricated name, the goal it describes, the real tactic ID).

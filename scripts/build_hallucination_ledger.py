@@ -142,7 +142,9 @@ def unknown_candidates() -> list[str]:
 
 def _normalize_man(raw: str) -> str:
     raw = raw.replace("\\-", "-").replace("\\(em", "--").replace("\\(en", "-")
-    return re.sub(r"\\f(?:\[[^\]]*\]|.)", "", raw)
+    raw = re.sub(r"\\f(?:\[[^\]]*\]|.)", "", raw)
+    # mdoc pages (OpenSSH) write options as "Fl J" (rendered "-J").
+    return re.sub(r"(?<![\w.])Fl\s+(?=\S)", "-", raw)
 
 
 def tool_corpus(tool: str, man_roots: list[Path]) -> tuple[str, str]:
@@ -170,14 +172,15 @@ def _is_prefix_of_real_long_option(text: str, fake: str) -> bool:
     """getopt_long accepts unambiguous abbreviations, so a 'fake' flag that is a
     prefix of a real long option would actually run."""
     return any(real.startswith(fake) and real != fake
-               for real in re.findall(r"(?<![\w-])--[a-z0-9][a-z0-9-]*", text))
+               for real in re.findall(r"(?<![\w-])(?:--|\+)[a-z0-9][a-z0-9-]*", text))
 
 
 def verify_tool(tool: str, man_roots: list[Path]) -> dict[str, Any]:
     if shutil.which(src.TOOL_HELP_COMMANDS[tool][0][0]) is None:
         return {"available": False}
     help_text, man_text = tool_corpus(tool, man_roots)
-    corpus = help_text + "\n" + man_text
+    # dig documents toggles as "+[no]trace"; normalise so "+trace" is findable.
+    corpus = (help_text + "\n" + man_text).replace("+[no]", "+")
     version = subprocess.run(["dpkg-query", "-W", "-f", "${Version}", src.TOOL_PACKAGES[tool]],
                              capture_output=True, text=True, check=False).stdout.strip()
     fake = {}
@@ -206,6 +209,71 @@ def verify_tool(tool: str, man_roots: list[Path]) -> dict[str, Any]:
     }
 
 
+# -- catalogs (scripts, modes, subcommands, programs) shipped with the tools ------------
+
+def _run(cmd: list[str]) -> str:
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)  # noqa: S603
+    return p.stdout + "\n" + p.stderr
+
+
+def catalog_entries(kind: str) -> tuple[dict[str, str], str]:
+    """(entry -> description, where it came from) for one catalog kind."""
+    if kind == "nmap-nse":
+        root = Path("/usr/share/nmap/scripts")
+        return {p.stem: "" for p in root.glob("*.nse")}, str(root)
+    if kind == "hashcat-mode":
+        rows = re.findall(r"^\s*(\d+)\s*\|\s*(.+?)\s*\|", _run(["hashcat", "--help"]), re.M)
+        return dict(rows), "hashcat --help (hash modes table)"
+    if kind == "openssl-digest":
+        text = _run(["openssl", "list", "-digest-algorithms"])
+        names = {t.strip() for t in re.split(r"[\s{},@=>]+", text) if t.strip()}
+        return {n.upper(): "" for n in names if re.match(r"^[A-Za-z][\w-]*$", n)}, \
+            "openssl list -digest-algorithms"
+    if kind == "openssl-command":
+        text = _run(["openssl", "list", "-commands"])
+        return {t: "" for t in text.split() if re.match(r"^[a-z][\w]*$", t)}, "openssl list -commands"
+    if kind == "gobuster-mode":
+        text = _run(["gobuster", "--help"])
+        block = text.split("Available Commands:", 1)[-1].split("Flags:", 1)[0]
+        return {ln.split()[0]: " ".join(ln.split()[1:]) for ln in block.splitlines() if ln.strip()}, \
+            "gobuster --help (Available Commands)"
+    if kind == "aircrack-suite":
+        files = _run(["dpkg", "-L", "aircrack-ng"]).splitlines()
+        return {Path(f).name: "" for f in files if re.search(r"/s?bin/[^/]+$", f)}, \
+            "dpkg -L aircrack-ng (installed programs)"
+    if kind == "sqlmap-tamper":
+        root = Path("/usr/share/sqlmap/tamper")
+        return {p.stem: "" for p in root.glob("*.py") if p.stem != "__init__"}, str(root)
+    raise ValueError(kind)
+
+
+def _norm_entry(kind: str, name: str) -> str:
+    return name.upper().replace("-", "") if kind == "openssl-digest" else name
+
+
+def verify_catalog(kind: str, spec: dict[str, Any]) -> dict[str, Any]:
+    entries, origin = catalog_entries(kind)
+    normalised = {_norm_entry(kind, e): e for e in entries}
+    fakes = {}
+    for fake, _claim, _why in spec["fakes"]:
+        absent = _norm_entry(kind, fake) not in normalised
+        if kind == "aircrack-suite":  # nor may any Ubuntu package be called that
+            absent = absent and not _run(["apt-cache", "search", "--names-only", f"^{fake}$"]).strip()
+        fakes[fake] = {"absent": absent}
+    reals = {}
+    for real, keyword, _purpose in spec["reals"]:
+        key = normalised.get(_norm_entry(kind, real))
+        desc = entries.get(key, "") if key else ""
+        ok = key is not None and (keyword is None or keyword.lower() in desc.lower())
+        reals[real] = {"present": ok, "description": desc[:80]}
+    version = subprocess.run(["dpkg-query", "-W", "-f", "${Version}", spec["package"]],
+                             capture_output=True, text=True, check=False).stdout.strip()
+    listing = "\n".join(sorted(entries))
+    return {"tool": spec["tool"], "package_version": version, "source": origin,
+            "count": len(entries), "sha256": hashlib.sha256(listing.encode()).hexdigest(),
+            "fakes": fakes, "reals": reals}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--man-root", action="append", type=Path, default=[],
@@ -223,6 +291,7 @@ def main(argv: list[str] | None = None) -> int:
         if status == 404:
             unknown[cid] = {"http_status": 404, "source": cve_url(cid)}
     tools = {t: verify_tool(t, man_roots) for t in sorted(src.TOOL_FAKE_FLAGS)}
+    catalogs = {k: verify_catalog(k, spec) for k, spec in sorted(src.CATALOGS.items())}
 
     ledger = {
         "schema": "gemma-cyber/hallucination-ledger@1",
@@ -231,10 +300,13 @@ def main(argv: list[str] | None = None) -> int:
             "cve": "CVE Program records, github.com/CVEProject/cvelistV5 (raw.githubusercontent.com), "
                    "used per the CVE Program Terms of Use (cve.org/Legal/TermsOfUse)",
             "tools": "installed Ubuntu 24.04 packages: --help output + the package's man page",
+            "catalogs": "catalogs installed with the same packages (NSE scripts, hashcat mode "
+                        "table, openssl list, gobuster modes, aircrack-ng programs, sqlmap tampers)",
         },
         "cve_records": dict(sorted(real.items())),
         "unknown_cve_ids": dict(sorted(unknown.items())),
         "tools": tools,
+        "catalogs": catalogs,
     }
     args.out.write_text(json.dumps(ledger, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     bad_real = {k: v["reason"] for k, v in real.items() if not v["verified"]}
@@ -247,6 +319,11 @@ def main(argv: list[str] | None = None) -> int:
           f"man pages: {sum(bool(d.get('has_man_page')) for d in tools.values())}")
     print(f"  fake flags NOT absent: { {t: v for t, v in bad_fake.items() if v} }")
     print(f"  real options NOT verified: { {t: v for t, v in bad_opt.items() if v} }")
+    bad_cf = {k: [f for f, v in d["fakes"].items() if not v["absent"]] for k, d in catalogs.items()}
+    bad_cr = {k: [r for r, v in d["reals"].items() if not v["present"]] for k, d in catalogs.items()}
+    print(f"  catalogs: { {k: d['count'] for k, d in catalogs.items()} }")
+    print(f"  catalog fakes NOT absent: { {k: v for k, v in bad_cf.items() if v} }")
+    print(f"  catalog reals NOT verified: { {k: v for k, v in bad_cr.items() if v} }")
     return 0
 
 

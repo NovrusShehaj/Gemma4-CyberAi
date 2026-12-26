@@ -1,8 +1,9 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 825 rows (644 new, 181 reused from
-> v0.2) plus a 44-item held-out dev set. The ATT&CK family is at its target and the
-> hallucination-refusal family is at 377 / 444; every other family is below target. `data/training/sft_v0.3.report.json` says
+> **Status: work in progress, not train-ready.** 892 rows (711 new, 181 reused from
+> v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303) and hallucination-refusal
+> (444 / 444) families are at target; every other family is below target.
+> `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
 >
@@ -69,10 +70,17 @@ real source by `scripts/build_hallucination_ledger.py`. The builder reads only t
 | 124 | A **real CVE attributed to the wrong product** (patch request, scanner finding) | the official CVE record (cvelistV5): the product is named in the record; the wrong product never appears in it |
 | 72 | A **valid-looking CVE ID that has no record** | cvelistV5 returns 404 (IDs from 2016–2021, so a late publication is unlikely) |
 | 21 | A **malformed CVE ID** ("CVE-22-22965") pointing to the real one | CVE ID syntax; the real record |
-| 34 | A **non-existent option of a real tool** (11 tools) | absent from the tool's `--help` output **and** its man page, and not a prefix of a real long option; every real option the answer suggests is present on a line containing its keyword |
+| 61 | A **non-existent option of a real tool** (17 tools: nmap, hydra, john, hashcat, masscan, nikto, sqlmap, tcpdump, gobuster, ffuf, aircrack-ng, curl, wget, ssh, gpg, dig, tshark) | absent from the tool's `--help` output **and** its man page, and not a prefix of a real long option (or `+option` for dig); every real option the answer suggests is present on a line containing its keyword |
+| 35 | A **fabricated entry in a real tool's catalog**: Nmap NSE scripts, hashcat hash modes, OpenSSL digests and subcommands, gobuster modes, aircrack-ng suite programs, sqlmap tamper scripts | absent from the catalog the installed package ships (605 NSE scripts, 477 hashcat modes, `openssl list`, `gobuster --help`, `dpkg -L aircrack-ng` + no Ubuntu package of that name, 69 tampers); every real entry suggested is present (hashcat modes also by name) |
 | 40 + 5 | A **fabricated ATT&CK sub-technique number / tactic ID** | absent from the pinned ATT&CK index; the answer lists the real sub-techniques / the real tactic |
 | 44 | Fabricated sub-technique numbers next to registry techniques (§2) | as above |
 | 37 | Reused v0.2 rows (products, events, standards, RFCs, protocols, other tools) | — |
+
+Fake-option answers say "{tool} can't do that: …", not "the capability isn't real": many
+requested features exist elsewhere (NoSQL injection, page screenshots), just not in that
+tool. Claims were screened against real capabilities — tshark *can* list cleartext
+credentials and decrypt TLS given a key log, Nmap *has* `ftp-brute` — so those were not
+used. The "authorized targets only" reminder appears only for offensive tools.
 
 Answers make only claims that stay true over time: what the record says, or "I have no
 record of this, so I won't invent details — check cve.org / NVD". None says an ID cannot
@@ -184,7 +192,7 @@ pattern out.
 
 | Task type | Rows | Target (~1,500 at v0.2 shares) |
 |---|---:|---:|
-| hallucination_refusal | **377** | 444 |
+| hallucination_refusal | **444** | 444 |
 | attack_mapping | **310** | 303 |
 | log_analysis | 25 | 135 |
 | ctf_methodology | 13 | 70 |
@@ -204,8 +212,8 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+682 rows overall; hallucination
-   refusal needs 67 more, log analysis 110). They are hand-authored and need the same
+2. **Scale the other families** to their targets (+615 rows overall; log analysis needs
+   110, CTF methodology 57, insufficient evidence 53). They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked
    against a source.
 3. **Confirm the CVE Program Terms of Use** wording (cve.org was not reachable from the

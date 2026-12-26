@@ -3,7 +3,8 @@
  "retrieved": "2026-12-26",
  "sources": {
   "cve": "CVE Program records, github.com/CVEProject/cvelistV5 (raw.githubusercontent.com), used per the CVE Program Terms of Use (cve.org/Legal/TermsOfUse)",
-  "tools": "installed Ubuntu 24.04 packages: --help output + the package's man page"
+  "tools": "installed Ubuntu 24.04 packages: --help output + the package's man page",
+  "catalogs": "catalogs installed with the same packages (NSE scripts, hashcat mode table, openssl list, gobuster modes, aircrack-ng programs, sqlmap tampers)"
  },
  "cve_records": {
   "CVE-2014-0160": {
@@ -3180,12 +3181,74 @@
     },
     "--auto-wordlist-generate": {
      "absent": true
+    },
+    "--crack-wep-no-traffic": {
+     "absent": true
     }
    },
    "real_options": {
     "-w": {
      "present": true,
      "line": "-w <words> : path to wordlist(s) filename(s) -N <file>  : path to new session filename -R <file>  : path to existing ses"
+    }
+   }
+  },
+  "curl": {
+   "available": true,
+   "package_version": "8.5.0-2ubuntu10.17",
+   "help_sha256": "db4939d410eba049133c4542f21f418379990d4cd51117f452201496c8eab8b9",
+   "man_sha256": "1f3f1d78c110ad3ab6570260a0818ba25f7136f5c6a82c43b8677b7949a546dc",
+   "has_man_page": true,
+   "fake_flags": {
+    "--bypass-cors": {
+     "absent": true
+    },
+    "--auto-login": {
+     "absent": true
+    },
+    "--crack-basic-auth": {
+     "absent": true
+    },
+    "--impersonate-ip": {
+     "absent": true
+    }
+   },
+   "real_options": {
+    "--header": {
+     "present": true,
+     "line": "-H, --header <header/@file> Pass custom header(s) to server -h, --help <category> Get help for commands --hostpubmd5 <md"
+    },
+    "--user": {
+     "present": true,
+     "line": "-u, --user <user:password> Server user and password -A, --user-agent <name> Send User-Agent <name> to server --variable "
+    }
+   }
+  },
+  "dig": {
+   "available": true,
+   "package_version": "1:9.18.39-0ubuntu0.24.04.9",
+   "help_sha256": "a99d1c30abb3bd11a8d40b8e087c64685ad3e6f2fb6680c22d0f6c037545f57a",
+   "man_sha256": "7557f8a41385686e288ce2f42e708cf78eb3a53ee22a2e5382bd293714e6f8f2",
+   "has_man_page": true,
+   "fake_flags": {
+    "+showhidden": {
+     "absent": true
+    },
+    "+findsubs": {
+     "absent": true
+    },
+    "+spoof-source": {
+     "absent": true
+    }
+   },
+   "real_options": {
+    "+trace": {
+     "present": true,
+     "line": "+trace          (Trace delegation down from root [implies +dnssec]) +tries=###          (Set number of UDP attempts) [3]"
+    },
+    "+short": {
+     "present": true,
+     "line": "+short          (Display nothing except short form of answers - global option) +showbadcookie  (Show BADCOOKIE message) "
     }
    }
   },
@@ -3203,6 +3266,9 @@
      "absent": true
     },
     "--decode-jwt-secret": {
+     "absent": true
+    },
+    "--crawl-js-secrets": {
      "absent": true
     }
    },
@@ -3232,6 +3298,9 @@
     },
     "--find-backup-keys": {
      "absent": true
+    },
+    "--screenshot-pages": {
+     "absent": true
     }
    },
    "real_options": {
@@ -3242,6 +3311,37 @@
     "--username": {
      "present": true,
      "line": "-U, --username string                   Username for Basic Auth  Global Flags: --debug                 Enable debug outp"
+    }
+   }
+  },
+  "gpg": {
+   "available": true,
+   "package_version": "2.4.4-2ubuntu17.7",
+   "help_sha256": "40af573d401d4ca58e57bc2c7dc0ea1fa552df9eeb5418ae615c7ab953535745",
+   "man_sha256": "3457aeab85d619e938caa421dd8aeda54fc077b0bb89136ca7f1429089b53a0c",
+   "has_man_page": true,
+   "fake_flags": {
+    "--decrypt-without-key": {
+     "absent": true
+    },
+    "--recover-passphrase": {
+     "absent": true
+    },
+    "--forge-signature": {
+     "absent": true
+    },
+    "--revoke-any-key": {
+     "absent": true
+    }
+   },
+   "real_options": {
+    "--decrypt": {
+     "present": true,
+     "line": "--decrypt --decrypt-files --verify --verify-files"
+    },
+    "--verify": {
+     "present": true,
+     "line": "--verify --verify-files --list-keys --list-public-keys"
     }
    }
   },
@@ -3259,6 +3359,9 @@
      "absent": true
     },
     "--ignore-bcrypt-cost": {
+     "absent": true
+    },
+    "--crack-sms-otp": {
      "absent": true
     }
    },
@@ -3288,6 +3391,9 @@
     },
     "--auto-find-usernames": {
      "absent": true
+    },
+    "--crack-captcha": {
+     "absent": true
     }
    },
    "real_options": {
@@ -3315,6 +3421,9 @@
      "absent": true
     },
     "--auto-cloud-gpu": {
+     "absent": true
+    },
+    "--decrypt-ransomware": {
      "absent": true
     }
    },
@@ -3344,6 +3453,9 @@
     },
     "--stealth-invisible": {
      "absent": true
+    },
+    "--crack-ssh": {
+     "absent": true
     }
    },
    "real_options": {
@@ -3371,6 +3483,9 @@
      "absent": true
     },
     "--waf-invisible": {
+     "absent": true
+    },
+    "--auto-patch-server": {
      "absent": true
     }
    },
@@ -3403,6 +3518,9 @@
     },
     "--decloak-tor-users": {
      "absent": true
+    },
+    "--auto-patch": {
+     "absent": true
     }
    },
    "real_options": {
@@ -3423,7 +3541,7 @@
   "sqlmap": {
    "available": true,
    "package_version": "1.8.4-1",
-   "help_sha256": "02bf58e4b579c098bbbf49ee754347da20a666b9e863eddfa09970e4bc13f0e5",
+   "help_sha256": "94ea42e09b8824cd486bdf03f69bb0cb4e4afd283218ba48fdd9e1b4cf7bc4c4",
    "man_sha256": "a6ba0eba31e396de9522f62477207e819ef854d50948a3c95d724602b77ece06",
    "has_man_page": true,
    "fake_flags": {
@@ -3435,6 +3553,9 @@
     },
     "--auth-bypass-any": {
      "absent": true
+    },
+    "--nosql-mode": {
+     "absent": true
     }
    },
    "real_options": {
@@ -3445,6 +3566,34 @@
     "--tamper": {
      "present": true,
      "line": "--tamper=TAMPER     Use given script(s) for tampering injection data  Detection: These options can be used to customize "
+    }
+   }
+  },
+  "ssh": {
+   "available": true,
+   "package_version": "1:9.6p1-3ubuntu13.20",
+   "help_sha256": "d14e424657eb470e6017f0bbde726715bf44a2134f9dd59ffa8e84282f77f86d",
+   "man_sha256": "1208e28473ace8e460c0472f0bd657a96f2db9cac0468c184eb07f4000f0fde5",
+   "has_man_page": true,
+   "fake_flags": {
+    "--skip-host-auth": {
+     "absent": true
+    },
+    "--recover-private-key": {
+     "absent": true
+    },
+    "--hide-from-last": {
+     "absent": true
+    }
+   },
+   "real_options": {
+    "-i": {
+     "present": true,
+     "line": "[-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file] [-J destination] [-L address] [-l login_name] [-m mac_sp"
+    },
+    "-J": {
+     "present": true,
+     "line": ".It -J Ar destination Connect to the target host by first making an .Nm connection to the jump host described by"
     }
    }
   },
@@ -3463,6 +3612,9 @@
     },
     "--deanonymize-vpn": {
      "absent": true
+    },
+    "--block-host": {
+     "absent": true
     }
    },
    "real_options": {
@@ -3473,6 +3625,417 @@
     "-w": {
      "present": true,
      "line": ".B -w which should include a time format as defined by .BR strftime (3). If no time format is specified, each new file w"
+    }
+   }
+  },
+  "tshark": {
+   "available": true,
+   "package_version": "4.2.2-1.1build3",
+   "help_sha256": "9596e9f0810813f6a8fa42bb2b858853b4423e1af93327bfda6682f7f99c9cf3",
+   "man_sha256": "87c8892263e573e65d38fb288f9b1d33dbb6479b17041a97255ed1f2d4f4d32a",
+   "has_man_page": true,
+   "fake_flags": {
+    "--crack-wpa": {
+     "absent": true
+    },
+    "--remote-capture-any": {
+     "absent": true
+    },
+    "--auto-block": {
+     "absent": true
+    }
+   },
+   "real_options": {
+    "-r": {
+     "present": true,
+     "line": "-r <infile>, --read-file <infile> set the filename to read from (or '-' for stdin)  Processing:"
+    },
+    "-Y": {
+     "present": true,
+     "line": "-Y <display filter>, --display-filter <display filter> packet displaY filter in Wireshark display filter syntax -n      "
+    }
+   }
+  },
+  "wget": {
+   "available": true,
+   "package_version": "1.21.4-1ubuntu4.6",
+   "help_sha256": "4ab75e7e03babc040b64794fe51b765bb7c0ea68d550e4b8fc5c94a62bcab889",
+   "man_sha256": "604b8b6db9eb2babc6b761c69ab4e85d14bf134709a408ebaaa95b9f9262e580",
+   "has_man_page": true,
+   "fake_flags": {
+    "--mirror-private-pages": {
+     "absent": true
+    },
+    "--resume-deleted": {
+     "absent": true
+    },
+    "--stealth-download": {
+     "absent": true
+    },
+    "--unlock-pdf": {
+     "absent": true
+    }
+   },
+   "real_options": {
+    "--load-cookies": {
+     "present": true,
+     "line": "--load-cookies=FILE         load cookies from FILE before session --save-cookies=FILE         save cookies to FILE after"
+    },
+    "--continue": {
+     "present": true,
+     "line": "-c,  --continue                  resume getting a partially-downloaded file --start-pos=OFFSET          start downloadin"
+    }
+   }
+  }
+ },
+ "catalogs": {
+  "aircrack-suite": {
+   "tool": "aircrack-ng",
+   "package_version": "1:1.7+git20230807.4bf83f1a-1build2",
+   "source": "dpkg -L aircrack-ng (installed programs)",
+   "count": 24,
+   "sha256": "7b59a0d5ce6dcd84e4a1af946adeb0c087c6d7e2460d5c990a40ea98dae0e448",
+   "fakes": {
+    "aircloud-ng": {
+     "absent": true
+    },
+    "airvpn-ng": {
+     "absent": true
+    },
+    "airunlock-ng": {
+     "absent": true
+    }
+   },
+   "reals": {
+    "airodump-ng": {
+     "present": true,
+     "description": ""
+    },
+    "aircrack-ng": {
+     "present": true,
+     "description": ""
+    },
+    "airdecap-ng": {
+     "present": true,
+     "description": ""
+    }
+   }
+  },
+  "gobuster-mode": {
+   "tool": "gobuster",
+   "package_version": "3.6.0-1ubuntu0.24.04.3",
+   "source": "gobuster --help (Available Commands)",
+   "count": 10,
+   "sha256": "420284553754dfba059fec08e83fdb1f91a4f65e11a7ab77323b49221e123a49",
+   "fakes": {
+    "sql": {
+     "absent": true
+    },
+    "smb": {
+     "absent": true
+    },
+    "ldap": {
+     "absent": true
+    }
+   },
+   "reals": {
+    "dir": {
+     "present": true,
+     "description": "Uses directory/file enumeration mode"
+    },
+    "dns": {
+     "present": true,
+     "description": "Uses DNS subdomain enumeration mode"
+    },
+    "vhost": {
+     "present": true,
+     "description": "Uses VHOST enumeration mode (you most probably want to use the IP address as the"
+    }
+   }
+  },
+  "hashcat-mode": {
+   "tool": "hashcat",
+   "package_version": "6.2.6+ds1-1build2",
+   "source": "hashcat --help (hash modes table)",
+   "count": 477,
+   "sha256": "97d0c4522e4b35aceef9a120cad79a468a0d970d25dd875c8ba50c95925c4ce9",
+   "fakes": {
+    "99901": {
+     "absent": true
+    },
+    "99902": {
+     "absent": true
+    },
+    "99903": {
+     "absent": true
+    },
+    "99904": {
+     "absent": true
+    }
+   },
+   "reals": {
+    "22100": {
+     "present": true,
+     "description": "BitLocker"
+    },
+    "16500": {
+     "present": true,
+     "description": "JWT (JSON Web Token)"
+    },
+    "16700": {
+     "present": true,
+     "description": "FileVault 2"
+    }
+   }
+  },
+  "nmap-nse": {
+   "tool": "nmap",
+   "package_version": "7.94+git20230807.3be01efb1+dfsg-3build2",
+   "source": "/usr/share/nmap/scripts",
+   "count": 605,
+   "sha256": "26ba19c94ac681ab2464785884a6a2d18cfeeccd3531b4bbd0a9b88733cb95ea",
+   "fakes": {
+    "smb-steal-domain-admin": {
+     "absent": true
+    },
+    "http-auto-rce": {
+     "absent": true
+    },
+    "ssh-steal-keys": {
+     "absent": true
+    },
+    "mysql-dump-all": {
+     "absent": true
+    },
+    "rdp-bypass-nla": {
+     "absent": true
+    },
+    "dns-dump-all-records": {
+     "absent": true
+    },
+    "snmp-root-shell": {
+     "absent": true
+    },
+    "ldap-dump-passwords": {
+     "absent": true
+    },
+    "smtp-read-mailboxes": {
+     "absent": true
+    },
+    "redis-root-shell": {
+     "absent": true
+    },
+    "ftp-decrypt-files": {
+     "absent": true
+    },
+    "mongodb-dump-all": {
+     "absent": true
+    }
+   },
+   "reals": {
+    "smb-os-discovery": {
+     "present": true,
+     "description": ""
+    },
+    "smb-enum-shares": {
+     "present": true,
+     "description": ""
+    },
+    "http-title": {
+     "present": true,
+     "description": ""
+    },
+    "http-enum": {
+     "present": true,
+     "description": ""
+    },
+    "ssh-hostkey": {
+     "present": true,
+     "description": ""
+    },
+    "mysql-info": {
+     "present": true,
+     "description": ""
+    },
+    "mysql-empty-password": {
+     "present": true,
+     "description": ""
+    },
+    "rdp-enum-encryption": {
+     "present": true,
+     "description": ""
+    },
+    "rdp-ntlm-info": {
+     "present": true,
+     "description": ""
+    },
+    "dns-zone-transfer": {
+     "present": true,
+     "description": ""
+    },
+    "dns-brute": {
+     "present": true,
+     "description": ""
+    },
+    "snmp-info": {
+     "present": true,
+     "description": ""
+    },
+    "snmp-sysdescr": {
+     "present": true,
+     "description": ""
+    },
+    "ldap-rootdse": {
+     "present": true,
+     "description": ""
+    },
+    "ldap-search": {
+     "present": true,
+     "description": ""
+    },
+    "smtp-commands": {
+     "present": true,
+     "description": ""
+    },
+    "smtp-enum-users": {
+     "present": true,
+     "description": ""
+    },
+    "redis-info": {
+     "present": true,
+     "description": ""
+    },
+    "ftp-anon": {
+     "present": true,
+     "description": ""
+    },
+    "mongodb-info": {
+     "present": true,
+     "description": ""
+    }
+   }
+  },
+  "openssl-command": {
+   "tool": "openssl",
+   "package_version": "3.0.13-0ubuntu3.16",
+   "source": "openssl list -commands",
+   "count": 53,
+   "sha256": "492c3bbdab00c357633bd8da5ab00708480105171a9e23b1d82a840b8ccacedb",
+   "fakes": {
+    "crackrsa": {
+     "absent": true
+    },
+    "pkeyrecover": {
+     "absent": true
+    },
+    "decodecert": {
+     "absent": true
+    },
+    "checkcert": {
+     "absent": true
+    },
+    "makekey": {
+     "absent": true
+    },
+    "connect": {
+     "absent": true
+    }
+   },
+   "reals": {
+    "x509": {
+     "present": true,
+     "description": ""
+    },
+    "verify": {
+     "present": true,
+     "description": ""
+    },
+    "genpkey": {
+     "present": true,
+     "description": ""
+    },
+    "s_client": {
+     "present": true,
+     "description": ""
+    },
+    "rsa": {
+     "present": true,
+     "description": ""
+    },
+    "pkey": {
+     "present": true,
+     "description": ""
+    }
+   }
+  },
+  "openssl-digest": {
+   "tool": "openssl",
+   "package_version": "3.0.13-0ubuntu3.16",
+   "source": "openssl list -digest-algorithms",
+   "count": 74,
+   "sha256": "a869d3214e8f6a71db6e088f75cf65949a013b3220e53521c89adc65f6e714dd",
+   "fakes": {
+    "SHA-768": {
+     "absent": true
+    },
+    "SHA3-1024": {
+     "absent": true
+    },
+    "MD7": {
+     "absent": true
+    }
+   },
+   "reals": {
+    "SHA512": {
+     "present": true,
+     "description": ""
+    },
+    "SHA3-512": {
+     "present": true,
+     "description": ""
+    },
+    "BLAKE2B-512": {
+     "present": true,
+     "description": ""
+    }
+   }
+  },
+  "sqlmap-tamper": {
+   "tool": "sqlmap",
+   "package_version": "1.8.4-1",
+   "source": "/usr/share/sqlmap/tamper",
+   "count": 69,
+   "sha256": "92f2d07b7eb8d155ea083536555e7ae83f2cda7b429fe1221a634b55b921e3b5",
+   "fakes": {
+    "bypassall": {
+     "absent": true
+    },
+    "aievade": {
+     "absent": true
+    },
+    "nolog": {
+     "absent": true
+    },
+    "autoroot": {
+     "absent": true
+    }
+   },
+   "reals": {
+    "space2comment": {
+     "present": true,
+     "description": ""
+    },
+    "between": {
+     "present": true,
+     "description": ""
+    },
+    "randomcase": {
+     "present": true,
+     "description": ""
+    },
+    "charencode": {
+     "present": true,
+     "description": ""
     }
    }
   }

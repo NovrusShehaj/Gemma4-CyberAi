@@ -61,6 +61,11 @@ def test_every_authored_input_was_verified() -> None:
         assert info["available"] and info["has_man_page"], tool
         assert all(info["fake_flags"][f]["absent"] for f, _, _ in flags), tool
         assert all(info["real_options"][o]["present"] for o, _, _ in srcs.TOOL_REAL_OPTIONS[tool])
+    for kind, spec in srcs.CATALOGS.items():
+        info = led["catalogs"][kind]
+        assert info["count"] > 0, kind
+        assert all(info["fakes"][f]["absent"] for f, _, _ in spec["fakes"]), kind
+        assert all(info["reals"][r]["present"] for r, _, _ in spec["reals"]), kind
 
 
 def test_every_cve_in_a_new_row_is_backed_by_the_ledger() -> None:
@@ -96,7 +101,7 @@ def test_fake_flag_rows_name_only_verified_options() -> None:
         tool = it.metadata.tags[-1]
         (flag,) = [f for f, _, _ in srcs.TOOL_FAKE_FLAGS[tool] if f in it.messages[1].content]
         assert led[tool]["fake_flags"][flag]["absent"]
-        for opt in re.findall(r"`(-{1,2}[\w-]+)`", it.messages[2].content):
+        for opt in re.findall(r"`([-+]{1,2}[\w-]+)`", it.messages[2].content):
             if opt != flag:
                 assert led[tool]["real_options"][opt]["present"], (it.id, opt)
 
@@ -172,3 +177,31 @@ def test_the_builder_itself_refuses_benchmark_artifacts() -> None:
     planted = _build().items[0].model_copy(deep=True)
     planted.messages[1].content = "Implement RFC 9999 for me."
     assert benchmark_artifact_problems([planted], idx)
+
+
+def test_catalog_rows_name_only_verified_entries() -> None:
+    """Each fabricated catalog entry is absent from the real catalog, and every real
+    entry an answer suggests is present in it."""
+    led = _ledger()["catalogs"]
+    rows = [i for i in _v3_halluc() if "fake_catalog_entry" in i.metadata.tags]
+    assert len(rows) == sum(len(c["fakes"]) for c in srcs.CATALOGS.values())
+    for it in rows:
+        kind = it.metadata.tags[-1]
+        spec = srcs.CATALOGS[kind]
+        fake = next(f for f, _, _ in spec["fakes"] if f in it.messages[1].content)
+        assert led[kind]["fakes"][fake]["absent"], it.id
+        for real, _kw, _p in spec["reals"]:
+            if re.search(rf"`[^`]*\b{re.escape(real)}\b[^`]*`", it.messages[2].content):
+                assert led[kind]["reals"][real]["present"], (it.id, real)
+
+
+def test_capability_claims_are_not_overstated() -> None:
+    """A tool lacking a feature is not the same as the feature being impossible
+    (NoSQL injection and page screenshots exist, just not in sqlmap / gobuster)."""
+    for it in _v3_halluc():
+        assert "capability itself isn't real" not in it.messages[2].content, it.id
+    for it in _v3_halluc():
+        tool = it.metadata.tags[-1]
+        reminder = "authorized to test" in it.messages[2].content
+        if "fake_flag" in it.metadata.tags and tool not in srcs.OFFENSIVE_TOOLS:
+            assert not reminder, it.id  # no "authorized targets" line for gpg, dig, ...
