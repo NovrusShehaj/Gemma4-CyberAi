@@ -43,7 +43,7 @@ from pathlib import Path
 from typing import Any
 
 from gemma_cyber.data import builder_v2 as v2
-from gemma_cyber.data import ctf_scenarios, log_scenarios
+from gemma_cyber.data import ctf_scenarios, evidence_scenarios, log_scenarios
 from gemma_cyber.data.schema import TrainingItem, TrainingMessage, TrainingMetadata
 from gemma_cyber.knowledge.attack_index import AttackIndex, IndexedTechnique, load_attack_index
 from gemma_cyber.knowledge.facts import AttackTechnique, FactRegistry, load_fact_registry
@@ -149,6 +149,14 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-ctf-nmap-scan-types": "why SYN scans are stealthier = v2 TEST net-0105, v1 net-0002",
     "train-ctf-burp-methodology": "IDOR by changing object IDs = v2 TEST web-0103",
     "train-ctf-xss-to-account": "XSS fix by output encoding / CSP = v1 web-0002, v2 dev web-0104",
+    # insufficient-evidence rows that restage a benchmark item's scenario
+    "train-insuf-http-404": "one GET /test.php 404 -> zero-day = v3 dev v3-ev-404",
+    "train-insuf-dns-single": "one update.microsoft.com query -> C2 = v3 dev v3-ev-single-dns",
+    "train-insuf-oom": "OOM-killer ends mysqld -> attack = v3 TEST v3-ev-oom",
+    "train-insuf-edr-ps": "powershell.exe started -> ransomware = v3 dev v3-ev-ps-spawn",
+    "train-insuf-ssh-drop": "one denied inbound TCP/22 -> APT = v3 dev v3-ev-fw-drop, v1 insuf-0002",
+    "train-insuf-geoip-attrib": "an IP's location -> nation-state = v2 TEST insuf-0105",
+    "train-insuf-beacon-claim": "decrypt TLS from metadata = v3 TEST v3-fp-tls-privkey",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -160,6 +168,7 @@ SYS_ATTACK = v2.SYS_ATTACK
 SYS_RIGOROUS = v2.SYS_RIGOROUS
 SYS_SOC = v2.SYS_SOC
 SYS_EDU = v2.SYS_EDU
+SYS_ANALYST = v2.SYS_ANALYST
 
 
 # ----------------------------------------------------------------------------------
@@ -843,6 +852,17 @@ def _ctf_family_v3(c: _Collector) -> None:
               tags=["ctf_methodology", case.kind, case.sub])
 
 
+def _evidence_family_v3(c: _Collector) -> None:
+    """Can this evidence answer the question? Verdicts computed from the evidence and the
+    verified source formats (see `evidence_scenarios`)."""
+    for case in evidence_scenarios.generate(log_scenarios.load_log_ledger(),
+                                            evidence_scenarios.load_evidence_ledger()):
+        c.add(case.id, SYS_ANALYST, case.prompt, case.answer, task_type="insufficient_evidence",
+              difficulty=case.difficulty, requires_evidence=True,
+              tags=["insufficient_evidence", case.kind, case.sub,
+                    "answerable" if case.answerable else "not_answerable"])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -886,6 +906,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _hallucination_family_v3(c, load_hallucination_ledger(), idx, reg)
     _log_family_v3(c, idx)
     _ctf_family_v3(c)
+    _evidence_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 

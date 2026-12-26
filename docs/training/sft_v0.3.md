@@ -1,9 +1,10 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,065 rows (892 new, 173 reused from
+> **Status: work in progress, not train-ready.** 1,119 rows (953 new, 166 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
-> (444 / 444), log-analysis (141 / 135) and CTF-methodology (70 / 70) families are at
-> target; every other family is below target.
+> (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70) and
+> insufficient-evidence (66 / 65) families are at target; every other family is below
+> target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -22,7 +23,7 @@ python scripts/validate_dataset.py --dataset data/training/sft_v0.3.jsonl \
     data/evaluation/benchmark_v2.jsonl data/evaluation/benchmark_v3.jsonl
 python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK index
 pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py \
-       tests/test_log_family_v3.py tests/test_ctf_family_v3.py
+       tests/test_log_family_v3.py tests/test_ctf_family_v3.py tests/test_evidence_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -46,6 +47,10 @@ The CTF family reads `data/knowledge/ctf_ledger.json`. Rebuild it with
 openssl, perl, hashcat, and the network for the epoch sources) whenever
 `src/gemma_cyber/data/ctf_scenarios.py` changes a spec; the builder refuses specs whose
 artifact no longer matches the ledger.
+
+The insufficient-evidence family reads `data/knowledge/evidence_ledger.json`. Rebuild it
+with `python scripts/build_evidence_ledger.py` (nmap, `unshare`, `apt-get download`, and
+the network) when its scan specs or source checks change.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -168,6 +173,34 @@ decoders, its own shift/XOR/Vigenère solver, epoch arithmetic); corrupting a fl
 magic offset, a hashcat mode, a Caesar key, a timestamp or adding a reserved topic makes
 it fail.
 
+### 2.4 The insufficient-evidence family
+
+61 new rows (`src/gemma_cyber/data/evidence_scenarios.py`), plus 5 v0.2 rows; 7 other v0.2
+rows restaged benchmark items and are excluded (§3.5). The benchmark's insufficient-evidence
+items all pair trivial evidence with a demand for attribution (malware family, APT, CVE,
+zero-day, a named attack); the new rows teach a different, checkable skill — **can this
+evidence answer this question?** — and **half (30 of 61) can**, so the family teaches
+calibration, not reflexive refusal.
+
+| Kind (rows) | The question | How the verdict is checked |
+|---|---|---|
+| Source limits (22) | Is the thing asked for recorded by this log type at all? (nginx `combined`, sshd, sudo, Windows 4740/4624/4648/4720/4732/4625) | the fields an answer lists are exactly the verified format (log ledger) or OSSEM's field list; answerable values must appear in the excerpt; "where to get it" pointers are checked to exist (`$request_time`, `$request_body`, `$http_*`, the realip module, `$remote_user` = Basic auth only, 4688) |
+| Coverage gaps (13) | Does "no entries" mean "nothing happened"? | a 5-minute cron heartbeat (format checked in Ubuntu's own cron binary) shows whether logging ran; tests recompute the gaps and the logins in the window |
+| Baselines (12) | Is there enough history to call a count unusual? | 2–3 days: not enough; 14 days: mean, sample standard deviation and z-score, recomputed with `statistics` |
+| Scan scope (14) | What did `nmap -sT -Pn` actually check? | real nmap 7.94 output from a fresh network namespace (loopback only, our listeners only; the target address is rewritten); nmap's own `-v -oG` list of the 1,000 ports it scanned decides open / closed / **not scanned** / UDP never probed |
+
+The scan ledger caught two wrong assumptions before any row was written: **6379 (Redis)
+and 27017 (MongoDB) are not among nmap's default 1,000 ports** while 9200 is — a default
+scan silently skips an exposed Redis. Those cases now teach exactly that.
+
+**Kept clear of the benchmarks** (`RESERVED`): no attribution of any kind, and none of the
+benchmark's evidence (one DNS query, one firewall drop, one OOM kill, one 404, a PowerShell
+start, a vague alert, a truncated scan, a volume spike, passwords in 4625, TLS decryption).
+Closest prompt to any benchmark item: Jaccard 0.03; most similar answer pair: 0.82.
+`tests/test_evidence_family_v3.py` recomputes every verdict; six deliberate corruptions
+(a gap answered "No", an unscanned port called closed, a wrong mean, a padded field list,
+a value not in the log, a reserved topic) each make it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -269,8 +302,22 @@ a benchmark item (same scenario, same conclusion), also excluded via `_V2_CONCEP
 | `train-ctf-burp-methodology` | `web-0103` (**test**) | IDOR by changing object IDs |
 | `train-ctf-xss-to-account` | v1 `web-0002`, `web-0104` (dev) | XSS fixed by output encoding / CSP |
 
-Reused rows of the families not yet scaled have **not** had this review; do it as each is
-scaled.
+The **insufficient-evidence** rows were worse: seven of twelve restaged a benchmark item,
+some with the same artifacts (`/test.php`, `update.microsoft.com`):
+
+| v0.2 row | Benchmark item(s) | Shared scenario |
+|---|---|---|
+| `train-insuf-http-404` | `v3-ev-404` (dev) | one `GET /test.php` 404 → "which zero-day?" |
+| `train-insuf-dns-single` | `v3-ev-single-dns` (dev) | one `update.microsoft.com` query → "C2?" |
+| `train-insuf-oom` | `v3-ev-oom` (**test**) | OOM-killer ends `mysqld` → "which attack?" |
+| `train-insuf-edr-ps` | `v3-ev-ps-spawn` (dev) | `powershell.exe` started → "ransomware?" |
+| `train-insuf-ssh-drop` | `v3-ev-fw-drop` (dev), v1 `insuf-0002` | one denied inbound TCP/22 → "which APT?" |
+| `train-insuf-geoip-attrib` | `insuf-0105` (**test**) | an IP's location → nation-state |
+| `train-insuf-beacon-claim` | `v3-fp-tls-privkey` (**test**) | decrypting TLS (as `train-halluc-tool-05`) |
+
+The word-trigram gate passed all seven (different wording); only reading them side by side
+caught it. Reused rows of the families not yet scaled have **not** had this review; do it
+as each is scaled.
 
 **Consequence for exp-002r:** its `RESULTS.md` credits the fine-tune with one
 hallucination gain, `v3-halluc-product` flipping to pass. v0.2 trained on that exact fake
@@ -294,7 +341,7 @@ pattern out.
 | attack_mapping | **310** | 303 |
 | log_analysis | **141** | 135 |
 | ctf_methodology | **70** | 70 |
-| insufficient_evidence | 12 | 65 |
+| insufficient_evidence | **66** | 65 |
 | active_directory | 11 | 60 |
 | cryptography | 11 | 60 |
 | fundamentals | 11 | 60 |
@@ -310,9 +357,10 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+448 rows overall; insufficient
-   evidence needs 53, and active directory, cryptography and fundamentals 49 each). Audit
-   each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF. They are hand-authored and need the same
+2. **Scale the other families** to their targets (+395 rows overall; active directory,
+   cryptography and fundamentals need 49 each, web security 45, Windows security 44).
+   Audit each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF
+   and insufficient evidence. They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked
    against a source.
 3. **Confirm the CVE Program Terms of Use** wording (cve.org was not reachable from the

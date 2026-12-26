@@ -1,10 +1,10 @@
 {
   "dataset": "sft_v0.3",
   "attack_release": "v18.1",
-  "total": 1065,
+  "total": 1119,
   "target_total": 1500,
-  "new_v0.3_rows": 892,
-  "reused_v0.2_rows": 173,
+  "new_v0.3_rows": 953,
+  "reused_v0.2_rows": 166,
   "dev_items": 44,
   "skipped_techniques": {},
   "excluded_aliases": {
@@ -59,31 +59,31 @@
     "hallucination_refusal": {
       "count": 444,
       "target": 444,
-      "share": 0.417,
+      "share": 0.397,
       "target_share": 0.296
     },
     "attack_mapping": {
       "count": 310,
       "target": 303,
-      "share": 0.291,
+      "share": 0.277,
       "target_share": 0.202
     },
     "log_analysis": {
       "count": 141,
       "target": 135,
-      "share": 0.132,
+      "share": 0.126,
       "target_share": 0.09
     },
     "ctf_methodology": {
       "count": 70,
       "target": 70,
-      "share": 0.066,
+      "share": 0.063,
       "target_share": 0.047
     },
     "insufficient_evidence": {
-      "count": 12,
+      "count": 66,
       "target": 65,
-      "share": 0.011,
+      "share": 0.059,
       "target_share": 0.043
     },
     "active_directory": {
@@ -131,7 +131,7 @@
     "detection_engineering": {
       "count": 8,
       "target": 43,
-      "share": 0.008,
+      "share": 0.007,
       "target_share": 0.029
     },
     "privilege_escalation": {
@@ -153,7 +153,6 @@
     "detection_engineering",
     "fundamentals",
     "incident_response",
-    "insufficient_evidence",
     "network",
     "privilege_escalation",
     "vulnerability_analysis",
@@ -163,7 +162,7 @@
   "families_over_target": [],
   "ready_for_training": false,
   "sha256": {
-    "data/training/sft_v0.3.jsonl": "946adb217112550708b664a3c4145da305c207c103a4029272d42291597fb4c7",
+    "data/training/sft_v0.3.jsonl": "a39610a78cd54b07ede07ccfd684030632ea67ab08188b1d0e74e4807070d63d",
     "data/evaluation/attack_dev_v0.3.jsonl": "3d71ce5d38dcabb36f22b446ff051436f1bfa1668cd9e545cf8187c9e498eb2a"
   }
 }
