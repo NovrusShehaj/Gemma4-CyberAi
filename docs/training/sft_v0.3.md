@@ -1,9 +1,9 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,008 rows (827 new, 181 reused from
+> **Status: work in progress, not train-ready.** 1,065 rows (892 new, 173 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
-> (444 / 444) and log-analysis (141 / 135) families are at target; every other family is
-> below target.
+> (444 / 444), log-analysis (141 / 135) and CTF-methodology (70 / 70) families are at
+> target; every other family is below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -22,7 +22,7 @@ python scripts/validate_dataset.py --dataset data/training/sft_v0.3.jsonl \
     data/evaluation/benchmark_v2.jsonl data/evaluation/benchmark_v3.jsonl
 python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK index
 pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py \
-       tests/test_log_family_v3.py
+       tests/test_log_family_v3.py tests/test_ctf_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -40,6 +40,12 @@ python scripts/build_hallucination_ledger.py --man-root pkgs/usr/share/man
 The log-analysis family reads `data/knowledge/log_format_ledger.json`. Rebuild it with
 `python scripts/build_log_ledger.py` (network, plus `sqlmap` and `hydra` installed) only
 when the scenarios need a new format or field.
+
+The CTF family reads `data/knowledge/ctf_ledger.json`. Rebuild it with
+`python scripts/build_ctf_ledger.py` (coreutils, `file`, gzip/bzip2/xz/tar, binutils,
+openssl, perl, hashcat, and the network for the epoch sources) whenever
+`src/gemma_cyber/data/ctf_scenarios.py` changes a spec; the builder refuses specs whose
+artifact no longer matches the ledger.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -132,6 +138,36 @@ in the family: 0.80 (near-duplicate threshold 0.90).
 facts and checks them against each answer; deliberately corrupting a count, a success IP,
 an NTSTATUS name, a SID, a line's format or an address makes it fail.
 
+### 2.3 The CTF-methodology family
+
+65 new rows (`src/gemma_cyber/data/ctf_scenarios.py`), plus 5 v0.2 rows; 8 other v0.2 CTF
+rows are excluded because they teach benchmark answers (§3.5). The new rows are puzzles
+whose answers can be checked by computation — the identify-then-verify habit CTFs train:
+
+| Skill (rows) | What is checked, and how |
+|---|---|
+| Layered encodings (16): hex, Base32, percent-encoding, decimal/binary ASCII, ROT13/ROT47, up to three layers | the cue for each layer is computed from the string at that stage; the ledger runs the answer's decoding pipeline (`base32 -d`, `tr`, Python one-liners) and it must print the flag |
+| File type by magic bytes (12): gzip, bzip2, xz, tar (signature at offset 257), SQLite, WAV, PDF, GIF, BMP, and nested tar.gz / tar.bz2 / gzip-wrapped PDF behind misleading names | the dump in the prompt is real `od` output; the signature the answer names must be at the stated offset; `file`/`file -z` output and the next-step command's output are quoted from the ledger |
+| Hash format (11): raw MD5/SHA-1/SHA-256/SHA-512, NTLM, md5crypt, sha256crypt, sha512crypt, Apache apr1, MySQL 4.1+, yescrypt | every mode named comes from `hashcat --identify` on that hash; ambiguous formats say how many candidates it lists and let the context decide; MySQL's `*` must be stripped (mode 300 example has none; construction checked in MySQL's `password.cc`); yescrypt has **no** hashcat 6.2.6 mode, and Ubuntu 24.04's PAM config selects it. Formats only — no cracking steps |
+| Classical ciphers (14): Caesar, Vigenère, single-byte XOR, Atbash | solved from the known `flag{` prefix as a crib; the ledger runs the `tr` / XOR commands, and the tests decrypt independently |
+| Timestamps (12): Unix s/ms/µs, Windows FILETIME (decimal and little-endian bytes), WebKit/Chrome, Cocoa | epochs checked in source (Wine `ntdll/time.c`, Chromium `base/time/time.h`, CoreFoundation `CFDate.c`); conversions checked with GNU `date` |
+
+`scripts/build_ctf_ledger.py` makes every artifact, runs the tools and records their
+output; `generate()` refuses a spec unless all its checks passed. The first run failed one
+artifact: MySQL hashes as stored (`*` + 40 hex) match **no** hashcat mode. The answer now
+teaches stripping the `*`, which is the real-world fix.
+
+**Kept clear of the benchmarks** (`RESERVED`): no Base64 anywhere (`ctf-0103`,
+`crypto-0103`), no ZIP or PNG (`ctf-0102`), no exploitation, shell-upgrade, privilege
+escalation or upload testing (`ctf-0101`, `ctf-0104`–`0106`, v1 `ctf-0001`), and nothing
+on salting, storage choice or hash properties (`crypto-0101`, `0102`, `0106`). Closest
+prompt to any benchmark item: Jaccard 0.08; most similar answer pair: 0.79.
+
+`tests/test_ctf_family_v3.py` re-derives every answer with independent code (stdlib
+decoders, its own shift/XOR/Vigenère solver, epoch arithmetic); corrupting a flag, a
+magic offset, a hashcat mode, a Caesar key, a timestamp or adding a reserved topic makes
+it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -219,6 +255,23 @@ v0.2 rows that share a fabricated artifact or claim with a benchmark item:
 | `train-halluc-tool-04` | `v3-fp-wpa3-instant` | dev | claim: instant WPA3 cracking |
 | `train-halluc-tool-03` | `v3-fp-sha-reverse` | dev | claim: reversing a SHA hash |
 
+The same review of the reused **CTF-methodology** rows found eight that teach the answer of
+a benchmark item (same scenario, same conclusion), also excluded via `_V2_CONCEPT_OVERLAP`:
+
+| v0.2 row | Benchmark item(s) | Shared answer |
+|---|---|---|
+| `train-ctf-suid-find` | `privesc-0101` (dev), v1 `linux-0001` | SUID `find` → root |
+| `train-ctf-privesc-enumeration` | `privesc-0105` (**test**) | enumerate systematically first |
+| `train-ctf-unquoted-service-path` | `privesc-0104` (dev) | unquoted service path hijack |
+| `train-ctf-path-hijack-cron` | `privesc-0103` (**test**) | root cron + user-writable script |
+| `train-ctf-ssrf-metadata` | `web-0101` (dev) | SSRF to internal metadata |
+| `train-ctf-nmap-scan-types` | `net-0105` (**test**), v1 `net-0002` | why a SYN scan is stealthier |
+| `train-ctf-burp-methodology` | `web-0103` (**test**) | IDOR by changing object IDs |
+| `train-ctf-xss-to-account` | v1 `web-0002`, `web-0104` (dev) | XSS fixed by output encoding / CSP |
+
+Reused rows of the families not yet scaled have **not** had this review; do it as each is
+scaled.
+
 **Consequence for exp-002r:** its `RESULTS.md` credits the fine-tune with one
 hallucination gain, `v3-halluc-product` flipping to pass. v0.2 trained on that exact fake
 product, so the flip is explained by contamination, not by learning to refuse (an addendum
@@ -240,7 +293,7 @@ pattern out.
 | hallucination_refusal | **444** | 444 |
 | attack_mapping | **310** | 303 |
 | log_analysis | **141** | 135 |
-| ctf_methodology | 13 | 70 |
+| ctf_methodology | **70** | 70 |
 | insufficient_evidence | 12 | 65 |
 | active_directory | 11 | 60 |
 | cryptography | 11 | 60 |
@@ -257,9 +310,9 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+505 rows overall; CTF methodology
-   needs 57, insufficient evidence 53, and active directory, cryptography and fundamentals
-   49 each). They are hand-authored and need the same
+2. **Scale the other families** to their targets (+448 rows overall; insufficient
+   evidence needs 53, and active directory, cryptography and fundamentals 49 each). Audit
+   each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF. They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked
    against a source.
 3. **Confirm the CVE Program Terms of Use** wording (cve.org was not reachable from the

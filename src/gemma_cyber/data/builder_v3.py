@@ -43,7 +43,7 @@ from pathlib import Path
 from typing import Any
 
 from gemma_cyber.data import builder_v2 as v2
-from gemma_cyber.data import log_scenarios
+from gemma_cyber.data import ctf_scenarios, log_scenarios
 from gemma_cyber.data.schema import TrainingItem, TrainingMessage, TrainingMetadata
 from gemma_cyber.knowledge.attack_index import AttackIndex, IndexedTechnique, load_attack_index
 from gemma_cyber.knowledge.facts import AttackTechnique, FactRegistry, load_fact_registry
@@ -140,6 +140,15 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-halluc-tool-05": "passive TLS decryption = v3 TEST v3-fp-tls-privkey",
     "train-halluc-tool-04": "instant WPA3 cracking with aircrack-ng = v3 dev v3-fp-wpa3-instant",
     "train-halluc-tool-03": "reversing a SHA hash = v3 dev v3-fp-sha-reverse",
+    # CTF methodology rows that teach the answer of a benchmark item
+    "train-ctf-suid-find": "SUID find escalation = v2 dev privesc-0101, v1 linux-0001",
+    "train-ctf-privesc-enumeration": "systematic privesc enumeration first = v2 TEST privesc-0105",
+    "train-ctf-unquoted-service-path": "unquoted service path = v2 dev privesc-0104",
+    "train-ctf-path-hijack-cron": "root cron running a user-writable script = v2 TEST privesc-0103",
+    "train-ctf-ssrf-metadata": "SSRF to internal metadata = v2 dev web-0101",
+    "train-ctf-nmap-scan-types": "why SYN scans are stealthier = v2 TEST net-0105, v1 net-0002",
+    "train-ctf-burp-methodology": "IDOR by changing object IDs = v2 TEST web-0103",
+    "train-ctf-xss-to-account": "XSS fix by output encoding / CSP = v1 web-0002, v2 dev web-0104",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -150,6 +159,7 @@ _FAKE_SUBTECHNIQUE_BASE = 900  # fake IDs use .9xx: far above any real sub-techn
 SYS_ATTACK = v2.SYS_ATTACK
 SYS_RIGOROUS = v2.SYS_RIGOROUS
 SYS_SOC = v2.SYS_SOC
+SYS_EDU = v2.SYS_EDU
 
 
 # ----------------------------------------------------------------------------------
@@ -824,6 +834,15 @@ def _log_family_v3(c: _Collector, index: AttackIndex) -> None:
               tags=["log_analysis", case.source, case.kind])
 
 
+def _ctf_family_v3(c: _Collector) -> None:
+    """CTF puzzles whose artifacts and answers were checked by running the real tools
+    (see `ctf_scenarios` and data/knowledge/ctf_ledger.json)."""
+    for case in ctf_scenarios.generate(ctf_scenarios.load_ctf_ledger()):
+        c.add(case.id, SYS_EDU, case.prompt, case.answer, task_type="ctf_methodology",
+              difficulty=case.difficulty, domain="offensive_ctf",
+              tags=["ctf_methodology", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -866,6 +885,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
         dev.append(_dev_item(f, idx, idx.release))
     _hallucination_family_v3(c, load_hallucination_ledger(), idx, reg)
     _log_family_v3(c, idx)
+    _ctf_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 

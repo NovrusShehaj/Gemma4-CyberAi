@@ -1,0 +1,790 @@
+{
+ "schema": "gemma-cyber/ctf-ledger@1",
+ "retrieved": "2026-12-26",
+ "tools": {
+  "file": "file-5.45",
+  "hashcat": "v6.2.6",
+  "od": "od (GNU coreutils) 9.4",
+  "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "date": "date (GNU coreutils) 9.4"
+ },
+ "epochs": {
+  "filetime": {
+   "url": "https://raw.githubusercontent.com/wine-mirror/wine/master/dlls/ntdll/time.c",
+   "sha256": "3c27673d9d5a3dffe239efb4139f628ccb2a206687f48c0e8d87726c724a4ec8",
+   "verified": true
+  },
+  "webkit": {
+   "url": "https://raw.githubusercontent.com/chromium/chromium/main/base/time/time.h",
+   "sha256": "da4da324f7cf2819cffe56207f5b47baf218adbb55511012e519c35648f93b2b",
+   "verified": true
+  },
+  "cocoa": {
+   "url": "https://raw.githubusercontent.com/apple/swift-corelibs-foundation/main/Sources/CoreFoundation/CFDate.c",
+   "sha256": "f24559b574c256f08d3cddc0f71eced44b1aeff68e9b32f6c726e24091ab1666",
+   "verified": true
+  },
+  "constants": {
+   "secs_1601_to_1970": 11644473600,
+   "secs_1970_to_2001": 978307200,
+   "verified": true
+  }
+ },
+ "formats": {
+  "mysql41": {
+   "url": "https://raw.githubusercontent.com/mysql/mysql-server/8.0/sql/auth/password.cc",
+   "sha256": "457454c85083d8e57a727dee9e3a5a2e0d35d7f0d2d08f7803fae17d8bd92a9a",
+   "verified": true
+  }
+ },
+ "checks": {
+  "md4_rfc1320_vector": true,
+  "hashcat_has_no_yescrypt": true,
+  "ubuntu_pam_uses_yescrypt": true
+ },
+ "artifacts": {
+  "v3-ctf-encode-00": {
+   "kind": "encode",
+   "sub": "hex",
+   "sha256": "08dbfa2f4351ceb042d02f0f3a31bbdc6d6de8a0ccb569da7e9fb8f0cf077aa0",
+   "decoded": "ctf{quartz_umber_e1fc}",
+   "verified": true
+  },
+  "v3-ctf-encode-01": {
+   "kind": "encode",
+   "sub": "base32",
+   "sha256": "49926121644059735297e312146ddb6c278c86f49aeddc1cf51cf3254697e2d8",
+   "decoded": "flag{juniper_ember_033b}",
+   "verified": true
+  },
+  "v3-ctf-encode-02": {
+   "kind": "encode",
+   "sub": "url",
+   "sha256": "c29f0dece8ba9c09fcba83ef854c27cf41333426a5b1a7659369f6a1c4d93df2",
+   "decoded": "ctf{quartz_saffron_b4b7}",
+   "verified": true
+  },
+  "v3-ctf-encode-03": {
+   "kind": "encode",
+   "sub": "decimal",
+   "sha256": "6ead69d461ce2c1175c6bd55abe6a3f0b115d973c053f9a7f3a5a6ee66437ff9",
+   "decoded": "flag{onyx_delta_c366}",
+   "verified": true
+  },
+  "v3-ctf-encode-04": {
+   "kind": "encode",
+   "sub": "binary",
+   "sha256": "ba2d942fcb3dc90c7e3e049621ddf957572b39cd6692328062ca5049c18196b2",
+   "decoded": "flag{harbor_delta_e2fd}",
+   "verified": true
+  },
+  "v3-ctf-encode-05": {
+   "kind": "encode",
+   "sub": "rot13+hex",
+   "sha256": "7f99ec1f96c912bdbe7e30bea026d708fcf2ef60a1867ea2477a1b4e7e8e8056",
+   "decoded": "ctf{juniper_zephyr_7075}",
+   "verified": true
+  },
+  "v3-ctf-encode-06": {
+   "kind": "encode",
+   "sub": "rot47+hex",
+   "sha256": "1fec6db5d2305db58d25c7fa2317afe00f424f37d0f2dac378136c567b0a13f6",
+   "decoded": "ctf{willow_fjord_6ff9}",
+   "verified": true
+  },
+  "v3-ctf-encode-07": {
+   "kind": "encode",
+   "sub": "rot13+base32",
+   "sha256": "bb3ccc156b9a198539b1e8505eb1619f3047ec9530cd863cb46c564532f673d3",
+   "decoded": "flag{fjord_ember_d21e}",
+   "verified": true
+  },
+  "v3-ctf-encode-08": {
+   "kind": "encode",
+   "sub": "rot47+base32",
+   "sha256": "8986ac59e65ab502cb1ef048771ea471b45634b8e6b70d3a66cbcc5265794073",
+   "decoded": "ctf{ember_tundra_27ad}",
+   "verified": true
+  },
+  "v3-ctf-encode-09": {
+   "kind": "encode",
+   "sub": "rot47+url",
+   "sha256": "b9f21f08eb196f5ec166f19b946afe6a9d661b2f74f46331ff73f432314e0cbe",
+   "decoded": "flag{lantern_basalt_8067}",
+   "verified": true
+  },
+  "v3-ctf-encode-10": {
+   "kind": "encode",
+   "sub": "hex+base32",
+   "sha256": "892348f338d997911419f73090e227c6123d2adfa761bb60b5b1882180a0bc2d",
+   "decoded": "ctf{rivet_nimbus_fffc}",
+   "verified": true
+  },
+  "v3-ctf-encode-11": {
+   "kind": "encode",
+   "sub": "base32+url",
+   "sha256": "1610f9849dca6c01195cc599c3afced10dbea05288c55f168e92de43d4b9544d",
+   "decoded": "flag{saffron_quartz_399f}",
+   "verified": true
+  },
+  "v3-ctf-encode-12": {
+   "kind": "encode",
+   "sub": "hex+decimal",
+   "sha256": "3bac92656b7968cfb65338e7f259ca590c57ef25f570a725a282f6a43e43493d",
+   "decoded": "flag{indigo_basalt_225b}",
+   "verified": true
+  },
+  "v3-ctf-encode-13": {
+   "kind": "encode",
+   "sub": "rot13+decimal",
+   "sha256": "ef9ef6097176ef1b70396befe6b19dbc71f35bd11b033a4da68bdc17c0b24116",
+   "decoded": "ctf{vortex_juniper_ac8f}",
+   "verified": true
+  },
+  "v3-ctf-encode-14": {
+   "kind": "encode",
+   "sub": "base32+hex",
+   "sha256": "9dee8c0672582841ab3295063e7f2af4b8b6f9df093681abea9941eaf4961d89",
+   "decoded": "flag{nimbus_saffron_8e01}",
+   "verified": true
+  },
+  "v3-ctf-encode-15": {
+   "kind": "encode",
+   "sub": "rot13+hex+base32",
+   "sha256": "c1a3827544ebc2fce9c9eefa47925930f7bf3b046d53e3ab4298543aa9377473",
+   "decoded": "ctf{pylon_meadow_5d82}",
+   "verified": true
+  },
+  "v3-ctf-magic-gzip": {
+   "kind": "magic",
+   "sub": "gzip",
+   "sha256": "48a1d084f4bd26d97f27bc29a91b2a4540d9eeba795509624427f5f8899df470",
+   "head_hex": "1f8b0800000000000203abcc2f5548cb2fcd4b51c82cb15248cb494cafcecfabac884fce4f4acc2989374f3335a8e50200d6ebc21b25000000",
+   "od": "000000 1f 8b 08 00 00 00 00 00 02 03 ab cc 2f 55 48 cb  >............/UH.<\n000010 2f cd 4b 51 c8 2c b1 52 48 cb 49 4c af ce cf ab  >/.KQ.,.RH.IL....<\n000020",
+   "file": "gzip compressed data, max compression, from Unix, original size modulo 2^32 37",
+   "file_z": "ASCII text (gzip compressed data, max compression, from Unix)",
+   "next_output": "you found it: flag{onyx_cobalt_7f50}\n",
+   "verified": true
+  },
+  "v3-ctf-magic-bzip2": {
+   "kind": "magic",
+   "sub": "bzip2",
+   "sha256": "2fa497f153ddbd3aae766b150e64623e6f9781ee5d0f594a1ea587fdb28ced09",
+   "head_hex": "425a6839314159265359d3c2189e0000125b800010400018100000bfa5862a20002220d0068d1ea6851a32068d3234690c5680875212048ba20b96307b9fbcd335d93513e2ee48a70a121a784313c0",
+   "od": "000000 42 5a 68 39 31 41 59 26 53 59 d3 c2 18 9e 00 00  >BZh91AY&SY......<\n000010 12 5b 80 00 10 40 00 18 10 00 00 bf a5 86 2a 20  >.[...@........* <\n000020",
+   "file": "bzip2 compressed data, block size = 900k",
+   "file_z": "ASCII text (bzip2 compressed data, block size = 900k)",
+   "next_output": "you found it: flag{indigo_cobalt_23ee}\n",
+   "verified": true
+  },
+  "v3-ctf-magic-xz": {
+   "kind": "magic",
+   "sub": "xz",
+   "sha256": "f846ce29bb2eb0ecd873cb75fd08d9ef5ed031ceda6e0416cccf2ede0bdff6e3",
+   "head_hex": "fd377a585a000004e6d6b4460200210116000000742fe5a3010027796f7520666f756e642069743a20666c61677b636f62616c745f6b65737472656c5f623831307d0a00d2a11c6f28772a2e00014028d4524ae51fb6f37d010000000004595a",
+   "od": "000000 fd 37 7a 58 5a 00 00 04 e6 d6 b4 46 02 00 21 01  >.7zXZ......F..!.<\n000010 16 00 00 00 74 2f e5 a3 01 00 27 79 6f 75 20 66  >....t/....'you f<\n000020",
+   "file": "XZ compressed data, checksum CRC64",
+   "file_z": "ASCII text (XZ compressed data, checksum CRC64)",
+   "next_output": "you found it: flag{cobalt_kestrel_b810}\n",
+   "verified": true
+  },
+  "v3-ctf-magic-tar": {
+   "kind": "magic",
+   "sub": "tar",
+   "sha256": "33cf6ba24be37057d958eb0dcf9c90d83850fe666a7afac66e91b55f686e3fb8",
+   "head_hex": "666c61672e74787400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003030303036343400303030303030300030303030303030003030303030303030303437003134353234373730343030003031303635340020300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000075737461720030306374660000000000000000000000000000000000000000000000000000000000637466",
+   "od": "000000 66 6c 61 67 2e 74 78 74 00 00 00 00 00 00 00 00  >flag.txt........<\n000010 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<\n000020",
+   "file": "POSIX tar archive",
+   "file_z": "POSIX tar archive",
+   "od_257": "000100 00 75 73 74 61 72 00 30 30 63 74 66 00 00 00 00  >.ustar.00ctf....<\n000110",
+   "next_output": "you found it: flag{cobalt_basalt_4510}\n",
+   "verified": true
+  },
+  "v3-ctf-magic-sqlite": {
+   "kind": "magic",
+   "sub": "sqlite",
+   "sha256": "3cff30ccb7f9574640965e332ca4e8470843594114d160706cb7c428d3e92ed1",
+   "head_hex": "53514c69746520666f726d61742033001000010100402020000000020000000200000000000000000000000100000004000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000002002e76890d000000010fb2000fb200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "od": "000000 53 51 4c 69 74 65 20 66 6f 72 6d 61 74 20 33 00  >SQLite format 3.<\n000010 10 00 01 01 00 40 20 20 00 00 00 02 00 00 00 02  >.....@  ........<\n000020",
+   "file": "SQLite 3.x database, last written using SQLite version 3045001, file counter 2, database pages 2, cookie 0x1, schema 4, UTF-8, version-valid-for 2",
+   "file_z": "SQLite 3.x database, last written using SQLite version 3045001, file counter 2, database pages 2, cookie 0x1, schema 4, UTF-8, version-valid-for 2",
+   "next_output": "['notes']\n[(1, 'flag{nimbus_fjord_bc07}')]\n",
+   "verified": true
+  },
+  "v3-ctf-magic-wav": {
+   "kind": "magic",
+   "sub": "wav",
+   "sha256": "c726d333dd159a31423f3480dbb1c5c4a9dfcd30efe1f7e12ade390dc92e8908",
+   "head_hex": "524946466406000057415645666d74201000000001000100401f0000803e000002001000646174614006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "od": "000000 52 49 46 46 64 06 00 00 57 41 56 45 66 6d 74 20  >RIFFd...WAVEfmt <\n000010 10 00 00 00 01 00 01 00 40 1f 00 00 80 3e 00 00  >........@....>..<\n000020",
+   "file": "RIFF (little-endian) data, WAVE audio, Microsoft PCM, 16 bit, mono 8000 Hz",
+   "file_z": "RIFF (little-endian) data, WAVE audio, Microsoft PCM, 16 bit, mono 8000 Hz",
+   "verified": true
+  },
+  "v3-ctf-magic-pdf": {
+   "kind": "magic",
+   "sub": "pdf",
+   "sha256": "b403097f589e6a3b29e2de15522e2cb3af301927eeddae4c60a68bc9b3bfda77",
+   "head_hex": "255044462d312e340a312030206f626a0a3c3c202f54797065202f436174616c6f67202f5061676573203220302052203e3e0a656e646f626a0a322030206f626a0a3c3c202f54797065202f5061676573202f4b696473205b33203020525d202f436f756e742031203e3e0a656e646f626a0a332030206f626a0a3c3c202f54797065202f50616765202f506172656e74203220302052202f4d65646961426f78205b30203020363132203739325d202f436f6e74656e7473203420302052203e3e0a656e646f626a0a342030206f626a0a3c3c202f4c656e677468203533203e3e0a73747265616d0a4254202f4631203132205466203732203732302054642028666c61677b70796c6f6e5f756d6265725f383430337d2920546a2045540a656e6473747265616d0a656e",
+   "od": "000000 25 50 44 46 2d 31 2e 34 0a 31 20 30 20 6f 62 6a  >%PDF-1.4.1 0 obj<\n000010 0a 3c 3c 20 2f 54 79 70 65 20 2f 43 61 74 61 6c  >.<< /Type /Catal<\n000020",
+   "file": "PDF document, version 1.4, 1 page(s)",
+   "file_z": "PDF document, version 1.4, 1 page(s)",
+   "next_output": "flag{pylon_umber_8403}\n",
+   "verified": true
+  },
+  "v3-ctf-magic-gif": {
+   "kind": "magic",
+   "sub": "gif",
+   "sha256": "693d949d8c3fdc7fd4ace7c340b5f177a9f0c5be7bafee8bc93a7d88b7523d75",
+   "head_hex": "47494638396101000100800000000000ffffff21f90401000000002c00000000010001000002024401003b",
+   "od": "000000 47 49 46 38 39 61 01 00 01 00 80 00 00 00 00 00  >GIF89a..........<\n000010 ff ff ff 21 f9 04 01 00 00 00 00 2c 00 00 00 00  >...!.......,....<\n000020",
+   "file": "GIF image data, version 89a, 1 x 1",
+   "file_z": "GIF image data, version 89a, 1 x 1",
+   "verified": true
+  },
+  "v3-ctf-magic-bmp": {
+   "kind": "magic",
+   "sub": "bmp",
+   "sha256": "4f4d6be14e73f8767d5947852a503652ea4e0e905f10c4b08cba7fc3670eb29b",
+   "head_hex": "424d3e0000000000000036000000280000000100000002000000010018000000000008000000130b0000130b000000000000000000000000ff000000ff00",
+   "od": "000000 42 4d 3e 00 00 00 00 00 00 00 36 00 00 00 28 00  >BM>.......6...(.<\n000010 00 00 01 00 00 00 02 00 00 00 01 00 18 00 00 00  >................<\n000020",
+   "file": "PC bitmap, Windows 3.x format, 1 x 2 x 24, image size 8, resolution 2835 x 2835 px/m, cbSize 62, bits offset 54",
+   "file_z": "PC bitmap, Windows 3.x format, 1 x 2 x 24, image size 8, resolution 2835 x 2835 px/m, cbSize 62, bits offset 54",
+   "verified": true
+  },
+  "v3-ctf-magic-targz": {
+   "kind": "magic",
+   "sub": "targz",
+   "sha256": "a9100a2deb660a13361bdbc37e5ff3611e1d233cdb9f58e3c59c98290c5e005f",
+   "head_hex": "1f8b0800000000000203edd2310a02311085e1d49e22279059996cc0cb2c61634450036b828a7877a3a585568ac2ff350fde4c31c5a46d58cfcba9980f92a6577d64f39c22ea4da76ea1de8bdefb4e7aa7c68af9827a28616aa78c25bddc7b37ff53e75c6dca751feda62c6d6adf70d9ad42ccc7a1b4720a4374a3bfce0c00000000000000000000000000e0b7dc00224ec7f100280000",
+   "od": "000000 1f 8b 08 00 00 00 00 00 02 03 ed d2 31 0a 02 31  >............1..1<\n000010 10 85 e1 d4 9e 22 27 90 59 99 6c c0 cb 2c 61 63  >.....\"'.Y.l..,ac<\n000020",
+   "file": "gzip compressed data, max compression, from Unix, original size modulo 2^32 10240",
+   "file_z": "POSIX tar archive (gzip compressed data, max compression, from Unix)",
+   "next_output": "you found it: flag{meadow_tundra_d5c7}\n",
+   "verified": true
+  },
+  "v3-ctf-magic-tarbz2": {
+   "kind": "magic",
+   "sub": "tarbz2",
+   "sha256": "42f612b7283e3a5a153e85d9dbb054e2a43b1e1ce725e4cecdccbe86a0f7054e",
+   "head_hex": "425a68393141592653595a225f4300007afb82ca10002040017fd00040efb5de6a400000082000741a94f4f44d0834f4353ca7ea10da9b53f54c328869a0d000006802e6c0957c4101e20821922c3573a14402107d48afacb4a1f22240024e508c0855ac8565d5b092d85c9cdb2a38b298af604e39ebbb06790f81ab4f60c53ba152c3af124fc297044e6ffef9e66a5280e05dc914e1424168897d0c",
+   "od": "000000 42 5a 68 39 31 41 59 26 53 59 5a 22 5f 43 00 00  >BZh91AY&SYZ\"_C..<\n000010 7a fb 82 ca 10 00 20 40 01 7f d0 00 40 ef b5 de  >z..... @....@...<\n000020",
+   "file": "bzip2 compressed data, block size = 900k",
+   "file_z": "POSIX tar archive (bzip2 compressed data, block size = 900k)",
+   "next_output": "you found it: flag{juniper_onyx_8e14}\n",
+   "verified": true
+  },
+  "v3-ctf-magic-gzpdf": {
+   "kind": "magic",
+   "sub": "gzpdf",
+   "sha256": "6ded61f391f8d10fc58596230195de8cb0ffe4b04dccabb66299dbb7e86a8d6f",
+   "head_hex": "1f8b08000000000002036d904b4f02311485f7fd156743a20bed632803096181c2468d0466470c294e671c32b6a45312d4f8df6d192244eca28b73cff9eea333bb9fdef0db2ee160b0eb0d190e41b38fad06bd535ed5b6049da9523710c130c76844b4c9a3515c045a1f7da8f206cb24da5f02c5ee8c073f0b26ff06e3ef74b0b67de893ce2b35b67b2c59107a5c201d8803cff8606bd0fd334ff70cfba84de9df207bb1de78a7d53b1967a0538e00ca0aa4012718b21c5745adcaaf57bb56b55f6d76a6da6ab74a65927f5f23db609245fe1171ecb477ba200c92b0df879e948944819336405b31274df62f34cee58526983869dea9aad60e71ad45f5a92141e7d6c6931ef76fbc72fe3053c2faa4d3993c4fc90ff8acac9bd7010000",
+   "od": "000000 1f 8b 08 00 00 00 00 00 02 03 6d 90 4b 4f 02 31  >..........m.KO.1<\n000010 14 85 f7 fd 15 67 43 a2 0b ed 63 28 03 09 61 81  >.....gC...c(..a.<\n000020",
+   "file": "gzip compressed data, max compression, from Unix, original size modulo 2^32 471",
+   "file_z": "PDF document, version 1.4, 1 page(s) (gzip compressed data, max compression, from Unix)",
+   "next_output": "%PDF-1.4",
+   "verified": true
+  },
+  "v3-ctf-hash-md5": {
+   "kind": "hash",
+   "sub": "md5",
+   "sha256": "f3b1913522bf061d3591315062eaaa953639124d2f220ce34823c19ebe40f88e",
+   "hash": "9d7258e5990cc48f3ee08bc2c75bc833",
+   "identify": [
+    [
+     900,
+     "MD4"
+    ],
+    [
+     0,
+     "MD5"
+    ],
+    [
+     70,
+     "md5(utf16le($pass))"
+    ],
+    [
+     2600,
+     "md5(md5($pass))"
+    ],
+    [
+     3500,
+     "md5(md5(md5($pass)))"
+    ],
+    [
+     4400,
+     "md5(sha1($pass))"
+    ],
+    [
+     20900,
+     "md5(sha1($pass).md5($pass).sha1($pass))"
+    ],
+    [
+     4300,
+     "md5(strtoupper(md5($pass)))"
+    ],
+    [
+     1000,
+     "NTLM"
+    ],
+    [
+     9900,
+     "Radmin2"
+    ],
+    [
+     8600,
+     "Lotus Notes/Domino 5"
+    ]
+   ],
+   "verified": true
+  },
+  "v3-ctf-hash-ntlm": {
+   "kind": "hash",
+   "sub": "ntlm",
+   "sha256": "11aa44aea7ee79c55e5c55e68df492dab17220ab8c05db5401f9c339b58125d1",
+   "hash": "031fa988434512f49c60724113ce1150",
+   "identify": [
+    [
+     900,
+     "MD4"
+    ],
+    [
+     0,
+     "MD5"
+    ],
+    [
+     70,
+     "md5(utf16le($pass))"
+    ],
+    [
+     2600,
+     "md5(md5($pass))"
+    ],
+    [
+     3500,
+     "md5(md5(md5($pass)))"
+    ],
+    [
+     4400,
+     "md5(sha1($pass))"
+    ],
+    [
+     20900,
+     "md5(sha1($pass).md5($pass).sha1($pass))"
+    ],
+    [
+     4300,
+     "md5(strtoupper(md5($pass)))"
+    ],
+    [
+     1000,
+     "NTLM"
+    ],
+    [
+     9900,
+     "Radmin2"
+    ],
+    [
+     8600,
+     "Lotus Notes/Domino 5"
+    ]
+   ],
+   "verified": true
+  },
+  "v3-ctf-hash-sha1": {
+   "kind": "hash",
+   "sub": "sha1",
+   "sha256": "792b8a2f236f19b3495b62aab6fd7d54c051b6b2a0bdb4a287214f13ae4b6a8d",
+   "hash": "6b462ced62aaf645e3d8a0cef992ed3db73ee376",
+   "identify": [
+    [
+     100,
+     "SHA1"
+    ],
+    [
+     6000,
+     "RIPEMD-160"
+    ],
+    [
+     170,
+     "sha1(utf16le($pass))"
+    ],
+    [
+     4700,
+     "sha1(md5($pass))"
+    ],
+    [
+     18500,
+     "sha1(md5(md5($pass)))"
+    ],
+    [
+     4500,
+     "sha1(sha1($pass))"
+    ],
+    [
+     300,
+     "MySQL4.1/MySQL5"
+    ]
+   ],
+   "verified": true
+  },
+  "v3-ctf-hash-sha256": {
+   "kind": "hash",
+   "sub": "sha256",
+   "sha256": "001511612e2c04c894fddd0696d0816b9b075957971f3c219e052fa75643c426",
+   "hash": "459477da5fe25ed682021599b0ee0610ab4d036719742c2669204e136bbd91fb",
+   "identify": [
+    [
+     1400,
+     "SHA2-256"
+    ],
+    [
+     17400,
+     "SHA3-256"
+    ],
+    [
+     11700,
+     "GOST R 34.11-2012 (Streebog) 256-bit, big-endian"
+    ],
+    [
+     6900,
+     "GOST R 34.11-94"
+    ],
+    [
+     17800,
+     "Keccak-256"
+    ],
+    [
+     1470,
+     "sha256(utf16le($pass))"
+    ],
+    [
+     20800,
+     "sha256(md5($pass))"
+    ],
+    [
+     21400,
+     "sha256(sha256_bin($pass))"
+    ]
+   ],
+   "verified": true
+  },
+  "v3-ctf-hash-sha512": {
+   "kind": "hash",
+   "sub": "sha512",
+   "sha256": "1ab254eb8449bdee8091c7794896c0764f99fe6810f3fef7b1033d7d64b343fa",
+   "hash": "986a84ae638064f18d9c4b3b1c14b779e67767fac45361e35208059c773e70778f5642d5414ab0eb281209900b51259f9845813d7cb10233a073d5435781914c",
+   "identify": [
+    [
+     1700,
+     "SHA2-512"
+    ],
+    [
+     17600,
+     "SHA3-512"
+    ],
+    [
+     11800,
+     "GOST R 34.11-2012 (Streebog) 512-bit, big-endian"
+    ],
+    [
+     18000,
+     "Keccak-512"
+    ],
+    [
+     6100,
+     "Whirlpool"
+    ],
+    [
+     1770,
+     "sha512(utf16le($pass))"
+    ],
+    [
+     21000,
+     "BitShares v0.x - sha512(sha512_bin(pass))"
+    ]
+   ],
+   "verified": true
+  },
+  "v3-ctf-hash-md5crypt": {
+   "kind": "hash",
+   "sub": "md5crypt",
+   "sha256": "b72c045510793f3285b70076a3e779fa3d6544c2bb19d612a3f9971be6a6d3d6",
+   "hash": "$1$tVcNSt8U$Sh6A6L7lTXIsNC63/8xQH/",
+   "identify": [
+    [
+     500,
+     "md5crypt, MD5 (Unix), Cisco-IOS $1$ (MD5)"
+    ]
+   ],
+   "verified": true
+  },
+  "v3-ctf-hash-sha256crypt": {
+   "kind": "hash",
+   "sub": "sha256crypt",
+   "sha256": "e8f0932f2735657cd2adae09692a41cd5e017bb207817945baba90fd11e532e0",
+   "hash": "$5$KQdkVpsS$RXYLU941.JyDazaQHYRcPYhRipxiQs4yrS4/aUJXRY5",
+   "identify": [
+    [
+     7400,
+     "sha256crypt $5$, SHA256 (Unix)"
+    ]
+   ],
+   "verified": true
+  },
+  "v3-ctf-hash-sha512crypt": {
+   "kind": "hash",
+   "sub": "sha512crypt",
+   "sha256": "72c9e62c194bf294ecc844f89df0a274715524146b7a0174a9aff9882caca83e",
+   "hash": "$6$usvCFSil$3RWGViLMRZ/GhI.Fp6OCwJ2RR/b7zwwSnvhm/SV2osJv/USkctiPjsQ19ycHx6GTvozVIRIpmeXamxJtS0aXe1",
+   "identify": [
+    [
+     1800,
+     "sha512crypt $6$, SHA512 (Unix)"
+    ]
+   ],
+   "verified": true
+  },
+  "v3-ctf-hash-apr1": {
+   "kind": "hash",
+   "sub": "apr1",
+   "sha256": "ec894c4604b3deaf6cdf56d61439d8935da6c4ab525dcbfd1b75088b213c7f27",
+   "hash": "$apr1$gMQpAnhh$MXs7rUOpX2krXXb1iRPbT/",
+   "identify": [
+    [
+     1600,
+     "Apache $apr1$ MD5, md5apr1, MD5 (APR)"
+    ]
+   ],
+   "verified": true
+  },
+  "v3-ctf-hash-mysql41": {
+   "kind": "hash",
+   "sub": "mysql41",
+   "identify_stripped": [
+    [
+     100,
+     "SHA1"
+    ],
+    [
+     6000,
+     "RIPEMD-160"
+    ],
+    [
+     170,
+     "sha1(utf16le($pass))"
+    ],
+    [
+     4700,
+     "sha1(md5($pass))"
+    ],
+    [
+     18500,
+     "sha1(md5(md5($pass)))"
+    ],
+    [
+     4500,
+     "sha1(sha1($pass))"
+    ],
+    [
+     300,
+     "MySQL4.1/MySQL5"
+    ]
+   ],
+   "sha256": "51d4cc6dc667c2a838d310b18530f12bb57497a0adca81defe0312b507b7d532",
+   "hash": "*C94C1E26B6919EE23597F72ED6C8927AF317AF57",
+   "identify": [],
+   "verified": true
+  },
+  "v3-ctf-hash-yescrypt": {
+   "kind": "hash",
+   "sub": "yescrypt",
+   "sha256": "46107a08c8889ca142ddfcbb2bce4721c94f8b44c643a09777461c144d59fa9b",
+   "hash": "$y$j9T$5yJCA2sY$fbbo.tBF5AvRojLSI2Co4HDLe8QKKe0rVINHoWqF2N1",
+   "identify": [],
+   "verified": true
+  },
+  "v3-ctf-cipher-caesar-0": {
+   "kind": "cipher",
+   "sub": "caesar",
+   "sha256": "2b177f4e26d702faf1865413d514295f80e2f5c1253f267d880ba5d43ca37b62",
+   "decrypted": "meet at the kestrel ember gate and bring the delta key flag{umber_tundra_78d2}",
+   "verified": true
+  },
+  "v3-ctf-cipher-caesar-1": {
+   "kind": "cipher",
+   "sub": "caesar",
+   "sha256": "b038f73289d1091e29f7c5b89a7942a37b10e2dab1e306e9a4452e86490fd0cc",
+   "decrypted": "meet at the quartz lantern gate and bring the amber key flag{vortex_tundra_a2a1}",
+   "verified": true
+  },
+  "v3-ctf-cipher-caesar-2": {
+   "kind": "cipher",
+   "sub": "caesar",
+   "sha256": "add775b79b76e7cede53fe77a32ceab4704fde280b50afc7563a68a7a661f75d",
+   "decrypted": "meet at the indigo cobalt gate and bring the ember key flag{onyx_fjord_7718}",
+   "verified": true
+  },
+  "v3-ctf-cipher-caesar-3": {
+   "kind": "cipher",
+   "sub": "caesar",
+   "sha256": "8d848c3854b829140a39f8defd484be4726c1f03aa0d152b6ae403f2057b2d88",
+   "decrypted": "meet at the amber pylon gate and bring the saffron key flag{meadow_cobalt_4663}",
+   "verified": true
+  },
+  "v3-ctf-cipher-caesar-4": {
+   "kind": "cipher",
+   "sub": "caesar",
+   "sha256": "28a39c87c75fe3fb7ed70e076a50b522f23df8a4e553665c0163be501907b5a6",
+   "decrypted": "meet at the ember juniper gate and bring the vortex key flag{saffron_amber_9e8d}",
+   "verified": true
+  },
+  "v3-ctf-cipher-vigenere-0": {
+   "kind": "cipher",
+   "sub": "vigenere",
+   "sha256": "686b0ac9fef2c0d734fd9ced29f28df9fa7ecc1b9a58f7784bf4076d751f37a6",
+   "decrypted": "flag{cobalt_zephyr_6793} meet at the zephyr ember gate and bring the onyx key",
+   "verified": true
+  },
+  "v3-ctf-cipher-vigenere-1": {
+   "kind": "cipher",
+   "sub": "vigenere",
+   "sha256": "4d84847c67817b118af371353ce28e65de224c09949771e10cb1f713cf692b1b",
+   "decrypted": "flag{onyx_indigo_fa83} meet at the indigo cobalt gate and bring the zephyr key",
+   "verified": true
+  },
+  "v3-ctf-cipher-vigenere-2": {
+   "kind": "cipher",
+   "sub": "vigenere",
+   "sha256": "ef3ddc6fd75989ea529dcdaa055a07c26e5c6a0fb535d71bffc271cf96acfd28",
+   "decrypted": "flag{rivet_lantern_0277} meet at the zephyr lantern gate and bring the meadow key",
+   "verified": true
+  },
+  "v3-ctf-cipher-xor-0": {
+   "kind": "cipher",
+   "sub": "xor",
+   "sha256": "f1cf7478a3edefd7619f16cfa18d84670bb64e56b802d96cf80987fcf5c0d922",
+   "decrypted": "flag{lantern_meadow_1603}",
+   "verified": true
+  },
+  "v3-ctf-cipher-xor-1": {
+   "kind": "cipher",
+   "sub": "xor",
+   "sha256": "22b0025db1b2c50d941f25f6a33b2da7559c60ba0827f9907f3683475f3989d8",
+   "decrypted": "flag{cobalt_zephyr_6abb}",
+   "verified": true
+  },
+  "v3-ctf-cipher-xor-2": {
+   "kind": "cipher",
+   "sub": "xor",
+   "sha256": "52b3bd3b5af01ab2dafd8dcc1874afb0a09c4fe7b1eda9c5a2c5a44da3cbfb43",
+   "decrypted": "flag{zephyr_tundra_7e55}",
+   "verified": true
+  },
+  "v3-ctf-cipher-xor-3": {
+   "kind": "cipher",
+   "sub": "xor",
+   "sha256": "f315932ec1e3e48ebdd1f6ab1b0990770faa6c6327c9cb77636a0b937b6942d5",
+   "decrypted": "flag{harbor_amber_7ad3}",
+   "verified": true
+  },
+  "v3-ctf-cipher-atbash-0": {
+   "kind": "cipher",
+   "sub": "atbash",
+   "sha256": "1de4794dbf4925d88f19c4932a396506ec7e8280939f05ebc8ed88b1d62553ed",
+   "decrypted": "meet at the harbor nimbus gate and bring the umber key flag{quartz_meadow_854d}",
+   "verified": true
+  },
+  "v3-ctf-cipher-atbash-1": {
+   "kind": "cipher",
+   "sub": "atbash",
+   "sha256": "05fb3042b2bdc02bb6a955cf5c0903993cd97a03cc3910b308eaa7eff5502865",
+   "decrypted": "meet at the pylon basalt gate and bring the fjord key flag{cobalt_harbor_825f}",
+   "verified": true
+  },
+  "v3-ctf-time-unix_s-00": {
+   "kind": "time",
+   "sub": "unix_s",
+   "sha256": "fb6d00067c180be19531aa14132060f5b840769cf8bf8712db2e53809cbdc9eb",
+   "date_utc": "2023-05-09T23:41:58Z",
+   "verified": true
+  },
+  "v3-ctf-time-unix_s-01": {
+   "kind": "time",
+   "sub": "unix_s",
+   "sha256": "315f3ca06f9d20dc4d7fc2d9be381bccca2709b17ae6e80653ada897a8adddc3",
+   "date_utc": "2025-04-22T17:32:45Z",
+   "verified": true
+  },
+  "v3-ctf-time-unix_ms-02": {
+   "kind": "time",
+   "sub": "unix_ms",
+   "sha256": "c46c36ad4b4ed099a1579f443b1a71c754e3ba0a32d2fe61573e10b24cb8b436",
+   "date_utc": "2019-09-01T06:42:44Z",
+   "verified": true
+  },
+  "v3-ctf-time-unix_ms-03": {
+   "kind": "time",
+   "sub": "unix_ms",
+   "sha256": "6734fab5bdd9aebd00a9d6f09d1dbefe6d4e3fe2da771ab86af82e8b306ca105",
+   "date_utc": "2022-08-06T17:16:21Z",
+   "verified": true
+  },
+  "v3-ctf-time-unix_us-04": {
+   "kind": "time",
+   "sub": "unix_us",
+   "sha256": "cebda356af0c7a5f6460bbc081f39d1184269a98170f1e9c3e68bbd28faabedf",
+   "date_utc": "2024-07-03T22:24:30Z",
+   "verified": true
+  },
+  "v3-ctf-time-filetime-05": {
+   "kind": "time",
+   "sub": "filetime",
+   "sha256": "0d12dd9fc4af888d0b98ac1e92e6ec2f0cdad6017df02b81cbaf3eea7d5dc2d3",
+   "date_utc": "2022-05-23T22:35:11Z",
+   "verified": true
+  },
+  "v3-ctf-time-filetime-06": {
+   "kind": "time",
+   "sub": "filetime",
+   "sha256": "5677051c41358b9e834d86b90aed87b825673a040218b5ff882034e73148cc79",
+   "date_utc": "2023-07-19T21:49:05Z",
+   "verified": true
+  },
+  "v3-ctf-time-webkit-07": {
+   "kind": "time",
+   "sub": "webkit",
+   "sha256": "9ca1c8cd47908cf95e7e1cb9045fc87eff57423a331113318398ca7313d49ea6",
+   "date_utc": "2022-07-21T00:05:15Z",
+   "verified": true
+  },
+  "v3-ctf-time-webkit-08": {
+   "kind": "time",
+   "sub": "webkit",
+   "sha256": "01885e956333a514fb4d5b18a8420cfa3f22a0738a3c475772fe2a3fe1c9f29b",
+   "date_utc": "2019-10-23T16:16:17Z",
+   "verified": true
+  },
+  "v3-ctf-time-cocoa-09": {
+   "kind": "time",
+   "sub": "cocoa",
+   "sha256": "3b1a8207970e5db19aa0b387710e9b729b16c4036811078241f7e94194c40886",
+   "date_utc": "2019-06-13T09:10:18Z",
+   "verified": true
+  },
+  "v3-ctf-time-cocoa-10": {
+   "kind": "time",
+   "sub": "cocoa",
+   "sha256": "2a45db2149af2ff5488e8cfb19b0e5d360e9f256c3e0879a110a9d8825032aef",
+   "date_utc": "2024-03-14T14:44:25Z",
+   "verified": true
+  },
+  "v3-ctf-time-filetime_le-11": {
+   "kind": "time",
+   "sub": "filetime_le",
+   "sha256": "3f105f2a28e4369e0a3b7217ffdc89cd4c47d328ee80422a4d405bf17eef3207",
+   "date_utc": "2026-04-17T20:13:37Z",
+   "verified": true
+  }
+ }
+}
