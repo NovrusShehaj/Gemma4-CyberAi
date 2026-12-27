@@ -49,6 +49,7 @@ from gemma_cyber.data import (
     evidence_scenarios,
     fundamentals_scenarios,
     log_scenarios,
+    web_scenarios,
 )
 from gemma_cyber.data import builder_v2 as v2
 from gemma_cyber.data.schema import TrainingItem, TrainingMessage, TrainingMetadata
@@ -187,6 +188,13 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-fund-cia-triad": "reading data violates confidentiality = v1 fund-0001",
     "train-fund-defense-in-depth": "layered independent controls = v2 dev fund-0101",
     "train-fund-authn-vs-authz": "authentication vs authorization = v2 TEST fund-0105",
+    # web-security rows that teach a benchmark item's answer
+    "train-web-stored-vs-reflected-xss": "XSS and its defence = v1 web-0002, v2 dev web-0104",
+    "train-web-csrf-samesite": "CSRF, SameSite = v2 dev web-0106",
+    "train-web-idor": "IDOR = v2 TEST web-0103",
+    "train-web-jwt-alg-none": "JWT alg=none = v2 dev web-0108",
+    "train-web-xxe": "XXE reading local files = v2 TEST web-0107",
+    "train-web-file-upload-rce": "upload testing = v1 ctf-0001",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -921,6 +929,15 @@ def _fundamentals_family_v3(c: _Collector) -> None:
               tags=["fundamentals", case.kind, case.sub])
 
 
+def _web_family_v3(c: _Collector) -> None:
+    """Browser security behaviour observed in real Chromium (see `web_scenarios` and
+    data/knowledge/web_ledger.json)."""
+    for case in web_scenarios.generate(web_scenarios.load_web_ledger()):
+        c.add(case.id, SYS_EDU, case.prompt, case.answer, task_type="web_security",
+              difficulty=case.difficulty, domain="general",
+              tags=["web_security", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -968,6 +985,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _ad_family_v3(c)
     _crypto_family_v3(c)
     _fundamentals_family_v3(c)
+    _web_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 

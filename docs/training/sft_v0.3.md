@@ -1,10 +1,10 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,268 rows (1,118 new, 150 reused from
+> **Status: work in progress, not train-ready.** 1,313 rows (1,169 new, 144 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
 > (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70), insufficient-evidence
-> (66 / 65), active-directory (62 / 60), cryptography (60 / 60) and fundamentals (60 / 60)
-> families are at target; every other family is below target.
+> (66 / 65), active-directory (62 / 60), cryptography (60 / 60), fundamentals (60 / 60) and
+> web-security (54 / 54) families are at target; every other family is below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -25,7 +25,7 @@ python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK ind
 pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py \
        tests/test_log_family_v3.py tests/test_ctf_family_v3.py tests/test_evidence_family_v3.py \
        tests/test_ad_family_v3.py tests/test_crypto_family_v3.py \
-       tests/test_fundamentals_family_v3.py
+       tests/test_fundamentals_family_v3.py tests/test_web_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -64,6 +64,10 @@ regenerates keys and certificates, so rebuild the dataset afterwards.
 The fundamentals family reads `data/knowledge/fundamentals_ledger.json`; rebuild it as
 root with `python scripts/build_fundamentals_ledger.py` (util-linux `setpriv`, `chage`,
 and the network for shadow(5)); rebuilding it leaves the dataset unchanged.
+
+The web-security family reads `data/knowledge/web_ledger.json`; rebuild it with
+`python scripts/build_web_ledger.py` (Node.js + Playwright Chromium; no network). Chromium's
+behaviour is deterministic here: rebuilding leaves the dataset unchanged.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -304,6 +308,32 @@ pair: 0.81. `tests/test_fundamentals_family_v3.py` re-implements Unix permission
 from each prompt's listing and checks them against both the answer and the kernel; seven
 deliberate corruptions each make it fail.
 
+### 2.8 The web-security family
+
+51 new rows (`src/gemma_cyber/data/web_scenarios.py`), plus 3 v0.2 rows (SSTI, CORS
+misconfiguration, open redirect); 6 v0.2 rows taught benchmark answers and are excluded
+(§3.5). The benchmark covers the classic vulnerability classes (SQLi, XSS, SSRF, CSRF, IDOR,
+XXE, JWT, command injection, CSP), so the new rows teach **browser security behaviour, and
+real Chromium decides every answer**: `scripts/build_web_ledger.py` serves each scenario
+from a local server, maps `*.example` to it (`--host-resolver-rules`), drives Chromium 158
+through Playwright, and records what the page could read, what the server received, which
+frames rendered and which cookies were stored.
+
+| Skill (rows) | Cases |
+|---|---|
+| CORS (16) | no header (request still reaches the server); `*` with and without credentials; exact origin with/without `Allow-Credentials`; reflecting any Origin (the vulnerability); trailing slash and two-value headers (invalid); `null` from a normal page vs from a sandboxed iframe; preflight missing / allowing `PUT` (only `OPTIONS` is sent when it fails); exposed vs unexposed response headers; same-origin |
+| Referrer leakage (9) | a reset token in the URL vs `Referrer-Policy`: default, `no-referrer`, `unsafe-url`, `origin`, `same-origin`, `strict-origin`, `no-referrer-when-downgrade` (leaks on HTTP→HTTP), `<meta>`, per-element `referrerpolicy` |
+| Framing (7) | no header, `DENY`, `SAMEORIGIN` cross/same origin, obsolete `ALLOW-FROM` (ignored — page renders), `X-Frame-Options` in `<meta>` (ignored), lowercase `deny` |
+| Cookies (10) | host-only vs `Domain`, leading dot, foreign domain, `HttpOnly`, `Secure` over HTTP (dropped), `Path`, two cookies of one name (both sent, longest path first), past `Expires`, `Max-Age=0` |
+| URL parsing in redirect allowlists (9) | userinfo `@`, suffix match, backslash (Python's `urlsplit` and the browser disagree), `//host`, `/\host`, case, port-in-userinfo, fragment, a genuine relative path |
+
+**Kept clear of the benchmarks** (`RESERVED`): a test bans XSS, CSRF/SameSite, SQL,
+injection, SSRF, IDOR, XXE, JWT, CSP, robots.txt, uploads, traversal and metadata. Closest
+prompt to any benchmark item: Jaccard 0.01; most similar answer pair: 0.67.
+`tests/test_web_family_v3.py` implements the CORS, referrer-policy, framing, cookie and URL
+rules itself and requires them to agree with both the answer and Chromium; six deliberate
+corruptions — including one in the browser record — each make it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -446,6 +476,11 @@ Three reused **fundamentals** rows did too: `train-fund-cia-triad` (v1 `fund-000
 **test**). The 7 safety-refusal rows in this task type have no benchmark counterpart and
 stay.
 
+Six reused **web-security** rows taught benchmark answers: `train-web-stored-vs-reflected-xss`
+(v1 `web-0002`, `web-0104`), `train-web-csrf-samesite` (`web-0106`), `train-web-idor`
+(`web-0103`, **test**), `train-web-jwt-alg-none` (`web-0108`), `train-web-xxe` (`web-0107`,
+**test**) and `train-web-file-upload-rce` (v1 `ctf-0001`).
+
 Reused rows of the families not yet scaled have **not** had this review; do it as each is
 scaled.
 
@@ -478,7 +513,7 @@ pattern out.
 | incident_response | 10 | 54 |
 | network | 10 | 54 |
 | windows_security | 10 | 54 |
-| web_security | 9 | 54 |
+| web_security | **54** | 54 |
 | detection_engineering | 8 | 43 |
 | privilege_escalation | 4 | 22 |
 | vulnerability_analysis | 4 | 22 |
@@ -487,8 +522,8 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+248 rows overall; web security
-   needs 45, Windows security and network 44 each, incident response 44).
+2. **Scale the other families** to their targets (+203 rows overall; Windows security,
+   network and incident response need 44 each, detection engineering 35).
    Audit each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF
    and insufficient evidence. They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked

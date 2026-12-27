@@ -1,10 +1,10 @@
 {
   "dataset": "sft_v0.3",
   "attack_release": "v18.1",
-  "total": 1268,
+  "total": 1313,
   "target_total": 1500,
-  "new_v0.3_rows": 1118,
-  "reused_v0.2_rows": 150,
+  "new_v0.3_rows": 1169,
+  "reused_v0.2_rows": 144,
   "dev_items": 44,
   "skipped_techniques": {},
   "excluded_aliases": {
@@ -59,49 +59,49 @@
     "hallucination_refusal": {
       "count": 444,
       "target": 444,
-      "share": 0.35,
+      "share": 0.338,
       "target_share": 0.296
     },
     "attack_mapping": {
       "count": 310,
       "target": 303,
-      "share": 0.244,
+      "share": 0.236,
       "target_share": 0.202
     },
     "log_analysis": {
       "count": 141,
       "target": 135,
-      "share": 0.111,
+      "share": 0.107,
       "target_share": 0.09
     },
     "ctf_methodology": {
       "count": 70,
       "target": 70,
-      "share": 0.055,
+      "share": 0.053,
       "target_share": 0.047
     },
     "insufficient_evidence": {
       "count": 66,
       "target": 65,
-      "share": 0.052,
+      "share": 0.05,
       "target_share": 0.043
     },
     "active_directory": {
       "count": 62,
       "target": 60,
-      "share": 0.049,
+      "share": 0.047,
       "target_share": 0.04
     },
     "cryptography": {
       "count": 60,
       "target": 60,
-      "share": 0.047,
+      "share": 0.046,
       "target_share": 0.04
     },
     "fundamentals": {
       "count": 60,
       "target": 60,
-      "share": 0.047,
+      "share": 0.046,
       "target_share": 0.04
     },
     "incident_response": {
@@ -117,9 +117,9 @@
       "target_share": 0.036
     },
     "web_security": {
-      "count": 9,
+      "count": 54,
       "target": 54,
-      "share": 0.007,
+      "share": 0.041,
       "target_share": 0.036
     },
     "windows_security": {
@@ -153,13 +153,12 @@
     "network",
     "privilege_escalation",
     "vulnerability_analysis",
-    "web_security",
     "windows_security"
   ],
   "families_over_target": [],
   "ready_for_training": false,
   "sha256": {
-    "data/training/sft_v0.3.jsonl": "9c63c8b85ee1da72b17f6b477f27635118f9305cc8ea22886664300c02682a24",
+    "data/training/sft_v0.3.jsonl": "f627c92245fefbaa9523dbd1c033fc1198e3f389b08ecf0dd27120127e8f7564",
     "data/evaluation/attack_dev_v0.3.jsonl": "3d71ce5d38dcabb36f22b446ff051436f1bfa1668cd9e545cf8187c9e498eb2a"
   }
 }

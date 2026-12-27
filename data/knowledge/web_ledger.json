@@ -1,0 +1,1519 @@
+{
+ "schema": "gemma-cyber/web-ledger@1",
+ "retrieved": "2026-12-27",
+ "tools": {
+  "chromium": "158.0.8127.88",
+  "driver": "Playwright (Node)"
+ },
+ "checks": {
+  "cors-no-acao": true,
+  "cors-star": true,
+  "cors-star-cred": true,
+  "cors-exact-cred": true,
+  "cors-exact-noflag": true,
+  "cors-wrong-origin": true,
+  "cors-reflect": true,
+  "cors-trailing-slash": true,
+  "cors-two-values": true,
+  "cors-null-normal": true,
+  "cors-null-sandbox": true,
+  "cors-preflight-missing": true,
+  "cors-preflight-ok": true,
+  "cors-expose-missing": true,
+  "cors-expose-ok": true,
+  "cors-same-origin": true,
+  "cors-preflight-blocks-put": true,
+  "cors-no-acao-still-sent": true,
+  "ref-default": true,
+  "ref-no-referrer": true,
+  "ref-unsafe-url": true,
+  "ref-origin": true,
+  "ref-same-origin": true,
+  "ref-strict-origin": true,
+  "ref-nrwd": true,
+  "ref-meta": true,
+  "ref-attr": true,
+  "frame-none": true,
+  "frame-deny": true,
+  "frame-sameorigin-cross": true,
+  "frame-sameorigin-same": true,
+  "frame-allow-from": true,
+  "frame-meta": true,
+  "frame-lowercase": true,
+  "cookie-host-only": true,
+  "cookie-domain": true,
+  "cookie-leading-dot": true,
+  "cookie-foreign-domain": true,
+  "cookie-httponly": true,
+  "cookie-secure-http": true,
+  "cookie-path": true,
+  "cookie-two-paths": true,
+  "cookie-expired": true,
+  "cookie-delete": true,
+  "url-userinfo": true,
+  "url-suffix": true,
+  "url-backslash": true,
+  "url-protocol-relative": true,
+  "url-slash-backslash": true,
+  "url-uppercase": true,
+  "url-port-userinfo": true,
+  "url-fragment": true,
+  "url-relative-ok": true
+ },
+ "results": {
+  "cors-no-acao": {
+   "evals": [
+    {
+     "ok": false,
+     "error": "TypeError"
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-star": {
+   "evals": [
+    {
+     "ok": true,
+     "status": 200,
+     "body": "{\"account\":\"4411\",\"balance\":\"1,280.40\"}",
+     "header": null
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-star-cred": {
+   "evals": [
+    {
+     "ok": false,
+     "error": "TypeError"
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-exact-cred": {
+   "evals": [
+    {
+     "ok": true,
+     "status": 200,
+     "body": "{\"account\":\"4411\",\"balance\":\"1,280.40\"}",
+     "header": null
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-exact-noflag": {
+   "evals": [
+    {
+     "ok": false,
+     "error": "TypeError"
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-wrong-origin": {
+   "evals": [
+    {
+     "ok": false,
+     "error": "TypeError"
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-reflect": {
+   "evals": [
+    {
+     "ok": true,
+     "status": 200,
+     "body": "{\"account\":\"4411\",\"balance\":\"1,280.40\"}",
+     "header": null
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "evil.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://evil.example:8001",
+     "referer": "http://evil.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-trailing-slash": {
+   "evals": [
+    {
+     "ok": false,
+     "error": "TypeError"
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-two-values": {
+   "evals": [
+    {
+     "ok": false,
+     "error": "TypeError"
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-null-normal": {
+   "evals": [
+    {
+     "ok": false,
+     "error": "TypeError"
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-null-sandbox": {
+   "evals": [
+    {
+     "ok": true,
+     "body": "{\"account\":\"4411\",\"balance\":\"1,280.40\"}"
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "evil.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "null",
+     "referer": null,
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-preflight-missing": {
+   "evals": [
+    {
+     "ok": false,
+     "error": "TypeError"
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "OPTIONS",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-preflight-ok": {
+   "evals": [
+    {
+     "ok": true,
+     "status": 200,
+     "body": "{\"account\":\"4411\",\"balance\":\"1,280.40\"}",
+     "header": null
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "OPTIONS",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    },
+    {
+     "method": "PUT",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-expose-missing": {
+   "evals": [
+    {
+     "ok": true,
+     "status": 200,
+     "body": "{\"account\":\"4411\",\"balance\":\"1,280.40\"}",
+     "header": null
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-expose-ok": {
+   "evals": [
+    {
+     "ok": true,
+     "status": 200,
+     "body": "{\"account\":\"4411\",\"balance\":\"1,280.40\"}",
+     "header": "req-77f1"
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "partner.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": "http://partner.example:8001",
+     "referer": "http://partner.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cors-same-origin": {
+   "evals": [
+    {
+     "ok": true,
+     "status": 200,
+     "body": "{\"account\":\"4411\",\"balance\":\"1,280.40\"}",
+     "header": null
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/app",
+     "url": "/app",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "api.example",
+     "path": "/v1/account",
+     "url": "/v1/account",
+     "origin": null,
+     "referer": "http://api.example:8001/app",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "ref-default": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/account/reset",
+     "url": "/account/reset?token=7f3c9a1e5b",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/static/icon.png",
+     "url": "/static/icon.png",
+     "origin": null,
+     "referer": "http://app.example:8001/account/reset?token=7f3c9a1e5b",
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "cdn.example",
+     "path": "/brand/logo.png",
+     "url": "/brand/logo.png",
+     "origin": null,
+     "referer": "http://app.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "ref-no-referrer": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/account/reset",
+     "url": "/account/reset?token=7f3c9a1e5b",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/static/icon.png",
+     "url": "/static/icon.png",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "cdn.example",
+     "path": "/brand/logo.png",
+     "url": "/brand/logo.png",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "ref-unsafe-url": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/account/reset",
+     "url": "/account/reset?token=7f3c9a1e5b",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/static/icon.png",
+     "url": "/static/icon.png",
+     "origin": null,
+     "referer": "http://app.example:8001/account/reset?token=7f3c9a1e5b",
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "cdn.example",
+     "path": "/brand/logo.png",
+     "url": "/brand/logo.png",
+     "origin": null,
+     "referer": "http://app.example:8001/account/reset?token=7f3c9a1e5b",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "ref-origin": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/account/reset",
+     "url": "/account/reset?token=7f3c9a1e5b",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/static/icon.png",
+     "url": "/static/icon.png",
+     "origin": null,
+     "referer": "http://app.example:8001/",
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "cdn.example",
+     "path": "/brand/logo.png",
+     "url": "/brand/logo.png",
+     "origin": null,
+     "referer": "http://app.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "ref-same-origin": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/account/reset",
+     "url": "/account/reset?token=7f3c9a1e5b",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/static/icon.png",
+     "url": "/static/icon.png",
+     "origin": null,
+     "referer": "http://app.example:8001/account/reset?token=7f3c9a1e5b",
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "cdn.example",
+     "path": "/brand/logo.png",
+     "url": "/brand/logo.png",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "ref-strict-origin": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/account/reset",
+     "url": "/account/reset?token=7f3c9a1e5b",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/static/icon.png",
+     "url": "/static/icon.png",
+     "origin": null,
+     "referer": "http://app.example:8001/",
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "cdn.example",
+     "path": "/brand/logo.png",
+     "url": "/brand/logo.png",
+     "origin": null,
+     "referer": "http://app.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "ref-nrwd": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/account/reset",
+     "url": "/account/reset?token=7f3c9a1e5b",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/static/icon.png",
+     "url": "/static/icon.png",
+     "origin": null,
+     "referer": "http://app.example:8001/account/reset?token=7f3c9a1e5b",
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "cdn.example",
+     "path": "/brand/logo.png",
+     "url": "/brand/logo.png",
+     "origin": null,
+     "referer": "http://app.example:8001/account/reset?token=7f3c9a1e5b",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "ref-meta": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/account/reset",
+     "url": "/account/reset?token=7f3c9a1e5b",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/static/icon.png",
+     "url": "/static/icon.png",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "cdn.example",
+     "path": "/brand/logo.png",
+     "url": "/brand/logo.png",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "ref-attr": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/account/reset",
+     "url": "/account/reset?token=7f3c9a1e5b",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/static/icon.png",
+     "url": "/static/icon.png",
+     "origin": null,
+     "referer": "http://app.example:8001/account/reset?token=7f3c9a1e5b",
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "cdn.example",
+     "path": "/brand/logo.png",
+     "url": "/brand/logo.png",
+     "origin": null,
+     "referer": "http://app.example:8001/account/reset?token=7f3c9a1e5b",
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "frame-none": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "evil.example",
+     "path": "/promo",
+     "url": "/promo",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/settings/delete-account",
+     "url": "/settings/delete-account",
+     "origin": null,
+     "referer": "http://evil.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": [
+    "http://evil.example:8001/promo",
+    "http://app.example:8001/settings/delete-account"
+   ],
+   "cookies": []
+  },
+  "frame-deny": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "evil.example",
+     "path": "/promo",
+     "url": "/promo",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/settings/delete-account",
+     "url": "/settings/delete-account",
+     "origin": null,
+     "referer": "http://evil.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": [
+    "http://evil.example:8001/promo",
+    "chrome-error://chromewebdata/"
+   ],
+   "cookies": []
+  },
+  "frame-sameorigin-cross": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "evil.example",
+     "path": "/promo",
+     "url": "/promo",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/settings/delete-account",
+     "url": "/settings/delete-account",
+     "origin": null,
+     "referer": "http://evil.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": [
+    "http://evil.example:8001/promo",
+    "chrome-error://chromewebdata/"
+   ],
+   "cookies": []
+  },
+  "frame-sameorigin-same": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/promo",
+     "url": "/promo",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/settings/delete-account",
+     "url": "/settings/delete-account",
+     "origin": null,
+     "referer": "http://app.example:8001/promo",
+     "cookie": null
+    }
+   ],
+   "frames": [
+    "http://app.example:8001/promo",
+    "http://app.example:8001/settings/delete-account"
+   ],
+   "cookies": []
+  },
+  "frame-allow-from": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "evil.example",
+     "path": "/promo",
+     "url": "/promo",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/settings/delete-account",
+     "url": "/settings/delete-account",
+     "origin": null,
+     "referer": "http://evil.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": [
+    "http://evil.example:8001/promo",
+    "http://app.example:8001/settings/delete-account"
+   ],
+   "cookies": []
+  },
+  "frame-meta": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "evil.example",
+     "path": "/promo",
+     "url": "/promo",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/settings/delete-account",
+     "url": "/settings/delete-account",
+     "origin": null,
+     "referer": "http://evil.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": [
+    "http://evil.example:8001/promo",
+    "http://app.example:8001/settings/delete-account"
+   ],
+   "cookies": []
+  },
+  "frame-lowercase": {
+   "evals": [],
+   "log": [
+    {
+     "method": "GET",
+     "host": "evil.example",
+     "path": "/promo",
+     "url": "/promo",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.example",
+     "path": "/settings/delete-account",
+     "url": "/settings/delete-account",
+     "origin": null,
+     "referer": "http://evil.example:8001/",
+     "cookie": null
+    }
+   ],
+   "frames": [
+    "http://evil.example:8001/promo",
+    "chrome-error://chromewebdata/"
+   ],
+   "cookies": []
+  },
+  "cookie-host-only": {
+   "evals": [
+    "sid=a1b2"
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/home",
+     "url": "/home",
+     "origin": null,
+     "referer": null,
+     "cookie": "sid=a1b2"
+    },
+    {
+     "method": "GET",
+     "host": "files.corp.example",
+     "path": "/home",
+     "url": "/home",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": [
+    {
+     "name": "sid",
+     "value": "a1b2",
+     "domain": "app.corp.example",
+     "path": "/",
+     "httpOnly": false,
+     "secure": false
+    }
+   ]
+  },
+  "cookie-domain": {
+   "evals": [
+    "sid=a1b2"
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/home",
+     "url": "/home",
+     "origin": null,
+     "referer": null,
+     "cookie": "sid=a1b2"
+    },
+    {
+     "method": "GET",
+     "host": "files.corp.example",
+     "path": "/home",
+     "url": "/home",
+     "origin": null,
+     "referer": null,
+     "cookie": "sid=a1b2"
+    }
+   ],
+   "frames": null,
+   "cookies": [
+    {
+     "name": "sid",
+     "value": "a1b2",
+     "domain": ".corp.example",
+     "path": "/",
+     "httpOnly": false,
+     "secure": false
+    }
+   ]
+  },
+  "cookie-leading-dot": {
+   "evals": [
+    "sid=a1b2"
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "files.corp.example",
+     "path": "/home",
+     "url": "/home",
+     "origin": null,
+     "referer": null,
+     "cookie": "sid=a1b2"
+    }
+   ],
+   "frames": null,
+   "cookies": [
+    {
+     "name": "sid",
+     "value": "a1b2",
+     "domain": ".corp.example",
+     "path": "/",
+     "httpOnly": false,
+     "secure": false
+    }
+   ]
+  },
+  "cookie-foreign-domain": {
+   "evals": [
+    ""
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/home",
+     "url": "/home",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "cookie-httponly": {
+   "evals": [
+    "theme=dark"
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/home",
+     "url": "/home",
+     "origin": null,
+     "referer": null,
+     "cookie": "sid=a1b2; theme=dark"
+    }
+   ],
+   "frames": null,
+   "cookies": [
+    {
+     "name": "sid",
+     "value": "a1b2",
+     "domain": "app.corp.example",
+     "path": "/",
+     "httpOnly": true,
+     "secure": false
+    },
+    {
+     "name": "theme",
+     "value": "dark",
+     "domain": "app.corp.example",
+     "path": "/",
+     "httpOnly": false,
+     "secure": false
+    }
+   ]
+  },
+  "cookie-secure-http": {
+   "evals": [
+    "theme=dark"
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/home",
+     "url": "/home",
+     "origin": null,
+     "referer": null,
+     "cookie": "theme=dark"
+    }
+   ],
+   "frames": null,
+   "cookies": [
+    {
+     "name": "theme",
+     "value": "dark",
+     "domain": "app.corp.example",
+     "path": "/",
+     "httpOnly": false,
+     "secure": false
+    }
+   ]
+  },
+  "cookie-path": {
+   "evals": [
+    ""
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/admin/users",
+     "url": "/admin/users",
+     "origin": null,
+     "referer": null,
+     "cookie": "sid=a1b2"
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/api/me",
+     "url": "/api/me",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": [
+    {
+     "name": "sid",
+     "value": "a1b2",
+     "domain": "app.corp.example",
+     "path": "/admin",
+     "httpOnly": false,
+     "secure": false
+    }
+   ]
+  },
+  "cookie-two-paths": {
+   "evals": [
+    "sid=root1"
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/admin/users",
+     "url": "/admin/users",
+     "origin": null,
+     "referer": null,
+     "cookie": "sid=admin2; sid=root1"
+    }
+   ],
+   "frames": null,
+   "cookies": [
+    {
+     "name": "sid",
+     "value": "admin2",
+     "domain": "app.corp.example",
+     "path": "/admin",
+     "httpOnly": false,
+     "secure": false
+    },
+    {
+     "name": "sid",
+     "value": "root1",
+     "domain": "app.corp.example",
+     "path": "/",
+     "httpOnly": false,
+     "secure": false
+    }
+   ]
+  },
+  "cookie-expired": {
+   "evals": [
+    "theme=dark"
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/home",
+     "url": "/home",
+     "origin": null,
+     "referer": null,
+     "cookie": "theme=dark"
+    }
+   ],
+   "frames": null,
+   "cookies": [
+    {
+     "name": "theme",
+     "value": "dark",
+     "domain": "app.corp.example",
+     "path": "/",
+     "httpOnly": false,
+     "secure": false
+    }
+   ]
+  },
+  "cookie-delete": {
+   "evals": [
+    "sid=a1b2"
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/logout",
+     "url": "/logout",
+     "origin": null,
+     "referer": null,
+     "cookie": "sid=a1b2"
+    },
+    {
+     "method": "GET",
+     "host": "app.corp.example",
+     "path": "/home",
+     "url": "/home",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  },
+  "url-all": {
+   "evals": [
+    {
+     "userinfo": {
+      "href": "https://trusted.example@evil.example/",
+      "host": "evil.example"
+     },
+     "suffix": {
+      "href": "https://trusted.example.evil.net/welcome",
+      "host": "trusted.example.evil.net"
+     },
+     "backslash": {
+      "href": "https://evil.example/@trusted.example/",
+      "host": "evil.example"
+     },
+     "protocol-relative": {
+      "href": "https://evil.example/welcome",
+      "host": "evil.example"
+     },
+     "slash-backslash": {
+      "href": "https://evil.example/welcome",
+      "host": "evil.example"
+     },
+     "uppercase": {
+      "href": "https://trusted.example/account",
+      "host": "trusted.example"
+     },
+     "port-userinfo": {
+      "href": "https://trusted.example:443@evil.example/",
+      "host": "evil.example"
+     },
+     "fragment": {
+      "href": "https://trusted.example/#@evil.example",
+      "host": "trusted.example"
+     },
+     "relative-ok": {
+      "href": "https://shop.example/account/orders",
+      "host": "shop.example"
+     }
+    }
+   ],
+   "log": [
+    {
+     "method": "GET",
+     "host": "shop.example",
+     "path": "/login",
+     "url": "/login",
+     "origin": null,
+     "referer": null,
+     "cookie": null
+    }
+   ],
+   "frames": null,
+   "cookies": []
+  }
+ }
+}
