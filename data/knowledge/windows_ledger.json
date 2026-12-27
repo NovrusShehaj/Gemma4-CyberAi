@@ -1,0 +1,1038 @@
+{
+ "schema": "gemma-cyber/windows-ledger@1",
+ "retrieved": "2026-12-27",
+ "tools": {
+  "samba": "4.19.5-Ubuntu",
+  "powershell": "7.4.6"
+ },
+ "sources": {
+  "ace_strings": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/ace-strings.md",
+   "sha256": "c46b714cd816abde8ab143bcbbac02da8a2373f24eb4c0803af606f59c907d68"
+  },
+  "sd_format": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/security-descriptor-string-format.md",
+   "sha256": "3b56039d85c073f27252cd54e80b44dd17611123f8844edbac3cf0a45dc493c0"
+  },
+  "sid_strings": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/sid-strings.md",
+   "sha256": "8008e49f363523e49ee2d9cf4ef65c544b215ca0daa5e10fb391e15cb99a807e"
+  },
+  "service_rights": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/Services/service-security-and-access-rights.md",
+   "sha256": "89802d8dcdf45284dce40c35aafac4f3d8119961c2f66802076c396b4f5c6d1b"
+  },
+  "privilege_constants": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/privilege-constants.md",
+   "sha256": "df8affc85def86ec9e9ee7ecdecd5ebca424c7528bce0ebcde5d4d8c2524c61f"
+  },
+  "privileges": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/privileges.md",
+   "sha256": "a05fd2e13ee18bf9710675d1b62ce33e8346918cdbecc9f276102d2a08ed8e59"
+  },
+  "enabling_privileges": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/enabling-and-disabling-privileges-in-c--.md",
+   "sha256": "f8565fe157fc0291b9b1c5e66fd632580dade6cf0a8aebc1f460c791426a3ca8"
+  },
+  "dacl_eval": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/how-dacls-control-access-to-an-object.md",
+   "sha256": "2b3ae74783728d34eeeb353c3a7c18fa7e278ff24a48da4facf8e759f0c87f08"
+  },
+  "ace_order": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/order-of-aces-in-a-dacl.md",
+   "sha256": "6f406401eee319be84075dd1dc9676f8fb97047fc5a23ee734e51c144aacbcf9"
+  },
+  "null_dacl": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/null-dacls-and-empty-dacls.md",
+   "sha256": "b148ee88080d086d932ee6da63d1ff8c1f469b26966095837d0c0ed3ad8a9b3e"
+  },
+  "understand_sids": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/ad-ds/manage/understand-security-identifiers.md",
+   "sha256": "968b330027559b7a4f15f1f29d24c35fc4335b59065778e8cc871868066ab5ea"
+  },
+  "icacls": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/administration/windows-commands/icacls.md",
+   "sha256": "43b3d2c4c527620122bb0d97afc8d9ca7f0ea538bc09660cce2f7afe62e06bad"
+  },
+  "change_service_config": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/sdk-api/docs/sdk-api-src/content/winsvc/nf-winsvc-changeserviceconfigw.md",
+   "sha256": "ba56217e6af31b74d81f34f876e936b6ddcae39b01ba1c35b9a22087a273b439"
+  },
+  "wine_winnt": {
+   "url": "https://raw.githubusercontent.com/wine-mirror/wine/master/include/winnt.h",
+   "sha256": "7ba47cf63b6e6d57e81bedc9160dfce02dfda52f3123aa49abc74e9e56b017cb"
+  },
+  "wine_winsvc": {
+   "url": "https://raw.githubusercontent.com/wine-mirror/wine/master/include/winsvc.h",
+   "sha256": "526d664e30896339962aea4b5e00b82fa4f8b6447dc5130a13201bdedd8eed99"
+  },
+  "wine_iads": {
+   "url": "https://raw.githubusercontent.com/wine-mirror/wine/master/include/iads.idl",
+   "sha256": "e1b6cfc84302f47be4fe0c130de4a063a5bdbf5a023ec29eac15f81d292480e6"
+  },
+  "samba_sddl": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/libcli/security/sddl.c",
+   "sha256": "d1bb36d83ee6ce70a1dabcc5d7b503b23a815a2eda1bbfd98d22e30ccfcfd920"
+  },
+  "samba_security_idl": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/librpc/idl/security.idl",
+   "sha256": "7cb6ba060c0e52f5bf94fb12dd0116d2912b10e42646ca19bb76617725c2ee2e"
+  },
+  "samba_security_h": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/libcli/security/security.h",
+   "sha256": "bcbf562403e4040fe9353be0cce19686e1e29da3e6600f48504a5a441d662bb4"
+  }
+ },
+ "checks": {
+  "sddl_rights": true,
+  "sddl_ace_flags": true,
+  "sddl_ace_types": true,
+  "fa_is_file_all_access": true,
+  "rights_agree_with_samba": true,
+  "sd_flags": true,
+  "sid_aliases": true,
+  "service_rights": true,
+  "service_change_config_is_changeserviceconfig": true,
+  "changeserviceconfig_sets_binary_and_account": true,
+  "file_rights": true,
+  "registry_rights": true,
+  "privileges": true,
+  "privilege_held_and_enabled": true,
+  "adjust_token_privileges": true,
+  "change_notify_skips_traverse": true,
+  "debug_ignores_process_dacl": true,
+  "dacl_sequence": true,
+  "dacl_deny_rule": true,
+  "ace_order": true,
+  "null_vs_empty_dacl": true,
+  "owner_rights_doc": true,
+  "icacls_codes": true,
+  "access:deny-genwrite-blocks-read/read": true,
+  "access:deny-writebits-read-ok/read": true,
+  "access:deny-writebits-write/write": true,
+  "access:noncanonical-allow-first/write": true,
+  "access:explicit-allow-beats-inherited-deny/read": true,
+  "access:explicit-deny-over-inherited-allow/delete": true,
+  "access:explicit-deny-other-right/write": true,
+  "access:null-dacl/full": true,
+  "access:empty-dacl/read": true,
+  "access:empty-dacl-owner/change-perms": true,
+  "access:empty-dacl-owner/read": true,
+  "access:owner-rights-ace/change-perms": true,
+  "access:owner-rights-ace/read": true,
+  "access:accumulate/read-write": true,
+  "access:not-covered/write": true,
+  "access:inherit-only-skip/write": true,
+  "access:deny-not-in-token/read": true,
+  "access:deny-everyone/delete": true,
+  "access:deny-everyone/read": true,
+  "access:authenticated-users-exposure/read": true,
+  "access:partial-then-deny/data": true,
+  "access:takeown-privilege/take-owner": true,
+  "access:takeown-privilege/read": true,
+  "access:sacl-no-privilege/sacl": true,
+  "access:debug-not-files/read": true,
+  "access:takeown-then-dac/change-perms": true,
+  "access:sacl-with-privilege/sacl": true,
+  "parse:svc-default": true,
+  "parse:svc-au-startstop": true,
+  "parse:svc-au-config": true,
+  "parse:svc-iu-wdac": true,
+  "parse:svc-bu-owner": true,
+  "parse:svc-rp-start": true,
+  "parse:file-protected": true,
+  "parse:file-inherited": true,
+  "parse:file-np": true,
+  "parse:file-services": true,
+  "parse:sacl-audit": true,
+  "samba_renders_composites": true,
+  "pwsh_names": true
+ },
+ "sddl_rights": {
+  "GA": {
+   "constant": "GENERIC_ALL",
+   "value": 268435456
+  },
+  "GR": {
+   "constant": "GENERIC_READ",
+   "value": 2147483648
+  },
+  "GW": {
+   "constant": "GENERIC_WRITE",
+   "value": 1073741824
+  },
+  "GX": {
+   "constant": "GENERIC_EXECUTE",
+   "value": 536870912
+  },
+  "RC": {
+   "constant": "READ_CONTROL",
+   "value": 131072
+  },
+  "SD": {
+   "constant": "DELETE",
+   "value": 65536
+  },
+  "WD": {
+   "constant": "WRITE_DAC",
+   "value": 262144
+  },
+  "WO": {
+   "constant": "WRITE_OWNER",
+   "value": 524288
+  },
+  "RP": {
+   "constant": "ADS_RIGHT_DS_READ_PROP",
+   "value": 16
+  },
+  "WP": {
+   "constant": "ADS_RIGHT_DS_WRITE_PROP",
+   "value": 32
+  },
+  "CC": {
+   "constant": "ADS_RIGHT_DS_CREATE_CHILD",
+   "value": 1
+  },
+  "DC": {
+   "constant": "ADS_RIGHT_DS_DELETE_CHILD",
+   "value": 2
+  },
+  "LC": {
+   "constant": "ADS_RIGHT_ACTRL_DS_LIST",
+   "value": 4
+  },
+  "SW": {
+   "constant": "ADS_RIGHT_DS_SELF",
+   "value": 8
+  },
+  "LO": {
+   "constant": "ADS_RIGHT_DS_LIST_OBJECT",
+   "value": 128
+  },
+  "DT": {
+   "constant": "ADS_RIGHT_DS_DELETE_TREE",
+   "value": 64
+  },
+  "CR": {
+   "constant": "ADS_RIGHT_DS_CONTROL_ACCESS",
+   "value": 256
+  },
+  "FA": {
+   "constant": "FILE_GENERIC_ALL",
+   "value": 2032127
+  },
+  "FR": {
+   "constant": "FILE_GENERIC_READ",
+   "value": 1179785
+  },
+  "FW": {
+   "constant": "FILE_GENERIC_WRITE",
+   "value": 1179926
+  },
+  "FX": {
+   "constant": "FILE_GENERIC_EXECUTE",
+   "value": 1179808
+  },
+  "KA": {
+   "constant": "KEY_ALL_ACCESS",
+   "value": 983103
+  },
+  "KR": {
+   "constant": "KEY_READ",
+   "value": 131097
+  },
+  "KW": {
+   "constant": "KEY_WRITE",
+   "value": 131078
+  },
+  "KX": {
+   "constant": "KEY_EXECUTE",
+   "value": 131097
+  },
+  "NR": {
+   "constant": "SYSTEM_MANDATORY_LABEL_NO_READ_UP",
+   "value": 2
+  },
+  "NW": {
+   "constant": "SYSTEM_MANDATORY_LABEL_NO_WRITE_UP",
+   "value": 1
+  },
+  "NX": {
+   "constant": "SYSTEM_MANDATORY_LABEL_NO_EXECUTE_UP",
+   "value": 4
+  }
+ },
+ "sddl_ace_flags": {
+  "CI": "CONTAINER_INHERIT_ACE",
+  "OI": "OBJECT_INHERIT_ACE",
+  "NP": "NO_PROPAGATE_INHERIT_ACE",
+  "IO": "INHERIT_ONLY_ACE",
+  "ID": "INHERITED_ACE",
+  "SA": "SUCCESSFUL_ACCESS_ACE_FLAG",
+  "FA": "FAILED_ACCESS_ACE_FLAG",
+  "TP": "TRUST_PROTECTED_FILTER_ACE_FLAG",
+  "CR": "CRITICAL_ACE_FLAG"
+ },
+ "sddl_ace_types": {
+  "A": "ACCESS_ALLOWED_ACE_TYPE",
+  "D": "ACCESS_DENIED_ACE_TYPE",
+  "OA": "ACCESS_ALLOWED_OBJECT_ACE_TYPE",
+  "OD": "ACCESS_DENIED_OBJECT_ACE_TYPE",
+  "AU": "SYSTEM_AUDIT_ACE_TYPE",
+  "AL": "SYSTEM_ALARM_ACE_TYPE",
+  "OU": "SYSTEM_AUDIT_OBJECT_ACE_TYPE",
+  "OL": "SYSTEM_ALARM_OBJECT_ACE_TYPE",
+  "ML": "SYSTEM_MANDATORY_LABEL_ACE_TYPE",
+  "XA": "ACCESS_ALLOWED_CALLBACK_ACE_TYPE",
+  "XD": "ACCESS_DENIED_CALLBACK_ACE_TYPE",
+  "RA": "SYSTEM_RESOURCE_ATTRIBUTE_ACE_TYPE",
+  "SP": "SYSTEM_SCOPED_POLICY_ID_ACE_TYPE",
+  "XU": "SYSTEM_AUDIT_CALLBACK_ACE_TYPE",
+  "ZA": "ACCESS_ALLOWED_CALLBACK_ACE_TYPE",
+  "TL": "SYSTEM_PROCESS_TRUST_LABEL_ACE_TYPE",
+  "FL": "SYSTEM_ACCESS_FILTER_ACE_TYPE"
+ },
+ "sd_flags": {
+  "P": "SDDL_PROTECTED The SE_DACL_PROTECTED flag is set.",
+  "AR": "SDDL_AUTO_INHERIT_REQ The SE_DACL_AUTO_INHERIT_REQ flag is set.",
+  "AI": "SDDL_AUTO_INHERITED The SE_DACL_AUTO_INHERITED flag is set.",
+  "NO_ACCESS_CONTROL": "SDDL_NULL_ACL The ACL is null. Windows Server 2008, Windows Vista and Windows Server 2003: Not available."
+ },
+ "sid_aliases": {
+  "AA": "Access control assistance operators",
+  "AC": "All applications running in an app package context",
+  "AN": "Anonymous logon",
+  "AO": "Account operators",
+  "AP": "[Protected Users](/windows-server/security/credentials-protection-and-management/protected-users-security-group)",
+  "AU": "Authenticated users",
+  "BA": "Built-in administrators",
+  "BG": "Built-in guests",
+  "BO": "Backup operators",
+  "BU": "Built-in users",
+  "CA": "Certificate publishers",
+  "CD": "Users who can connect to certification authorities using Distributed Component Object Model (DCOM)",
+  "CG": "Creator group",
+  "CN": "Cloneable domain controllers",
+  "CO": "Creator owner",
+  "CY": "Crypto operators",
+  "DA": "Domain administrators",
+  "DC": "Domain computers",
+  "DD": "Domain controllers",
+  "DG": "Domain guests",
+  "DU": "Domain users",
+  "EA": "Enterprise administrators",
+  "ED": "Enterprise domain controllers",
+  "EK": "Enterprise key admins",
+  "ER": "Event log readers",
+  "ES": "Endpoint servers",
+  "HA": "Hyper-V administrators",
+  "HI": "High integrity level",
+  "HO": "Group members may operate hardware from user mode",
+  "IS": "Anonymous Internet users",
+  "IU": "Interactively logged-on user",
+  "KA": "Domain key admins",
+  "LA": "Local administrator",
+  "LG": "Local guest",
+  "LS": "Local service account",
+  "LU": "Performance Log users",
+  "LW": "Low integrity level",
+  "ME": "Medium integrity level",
+  "MP": "Medium Plus integrity level",
+  "MU": "Performance Monitor users",
+  "NO": "Network configuration operators",
+  "NS": "Network service account",
+  "NU": "Network logon user",
+  "OW": "Owner Rights SID",
+  "PA": "Group Policy administrators",
+  "PO": "Printer operators",
+  "PS": "Principal self",
+  "PU": "Power users",
+  "RA": "RDS remote access servers",
+  "RC": "Restricted code",
+  "RD": "Terminal server users",
+  "RE": "Replicator",
+  "RM": "RMS Service",
+  "RO": "Enterprise Read-only domain controllers",
+  "RS": "RAS servers group",
+  "RU": "Alias to grant permissions to accounts that use applications compatible with operating systems previous to Windows 2000",
+  "SA": "Schema administrators",
+  "SH": "Users allowed to connect with OpenSSH",
+  "SI": "System integrity level",
+  "SO": "Server operators",
+  "SS": "Authentication service asserted",
+  "SU": "Service logon user",
+  "SY": "Local system",
+  "UD": "User-mode driver",
+  "WD": "Everyone",
+  "WR": "Write Restricted code"
+ },
+ "service_rights": {
+  "SERVICE_CHANGE_CONFIG": 2,
+  "SERVICE_ENUMERATE_DEPENDENTS": 8,
+  "SERVICE_INTERROGATE": 128,
+  "SERVICE_PAUSE_CONTINUE": 64,
+  "SERVICE_QUERY_CONFIG": 1,
+  "SERVICE_QUERY_STATUS": 4,
+  "SERVICE_START": 16,
+  "SERVICE_STOP": 32,
+  "SERVICE_USER_DEFINED_CONTROL": 256
+ },
+ "file_rights": {
+  "FILE_READ_DATA": 1,
+  "FILE_WRITE_DATA": 2,
+  "FILE_APPEND_DATA": 4,
+  "FILE_READ_EA": 8,
+  "FILE_WRITE_EA": 16,
+  "FILE_EXECUTE": 32,
+  "FILE_DELETE_CHILD": 64,
+  "FILE_READ_ATTRIBUTES": 128,
+  "FILE_WRITE_ATTRIBUTES": 256,
+  "DELETE": 65536,
+  "READ_CONTROL": 131072,
+  "WRITE_DAC": 262144,
+  "WRITE_OWNER": 524288,
+  "SYNCHRONIZE": 1048576,
+  "ACCESS_SYSTEM_SECURITY": 16777216,
+  "FILE_GENERIC_READ": 1179785,
+  "FILE_GENERIC_WRITE": 1179926,
+  "FILE_GENERIC_EXECUTE": 1179808,
+  "FILE_ALL_ACCESS": 2032127
+ },
+ "registry_rights": {
+  "KEY_QUERY_VALUE": 1,
+  "KEY_SET_VALUE": 2,
+  "KEY_CREATE_SUB_KEY": 4,
+  "KEY_ENUMERATE_SUB_KEYS": 8,
+  "KEY_NOTIFY": 16,
+  "KEY_CREATE_LINK": 32,
+  "DELETE": 65536,
+  "READ_CONTROL": 131072,
+  "WRITE_DAC": 262144,
+  "WRITE_OWNER": 524288,
+  "KEY_READ": 131097,
+  "KEY_ALL_ACCESS": 983103
+ },
+ "privileges": {
+  "SeAssignPrimaryTokenPrivilege": {
+   "description": "Required to assign the   primary token   of a process.",
+   "user_right": "Replace a process-level token"
+  },
+  "SeAuditPrivilege": {
+   "description": "Required to generate audit-log entries. Give this privilege to secure servers.",
+   "user_right": "Generate security audits"
+  },
+  "SeBackupPrivilege": {
+   "description": "Required to perform backup operations. This privilege causes the system to grant all read access control to any file, regardless of the   access control list   (ACL) specified for the file. Any access request other than read is still evaluated with the ACL. This privilege is required by the   RegSaveKey   and   RegSaveKeyEx  functions. The following access rights are granted if this privilege is held:   READ_CONTROL  ACCESS_SYSTEM_SECURITY  FILE_GENERIC_READ  FILE_TRAVERSE",
+   "user_right": "Back up files and directories. If the file is located on a removable drive and the \"Audit Removable Storage\" is enabled, the SE_SECURITY_NAME is required to have ACCESS_SYSTEM_SECURITY"
+  },
+  "SeChangeNotifyPrivilege": {
+   "description": "Required to receive notifications of changes to files or directories. This privilege also causes the system to skip all traversal access checks. It is enabled by default for all users.",
+   "user_right": "Bypass traverse checking"
+  },
+  "SeCreateGlobalPrivilege": {
+   "description": "Required to create named file mapping objects in the global namespace during Terminal Services sessions. This privilege is enabled by default for administrators, services, and the local system account.",
+   "user_right": "Create global objects"
+  },
+  "SeCreatePagefilePrivilege": {
+   "description": "Required to create a paging file.",
+   "user_right": "Create a pagefile"
+  },
+  "SeCreatePermanentPrivilege": {
+   "description": "Required to create a permanent object.",
+   "user_right": "Create permanent shared objects"
+  },
+  "SeCreateSymbolicLinkPrivilege": {
+   "description": "Required to create a symbolic link.",
+   "user_right": "Create symbolic links"
+  },
+  "SeCreateTokenPrivilege": {
+   "description": "Required to create a primary token.",
+   "user_right": "Create a token object.  You cannot add this privilege to a user account with the \"Create a token object\" policy. Additionally, you cannot add this privilege to an owned process using Windows APIs. Windows Server 2003 and Windows XP with SP1 and earlier:  Windows APIs can add this privilege to an owned process"
+  },
+  "SeDebugPrivilege": {
+   "description": "Debug and adjust the memory of any process, ignoring the DACL for the process.",
+   "user_right": "Debug programs"
+  },
+  "SeDelegateSessionUserImpersonatePrivilege": {
+   "description": "Required to obtain an impersonation token for another user in the same session.",
+   "user_right": "Impersonate other users"
+  },
+  "SeEnableDelegationPrivilege": {
+   "description": "Required to mark user and computer accounts as trusted for delegation.",
+   "user_right": "Enable computer and user accounts to be trusted for delegation"
+  },
+  "SeImpersonatePrivilege": {
+   "description": "Required to impersonate.",
+   "user_right": "Impersonate a client after authentication"
+  },
+  "SeIncreaseBasePriorityPrivilege": {
+   "description": "Required to increase the base priority of a process.",
+   "user_right": "Increase scheduling priority"
+  },
+  "SeIncreaseQuotaPrivilege": {
+   "description": "Required to increase the quota assigned to a process.",
+   "user_right": "Adjust memory quotas for a process"
+  },
+  "SeIncreaseWorkingSetPrivilege": {
+   "description": "Required to allocate more memory for applications that run in the context of users.",
+   "user_right": "Increase a process working set"
+  },
+  "SeLoadDriverPrivilege": {
+   "description": "Required to load or unload a device driver.",
+   "user_right": "Load and unload device drivers"
+  },
+  "SeLockMemoryPrivilege": {
+   "description": "Required to lock physical pages in memory.",
+   "user_right": "Lock pages in memory"
+  },
+  "SeMachineAccountPrivilege": {
+   "description": "Required to create a computer account.",
+   "user_right": "Add workstations to domain"
+  },
+  "SeManageVolumePrivilege": {
+   "description": "Required to enable volume management privileges.",
+   "user_right": "Perform volume maintenance tasks"
+  },
+  "SeProfileSingleProcessPrivilege": {
+   "description": "Required to gather profiling information for a single process.",
+   "user_right": "Profile single process"
+  },
+  "SeRelabelPrivilege": {
+   "description": "Required to modify the mandatory integrity level of an object.",
+   "user_right": "Modify an object label"
+  },
+  "SeRemoteShutdownPrivilege": {
+   "description": "Required to shut down a system using a network request.",
+   "user_right": "Force shutdown from a remote system"
+  },
+  "SeRestorePrivilege": {
+   "description": "Required to perform restore operations. This privilege causes the system to grant all write access control to any file, regardless of the ACL specified for the file. Any access request other than write is still evaluated with the ACL. Additionally, this privilege enables you to set any valid user or group SID as the owner of a file. This privilege is required by the   RegLoadKey   function. The following access rights are granted if this privilege is held:   WRITE_DAC  WRITE_OWNER  ACCESS_SYSTEM_SECURITY  FILE_GENERIC_WRITE  FILE_ADD_FILE  FILE_ADD_SUBDIRECTORY  DELETE",
+   "user_right": "Restore files and directories. If the file is located on a removable drive and the \"Audit Removable Storage\" is enabled, the SE_SECURITY_NAME is required to have ACCESS_SYSTEM_SECURITY"
+  },
+  "SeSecurityPrivilege": {
+   "description": "Required to perform a number of security-related functions, such as controlling and viewing audit messages. This privilege identifies its holder as a security operator.",
+   "user_right": "Manage auditing and security log"
+  },
+  "SeShutdownPrivilege": {
+   "description": "Required to shut down a local system.",
+   "user_right": "Shut down the system"
+  },
+  "SeSyncAgentPrivilege": {
+   "description": "Required for a domain controller to use the   Lightweight Directory Access Protocol   directory synchronization services. This privilege enables the holder to read all objects and properties in the directory, regardless of the protection on the objects and properties. By default, it is assigned to the Administrator and LocalSystem accounts on domain controllers.",
+   "user_right": "Synchronize directory service data"
+  },
+  "SeSystemEnvironmentPrivilege": {
+   "description": "Required to modify the nonvolatile RAM of systems that use this type of memory to store configuration information.",
+   "user_right": "Modify firmware environment values"
+  },
+  "SeSystemProfilePrivilege": {
+   "description": "Required to gather profiling information for the entire system.",
+   "user_right": "Profile system performance"
+  },
+  "SeSystemtimePrivilege": {
+   "description": "Required to modify the system time.",
+   "user_right": "Change the system time"
+  },
+  "SeTakeOwnershipPrivilege": {
+   "description": "Required to take ownership of an object without being granted discretionary access. This privilege allows the owner value to be set only to those values that the holder may legitimately assign as the owner of an object.",
+   "user_right": "Take ownership of files or other objects"
+  },
+  "SeTcbPrivilege": {
+   "description": "This privilege identifies its holder as part of the trusted computer base. Some trusted protected subsystems are granted this privilege.",
+   "user_right": "Act as part of the operating system"
+  },
+  "SeTimeZonePrivilege": {
+   "description": "Required to adjust the time zone associated with the computer's internal clock.",
+   "user_right": "Change the time zone"
+  },
+  "SeTrustedCredManAccessPrivilege": {
+   "description": "Required to access Credential Manager as a trusted caller.",
+   "user_right": "Access Credential Manager as a trusted caller"
+  },
+  "SeUndockPrivilege": {
+   "description": "Required to undock a laptop.",
+   "user_right": "Remove computer from docking station"
+  },
+  "SeUnsolicitedInputPrivilege": {
+   "description": "Required to read unsolicited input from a   terminal   device.",
+   "user_right": "Not applicable"
+  }
+ },
+ "icacls_rights": {
+  "N": "No access",
+  "F": "Full access",
+  "M": "Modify access",
+  "RX": "Read and execute access",
+  "R": "Read-only access",
+  "W": "Write-only access",
+  "D": "Delete access",
+  "DE": "Delete",
+  "RC": "Read control (read permissions)",
+  "WO": "Write owner (take ownership)",
+  "S": "Synchronize",
+  "AS": "Access system security",
+  "MA": "Maximum allowed",
+  "GR": "Generic read",
+  "GW": "Generic write",
+  "GE": "Generic execute",
+  "GA": "Generic all",
+  "RD": "Read data/list directory",
+  "WD": "Write data/add file",
+  "AD": "Append data/add subdirectory",
+  "X": "Execute/traverse",
+  "DC": "Delete child",
+  "RA": "Read attributes",
+  "WA": "Write attributes"
+ },
+ "icacls_inheritance": {
+  "I": "Inherit. ACE inherited from the parent container.",
+  "OI": "Object inherit. Objects in this container inherits this ACE. Applies only to directories.",
+  "CI": "Container inherit. Containers in this parent container inherits this ACE. Applies only to directories.",
+  "IO": "Inherit only. ACE inherited from the parent container, but doesn't apply to the object itself. Applies only to directories.",
+  "NP": "Don't propagate inherit. ACE inherited by containers and objects from the parent container, but doesn't propagate to nested containers. Applies only to directories."
+ },
+ "access": {
+  "deny-genwrite-blocks-read/read": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "deny-writebits-read-ok/read": {
+   "granted": 1179785,
+   "status": null
+  },
+  "deny-writebits-write/write": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "noncanonical-allow-first/write": {
+   "granted": 1179926,
+   "status": null
+  },
+  "explicit-allow-beats-inherited-deny/read": {
+   "granted": 1179785,
+   "status": null
+  },
+  "explicit-deny-over-inherited-allow/delete": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "explicit-deny-other-right/write": {
+   "granted": 1179926,
+   "status": null
+  },
+  "null-dacl/full": {
+   "granted": 2032127,
+   "status": null
+  },
+  "empty-dacl/read": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "empty-dacl-owner/change-perms": {
+   "granted": 262144,
+   "status": null
+  },
+  "empty-dacl-owner/read": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "owner-rights-ace/change-perms": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "owner-rights-ace/read": {
+   "granted": 1179785,
+   "status": null
+  },
+  "accumulate/read-write": {
+   "granted": 1180063,
+   "status": null
+  },
+  "not-covered/write": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "inherit-only-skip/write": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "deny-not-in-token/read": {
+   "granted": 1179785,
+   "status": null
+  },
+  "deny-everyone/delete": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "deny-everyone/read": {
+   "granted": 1179785,
+   "status": null
+  },
+  "authenticated-users-exposure/read": {
+   "granted": 1179785,
+   "status": null
+  },
+  "partial-then-deny/data": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "takeown-privilege/take-owner": {
+   "granted": 524288,
+   "status": null
+  },
+  "takeown-privilege/read": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "sacl-no-privilege/sacl": {
+   "granted": null,
+   "status": "0xC0000061"
+  },
+  "debug-not-files/read": {
+   "granted": null,
+   "status": "0xC0000022"
+  },
+  "takeown-then-dac/change-perms": {
+   "granted": 262144,
+   "status": null
+  },
+  "sacl-with-privilege/sacl": {
+   "granted": 16777216,
+   "status": null
+  }
+ },
+ "parse": {
+  "svc-default": {
+   "control": 32772,
+   "dacl": [
+    [
+     0,
+     0,
+     131581,
+     "S-1-5-18"
+    ],
+    [
+     0,
+     0,
+     983551,
+     "S-1-5-32-544"
+    ],
+    [
+     0,
+     0,
+     131469,
+     "S-1-5-4"
+    ],
+    [
+     0,
+     0,
+     131469,
+     "S-1-5-6"
+    ]
+   ],
+   "sacl": [],
+   "owner": null,
+   "as_sddl": "D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWLOCRRC;;;IU)(A;;CCLCSWLOCRRC;;;SU)"
+  },
+  "svc-au-startstop": {
+   "control": 32772,
+   "dacl": [
+    [
+     0,
+     0,
+     131581,
+     "S-1-5-18"
+    ],
+    [
+     0,
+     0,
+     983551,
+     "S-1-5-32-544"
+    ],
+    [
+     0,
+     0,
+     131261,
+     "S-1-5-11"
+    ]
+   ],
+   "sacl": [],
+   "owner": null,
+   "as_sddl": "D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPWPLORC;;;AU)"
+  },
+  "svc-au-config": {
+   "control": 32772,
+   "dacl": [
+    [
+     0,
+     0,
+     983551,
+     "S-1-5-32-544"
+    ],
+    [
+     0,
+     0,
+     131127,
+     "S-1-5-11"
+    ],
+    [
+     0,
+     0,
+     131581,
+     "S-1-5-18"
+    ]
+   ],
+   "sacl": [],
+   "owner": null,
+   "as_sddl": "D:(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCDCLCRPWPRC;;;AU)(A;;CCLCSWRPWPDTLOCRRC;;;SY)"
+  },
+  "svc-iu-wdac": {
+   "control": 32772,
+   "dacl": [
+    [
+     0,
+     0,
+     983551,
+     "S-1-5-32-544"
+    ],
+    [
+     0,
+     0,
+     393613,
+     "S-1-5-4"
+    ],
+    [
+     0,
+     0,
+     131581,
+     "S-1-5-18"
+    ]
+   ],
+   "sacl": [],
+   "owner": null,
+   "as_sddl": "D:(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWLOCRRCWD;;;IU)(A;;CCLCSWRPWPDTLOCRRC;;;SY)"
+  },
+  "svc-bu-owner": {
+   "control": 32772,
+   "dacl": [
+    [
+     0,
+     0,
+     983551,
+     "S-1-5-32-544"
+    ],
+    [
+     0,
+     0,
+     524309,
+     "S-1-5-32-545"
+    ],
+    [
+     0,
+     0,
+     131581,
+     "S-1-5-18"
+    ]
+   ],
+   "sacl": [],
+   "owner": null,
+   "as_sddl": "D:(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCRPWO;;;BU)(A;;CCLCSWRPWPDTLOCRRC;;;SY)"
+  },
+  "svc-rp-start": {
+   "control": 32772,
+   "dacl": [
+    [
+     0,
+     0,
+     983551,
+     "S-1-5-32-544"
+    ],
+    [
+     0,
+     0,
+     148,
+     "S-1-5-4"
+    ],
+    [
+     0,
+     0,
+     131581,
+     "S-1-5-18"
+    ]
+   ],
+   "sacl": [],
+   "owner": null,
+   "as_sddl": "D:(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;LCRPLO;;;IU)(A;;CCLCSWRPWPDTLOCRRC;;;SY)"
+  },
+  "file-protected": {
+   "control": 37892,
+   "dacl": [
+    [
+     0,
+     3,
+     2032127,
+     "S-1-5-18"
+    ],
+    [
+     0,
+     3,
+     2032127,
+     "S-1-5-32-544"
+    ],
+    [
+     0,
+     11,
+     2032127,
+     "S-1-3-0"
+    ],
+    [
+     0,
+     3,
+     1179817,
+     "S-1-5-32-545"
+    ]
+   ],
+   "sacl": [],
+   "owner": "S-1-5-32-544",
+   "as_sddl": "O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICIIO;FA;;;CO)(A;OICI;0x1200a9;;;BU)"
+  },
+  "file-inherited": {
+   "control": 33796,
+   "dacl": [
+    [
+     0,
+     16,
+     1245631,
+     "S-1-5-21-2847105913-1690240518-3317758204-1210"
+    ],
+    [
+     0,
+     16,
+     2032127,
+     "S-1-5-32-544"
+    ],
+    [
+     0,
+     16,
+     2032127,
+     "S-1-5-18"
+    ]
+   ],
+   "sacl": [],
+   "owner": "S-1-5-32-544",
+   "as_sddl": "O:BAG:SYD:AI(A;ID;0x1301bf;;;S-1-5-21-2847105913-1690240518-3317758204-1210)(A;ID;FA;;;BA)(A;ID;FA;;;SY)"
+  },
+  "file-np": {
+   "control": 36868,
+   "dacl": [
+    [
+     0,
+     7,
+     1245631,
+     "S-1-5-32-545"
+    ],
+    [
+     0,
+     3,
+     2032127,
+     "S-1-5-32-544"
+    ],
+    [
+     0,
+     3,
+     2032127,
+     "S-1-5-18"
+    ]
+   ],
+   "sacl": [],
+   "owner": "S-1-5-32-544",
+   "as_sddl": "O:BAG:SYD:P(A;OICINP;0x1301bf;;;BU)(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)"
+  },
+  "file-services": {
+   "control": 37892,
+   "dacl": [
+    [
+     0,
+     3,
+     2032127,
+     "S-1-5-18"
+    ],
+    [
+     0,
+     3,
+     1245631,
+     "S-1-5-19"
+    ],
+    [
+     0,
+     3,
+     1179817,
+     "S-1-5-20"
+    ],
+    [
+     0,
+     3,
+     2032127,
+     "S-1-5-32-544"
+    ]
+   ],
+   "sacl": [],
+   "owner": "S-1-5-18",
+   "as_sddl": "O:SYG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;0x1301bf;;;LS)(A;OICI;0x1200a9;;;NS)(A;OICI;FA;;;BA)"
+  },
+  "sacl-audit": {
+   "control": 32784,
+   "dacl": [],
+   "sacl": [
+    [
+     2,
+     192,
+     65536,
+     "S-1-1-0"
+    ],
+    [
+     2,
+     128,
+     278,
+     "S-1-5-11"
+    ]
+   ],
+   "owner": null,
+   "as_sddl": "S:(AU;SAFA;SD;;;WD)(AU;FA;DCLCRPCR;;;AU)"
+  }
+ },
+ "render": {
+  "1": "CC",
+  "2": "DC",
+  "3": "CCDC",
+  "278": "DCLCRPCR",
+  "65536": "SD",
+  "262144": "WD",
+  "851968": "SDWDWO",
+  "1179785": "FR",
+  "1179808": "FX",
+  "1179817": "0x1200a9",
+  "1179926": "FW",
+  "1245631": "0x1301bf",
+  "2032127": "FA"
+ },
+ "mask_names": {
+  "1245631": "Modify, Synchronize",
+  "65536": "Delete",
+  "1179817": "ReadAndExecute, Synchronize",
+  "851968": "Delete, ChangePermissions, TakeOwnership",
+  "1179785": "Read, Synchronize",
+  "278": "Write",
+  "262144": "ChangePermissions",
+  "1179808": "Traverse, ReadAttributes, ReadPermissions, Synchronize",
+  "1179926": "Write, ReadPermissions, Synchronize",
+  "3": "ReadData, WriteData",
+  "2": "WriteData",
+  "1": "ReadData",
+  "2032127": "FullControl"
+ },
+ "registry_names": {
+  "131097": "ReadKey",
+  "983103": "FullControl"
+ }
+}

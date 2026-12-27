@@ -1,10 +1,11 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,313 rows (1,169 new, 144 reused from
+> **Status: work in progress, not train-ready.** 1,363 rows (1,225 new, 138 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
 > (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70), insufficient-evidence
-> (66 / 65), active-directory (62 / 60), cryptography (60 / 60), fundamentals (60 / 60) and
-> web-security (54 / 54) families are at target; every other family is below target.
+> (66 / 65), active-directory (62 / 60), cryptography (60 / 60), fundamentals (60 / 60),
+> web-security (54 / 54) and Windows-security (60 / 54) families are at target; every other
+> family is below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -25,7 +26,8 @@ python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK ind
 pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py \
        tests/test_log_family_v3.py tests/test_ctf_family_v3.py tests/test_evidence_family_v3.py \
        tests/test_ad_family_v3.py tests/test_crypto_family_v3.py \
-       tests/test_fundamentals_family_v3.py tests/test_web_family_v3.py
+       tests/test_fundamentals_family_v3.py tests/test_web_family_v3.py \
+       tests/test_windows_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -68,6 +70,11 @@ and the network for shadow(5)); rebuilding it leaves the dataset unchanged.
 The web-security family reads `data/knowledge/web_ledger.json`; rebuild it with
 `python scripts/build_web_ledger.py` (Node.js + Playwright Chromium; no network). Chromium's
 behaviour is deterministic here: rebuilding leaves the dataset unchanged.
+
+The Windows-security family reads `data/knowledge/windows_ledger.json`; rebuild it with
+`python scripts/build_windows_ledger.py --pwsh PATH` (needs raw.githubusercontent.com,
+Samba's Python bindings — `apt install python3-samba` — and PowerShell 7). Rebuilding leaves
+the dataset unchanged.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -334,6 +341,47 @@ prompt to any benchmark item: Jaccard 0.01; most similar answer pair: 0.67.
 rules itself and requires them to agree with both the answer and Chromium; six deliberate
 corruptions — including one in the browser record — each make it fail.
 
+### 2.9 The Windows-security family
+
+56 new rows (`src/gemma_cyber/data/windows_scenarios.py`), plus 4 v0.2 rows (AMSI and
+script-block logging, UAC and integrity levels, Application Guard vs ASR, event forwarding);
+6 v0.2 rows taught benchmark answers and are excluded (§3.5). The benchmark asks about
+Kerberoasting, Credential Guard, NTLM/SMB relay and signing, LLMNR poisoning, application
+control and LAPS, so the new rows teach **Windows access control — how a security descriptor
+is evaluated and read**, and every verdict comes from a real implementation:
+
+* **Samba** (`scripts/windows_acl_runner.py`) decides every access check with its
+  `access_check` — its implementation of the Windows algorithm — and parses every SDDL string.
+  The answers narrate the documented walk ACE by ACE; the ledger build fails unless that walk
+  agrees with Samba on all 27 checks.
+* **PowerShell 7.4.6** (release tarball, SHA-256 checked) names each mask the way `Get-Acl`
+  does (`FileSystemRights` / `RegistryRights`).
+* **Microsoft's documentation** supplies the SDDL tokens, ACE flags, SID aliases, service
+  rights, privilege constants and user-right names, icacls codes, the evaluation order and the
+  null/empty-DACL and OWNER RIGHTS rules; numeric values come from the SDK headers (Wine) and
+  are cross-checked against Samba's SDDL tables. 63/63 ledger checks.
+
+Building it caught one bug of mine before any row used it: the first header evaluator only
+OR-ed tokens, so `KEY_READ` (`(… ) & ~SYNCHRONIZE`) came out as `0x120019`; it now parses
+`|`, `&`, `~` properly and the ledger checks `KEY_READ = 0x20019` against the `KR` token.
+
+| Skill (rows) | Cases |
+|---|---|
+| Access checks (21) | deny order and overlap — a deny of FILE_GENERIC_WRITE also blocks reads (it contains READ_CONTROL and SYNCHRONIZE), a deny of `0x116` doesn't; an out-of-order deny after an allow never fires; explicit allow beats inherited deny; null vs empty DACL; the owner's implicit READ_CONTROL/WRITE_DAC and OWNER RIGHTS removing them; rights accumulating across ACEs; inherit-only ACEs; Everyone and Authenticated Users in every token; SeTakeOwnershipPrivilege (WRITE_OWNER only); SACL access needing SeSecurityPrivilege (`STATUS_PRIVILEGE_NOT_HELD`); SeDebugPrivilege not applying to files |
+| SDDL decoding (11) | `sc sdshow` service descriptors — `RP`/`WP`/`DC` mean SERVICE_START/STOP/CHANGE_CONFIG on a service; flagging `DC`, `WD`, `WO` held by non-admins — and file descriptors: `P`/`AI`, CREATOR OWNER inherit-only, `ID`, `NP`, service accounts, a SACL |
+| Access masks (9) | Modify, ReadAndExecute, generic write and execute, Delete+ChangePermissions+TakeOwnership, ChangePermissions alone, Full vs Modify, registry KEY_READ / KEY_ALL_ACCESS |
+| icacls (7) | `(OI)(CI)`, CREATOR OWNER `(IO)`, `(CI)` only, `(OI)(IO)`, `(NP)`, inherited `(I)` on a file and on a folder |
+| Privileges (8) | Disabled ≠ not held; bypass traverse checking; Debug programs, Load and unload device drivers, Manage auditing and security log; take ownership then rewrite the DACL; SACL access before/after the privilege; user rights ↔ constants |
+
+**Kept clear of the benchmarks** (`RESERVED`): a test bans Kerberoasting, Credential Guard,
+LSASS, LAPS, NTLM, relay, SMB signing, LLMNR/NBT-NS, poisoning, AppLocker/WDAC/application
+control, 4624/4672/logon types, unquoted service paths, least privilege and lateral movement
+(it caught one fictional service name, `PrintRelay`, which was renamed). Closest prompt to any
+benchmark item: Jaccard 0.02; most similar answer pair: 0.59. `tests/test_windows_family_v3.py`
+has its own access evaluator, SDDL token table, mask decomposition and icacls scoping and
+requires them to agree with both the answer and the recorded evidence; eight deliberate
+corruptions — three in the Samba/PowerShell records — each make it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -481,6 +529,12 @@ Six reused **web-security** rows taught benchmark answers: `train-web-stored-vs-
 (`web-0103`, **test**), `train-web-jwt-alg-none` (`web-0108`), `train-web-xxe` (`web-0107`,
 **test**) and `train-web-file-upload-rce` (v1 `ctf-0001`).
 
+Six reused **Windows-security** rows taught benchmark answers: `train-win-logon-types` and
+`train-win-4624-4625-4672` (both teach `log-0102`: a type-3 logon followed by 4672 is a
+privileged network logon), `train-win-lsa-protection` (Credential Guard, `win-0101`),
+`train-win-smb-signing` (`win-0102`/`win-0103`, **test**), `train-win-applocker-wdac`
+(`win-0105`, **test**) and `train-win-laps` (`win-0106`).
+
 Reused rows of the families not yet scaled have **not** had this review; do it as each is
 scaled.
 
@@ -512,7 +566,7 @@ pattern out.
 | fundamentals | **60** | 60 |
 | incident_response | 10 | 54 |
 | network | 10 | 54 |
-| windows_security | 10 | 54 |
+| windows_security | **60** | 54 |
 | web_security | **54** | 54 |
 | detection_engineering | 8 | 43 |
 | privilege_escalation | 4 | 22 |
@@ -522,8 +576,9 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+203 rows overall; Windows security,
-   network and incident response need 44 each, detection engineering 35).
+2. **Scale the other families** to their targets (+159 rows overall; network and incident
+   response need 44 each, detection engineering 35, vulnerability analysis and privilege
+   escalation 18 each).
    Audit each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF
    and insufficient evidence. They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked

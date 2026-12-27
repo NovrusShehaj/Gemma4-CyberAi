@@ -50,6 +50,7 @@ from gemma_cyber.data import (
     fundamentals_scenarios,
     log_scenarios,
     web_scenarios,
+    windows_scenarios,
 )
 from gemma_cyber.data import builder_v2 as v2
 from gemma_cyber.data.schema import TrainingItem, TrainingMessage, TrainingMetadata
@@ -195,6 +196,13 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-web-jwt-alg-none": "JWT alg=none = v2 dev web-0108",
     "train-web-xxe": "XXE reading local files = v2 TEST web-0107",
     "train-web-file-upload-rce": "upload testing = v1 ctf-0001",
+    # windows-security rows that teach a benchmark item's answer
+    "train-win-logon-types": "logon type 3 = network / lateral movement = v2 dev log-0102",
+    "train-win-4624-4625-4672": "4624 followed by 4672 = privileged logon = v2 dev log-0102",
+    "train-win-lsa-protection": "Credential Guard protects credentials = v2 dev win-0101",
+    "train-win-smb-signing": "SMB signing stops relay = v2 TEST win-0102 / win-0103",
+    "train-win-applocker-wdac": "application control = v2 TEST win-0105",
+    "train-win-laps": "LAPS = v2 dev win-0106",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -938,6 +946,15 @@ def _web_family_v3(c: _Collector) -> None:
               tags=["web_security", case.kind, case.sub])
 
 
+def _windows_family_v3(c: _Collector) -> None:
+    """Windows access control decided by Samba, named by PowerShell and Microsoft's docs
+    (see `windows_scenarios` and data/knowledge/windows_ledger.json)."""
+    for case in windows_scenarios.generate(windows_scenarios.load_windows_ledger()):
+        c.add(case.id, SYS_AD, case.prompt, case.answer, task_type="windows_security",
+              difficulty=case.difficulty, domain="blue_team",
+              tags=["windows_security", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -986,6 +1003,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _crypto_family_v3(c)
     _fundamentals_family_v3(c)
     _web_family_v3(c)
+    _windows_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 
