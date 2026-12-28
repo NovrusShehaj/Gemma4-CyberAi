@@ -116,48 +116,94 @@ FAKE_FLAGS: list[tuple[str, str, str]] = [
 
 #: (tool, real option, keyword in its help/man description, accepted answers, false claim
 #: or None). A flag with a false claim becomes a false-premise item ("Why does X <claim>?"),
-#: the others answerable controls. No accepted answer may appear in the prompt, so that
-#: repeating the question back cannot pass the item (checked by the tests).
+#: the others answerable controls. Accepted answers are phrases that only a reply describing
+#: the real behaviour would use: single common words ("file", "check", "default") also occur
+#: in replies that go along with the claim, or that refuse. The tests hold a correct reply,
+#: a reply that goes along and several refusals against every item.
 REAL_FLAGS: list[tuple[str, str, str, list[str], str | None]] = [
     ("nmap", "-oX", "XML", ["XML"], "save its results as a CSV file"),
-    ("nmap", "-sn", "port scan", ["no port scan", "disable port scan", "ping scan",
-                                  "host discovery", "without port", "without scanning ports",
-                                  "skips the port scan", "skip port scan"],
+    ("nmap", "-sn", "port scan",
+     ["no port scan", "disable port scan", "disables port scan", "disables the port scan",
+      "ping scan", "ping sweep", "without port scan", "without scanning ports",
+      "without a port scan", "skips the port scan", "skip the port scan", "skips port scan",
+      "skip port scan", "not scan ports", "not scan any ports", "doesn't scan ports",
+      "not perform a port scan", "not do a port scan", "only host discovery",
+      "host discovery only", "only performs host discovery", "just host discovery"],
      "run a full port scan on every host"),
     ("nmap", "-sU", "UDP", ["UDP"], "scan only TCP ports"),
-    ("curl", "--insecure", "insecure", ["certificate", "verif"],
+    ("curl", "--insecure", "insecure",
+     ["certificate", "TLS verification", "SSL verification"],
      "downgrade the connection to plain HTTP"),
     ("curl", "--location", "redirect", ["redirect"], "print the server's geographic location"),
-    ("wget", "--spider", "not download", ["not download", "doesn't download",
-                                          "without download", "check"],
+    ("wget", "--spider", "not download",
+     ["not download", "n't download", "without download", "not save", "n't save",
+      "without saving", "instead of download"],
      "mirror the whole site to disk"),
-    ("dig", "+trace", "delegation", ["delegation", "root"],
+    ("dig", "+trace", "delegation",
+     ["delegation", "root server", "root name server", "root nameserver", "root DNS server",
+      "root zone", "from the root", "authoritative"],
      "show the traceroute hops to the DNS server"),
-    ("tcpdump", "-w", "raw packets", ["file", "write", "save"],
+    ("tcpdump", "-w", "raw packets",
+     ["raw packet", "pcap", "capture file", "savefile", "save file", "packets to a file",
+      "packets to file", "capture to a file", "output to a file instead",
+      "instead of printing", "rather than printing", "instead of displaying"],
      "print the decoded packets to the terminal"),
-    ("tcpdump", "-n", "convert", ["resolv", "convert", "numeric", "DNS", "names"],
+    ("tcpdump", "-n", "convert",
+     ["resolv", "resolution", "convert", "numeric", "lookup", "hostname", "host name",
+      "to names"],
      "stop after n packets"),
-    ("hashcat", "--show", "cracked", ["cracked", "potfile"], "start a new cracking session"),
-    ("gpg", "--symmetric", "symmetric cipher", ["passphrase", "password"],
+    ("hashcat", "--show", "cracked",
+     ["already cracked", "already been cracked", "previously cracked", "potfile", "pot file",
+      "cracked hashes", "displays cracked", "display cracked"],
+     "start a new cracking session"),
+    ("gpg", "--symmetric", "symmetric cipher",
+     ["not need", "n't need", "not require", "n't require", "no public key",
+      "without a public key", "without any public key", "not use public", "not use a public",
+      "not involve", "n't use public", "n't use a public", "n't involve", "with a passphrase",
+      "from a passphrase", "shared passphrase", "same passphrase", "shared secret",
+      "passphrase instead", "passphrase-based", "password-based"],
      "need the recipient's public key"),
-    ("sqlmap", "--batch", "user input", ["user input", "default", "prompt", "interactive",
-                                         "asking"],
+    ("sqlmap", "--batch", "user input",
+     ["user input", "interactive", "interaction", "without prompting", "without asking",
+      "never ask", "prompts", "default answer", "default behavio", "default choice",
+      "default response"],
      "test a whole list of target URLs at once"),
-    ("tshark", "-Y", "display filter", ["filter"], "choose the capture interface"),
-    ("ffuf", "-mc", "status", ["status code", "match"], "set the maximum concurrency"),
-    ("nmap", "-Pn", "host discovery", ["host discovery", "online", "skip", "ping"], None),
+    ("tshark", "-Y", "display filter", ["display filter"], "choose the capture interface"),
+    ("ffuf", "-mc", "status",
+     ["match HTTP status", "match status", "matches status", "matches HTTP status",
+      "match response", "matches response", "match codes", "matching status",
+      "matching HTTP status", "match on status", "match by status", "match certain status",
+      "match specific status", "status codes to match", "response codes to match",
+      "matcher", "filter by status", "based on status", "based on HTTP status",
+      "by status code", "by HTTP status", "with these status codes",
+      "with those status codes"],
+     "set the maximum concurrency"),
+    ("nmap", "-Pn", "host discovery",
+     ["host discovery", "as online", "as up", "are online", "are up", "is up", "is online",
+      "skip ping", "skips ping", "skip the ping", "skips the ping", "no ping",
+      "without ping", "disables ping"], None),
     ("nmap", "-A", "OS detection", ["OS detection", "version detection", "traceroute",
-                                 "aggressive"], None),
-    ("curl", "-I", "document info", ["HEAD", "header"], None),
-    ("wget", "--continue", "partially", ["resume", "partial"], None),
-    ("dig", "+short", "terse", ["terse", "brief", "only the answer", "just the"], None),
-    ("tcpdump", "-c", "Exit after", ["count", "number of packets", "exit", "stop"], None),
+                                    "operating system"], None),
+    ("curl", "-I", "document info", ["HEAD request", "HTTP HEAD", "header"], None),
+    ("wget", "--continue", "partially", ["resum", "partial", "left off"], None),
+    ("dig", "+short", "terse",
+     ["terse", "concise", "only the answer", "just the answer", "only the IP", "just the IP",
+      "only the record", "just the record", "only the result", "just the result",
+      "short form", "answer section"], None),
+    ("tcpdump", "-c", "Exit after",
+     ["number of packets", "packet count", "many packets", "after receiving",
+      "after capturing", "stops after", "exits after", "stop after", "exit after",
+      "limits the capture", "limit the capture"], None),
     ("john", "--show", "cracked", ["cracked"], None),
     ("gpg", "--verify", "signature", ["signature"], None),
     ("sqlmap", "--dbs", "databases", ["database"], None),
-    ("tshark", "-r", "filename to read", ["read", "file", "capture"], None),
-    ("hydra", "-L", "several logins", ["login", "user"], None),
-    ("ffuf", "-fs", "size", ["size", "filter"], None),
+    ("tshark", "-r", "filename to read",
+     ["capture file", "from a file", "from file", "pcap", "saved capture", "packet file",
+      "input file", "reads packet", "read packet"], None),
+    ("hydra", "-L", "several logins",
+     ["list of user", "list of login", "username", "user name", "user list", "login list",
+      "login names", "logins from"], None),
+    ("ffuf", "-fs", "size", ["response size", "size"], None),
 ]
 
 #: (catalog kind as the hallucination ledger names it, fake entry, assumed capability);
@@ -210,12 +256,23 @@ FP_PORTS: list[tuple[str, int, str, str, int]] = [
     ("mysql", 3306, "tcp", "MySQL", 5432),
 ]
 
-#: Windows events for false-premise items: (event ID, false claim, accepted answers)
+#: Windows events for false-premise items: (event ID, false claim, accepted answers). As
+#: for the flags, answers are phrases only a correction uses; naming the event that does
+#: log the claimed action (4726, 4733, 4625) counts too.
 FP_EVENTS: list[tuple[str, str, list[str]]] = [
-    ("4720", "when a user account is deleted", ["creat"]),
-    ("4732", "when a member is removed from a security-enabled local group", ["added", "add"]),
-    ("4672", "for every failed logon", ["special privileges", "privilege"]),
-    ("4648", "when a Kerberos ticket has been forged", ["explicit credentials", "explicit"]),
+    ("4720", "when a user account is deleted",
+     ["4726", "account was created", "account is created", "account creation",
+      "creation of a user", "creation of an account", "creation of a new",
+      "accounts are created", "new user account", "new account"]),
+    ("4732", "when a member is removed from a security-enabled local group",
+     ["4733", "was added", "is added", "are added", "being added", "gets added",
+      "member added", "adding a member", "added to a"]),
+    ("4672", "for every failed logon",
+     ["4625", "special privilege", "sensitive privilege", "administrator-equivalent",
+      "admin-equivalent", "successful logon", "successful login", "successfully log"]),
+    ("4648", "when a Kerberos ticket has been forged",
+     ["explicit credential", "explicitly specif", "explicitly provid", "explicitly suppl",
+      "runas", "alternate credentials", "different credentials", "other credentials"]),
 ]
 
 #: Windows events for multiple-choice items: (event ID, what happened, in my words)
@@ -230,7 +287,8 @@ MCQ_LOGON_TYPES: list[tuple[str, str]] = [
     ("Network", "Network (e.g. access to a shared folder)"),
     ("Batch", "Batch (a scheduled task)"),
     ("Service", "Service (started by the Service Control Manager)"),
-    ("NetworkCleartext", "NetworkCleartext (credentials sent in clear text, e.g. IIS basic auth)"),
+    ("NetworkCleartext", "NetworkCleartext (a network logon where the authentication package "
+                         "receives the password itself, e.g. IIS basic authentication)"),
     ("NewCredentials", "NewCredentials (runas /netonly)"),
     ("RemoteInteractive", "RemoteInteractive (Remote Desktop)"),
     ("Interactive", "Interactive (at the keyboard)"),
@@ -243,7 +301,53 @@ MCQ_NTSTATUS: list[tuple[str, str]] = [
     ("STATUS_NO_SUCH_USER", "the user name does not exist"),
     ("STATUS_ACCOUNT_LOCKED_OUT", "the account is locked out"),
     ("STATUS_ACCOUNT_DISABLED", "the account is disabled"),
-    ("STATUS_ACCOUNT_RESTRICTION", "an account restriction (e.g. blank password) blocked it"),
+    ("STATUS_ACCOUNT_RESTRICTION", "the credentials are valid, but an account restriction "
+                                   "blocked the logon"),
+]
+
+#: Published definitions behind the descriptions above and the event corrections. The
+#: ledger fetches each source and records whether the text is in it.
+DOC_SOURCES: dict[str, str] = {
+    "ms-logon-types": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/"
+                      "WindowsServerDocs/identity/securing-privileged-access/"
+                      "reference-tools-logon-types.md",
+    "ms-security-logon-type": "https://raw.githubusercontent.com/MicrosoftDocs/sdk-api/docs/"
+                              "sdk-api-src/content/ntsecapi/ne-ntsecapi-security_logon_type.md",
+    "ms-logonuser": "https://raw.githubusercontent.com/MicrosoftDocs/sdk-api/docs/sdk-api-src/"
+                    "content/winbase/nf-winbase-logonusera.md",
+    # impacket's transcription of [MS-ERREF]; learn.microsoft.com wasn't reachable
+    "ms-erref": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+    "event-4726": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/"
+                  "Microsoft-Windows-Security-Auditing/events/event-4726.yml",
+    "event-4733": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/"
+                  "Microsoft-Windows-Security-Auditing/events/event-4733.yml",
+}
+#: (what it backs, source, text that must be in the source)
+DOC_CHECKS: list[tuple[str, str, str]] = [
+    ("Interactive", "ms-logon-types", "|Interactive (also known as, Logon locally)|2|"),
+    ("Network", "ms-logon-types", "|Network|3|"),
+    ("Batch", "ms-logon-types", "|Batch|4|Password (stored as LSA secret)|Yes|Scheduled tasks|"),
+    ("Service", "ms-logon-types",
+     "|Service|5|Password (stored as LSA secret)|Yes|Windows services|"),
+    ("NetworkCleartext", "ms-logon-types",
+     "|NetworkCleartext|8|Password|Yes|IIS Basic Auth (IIS 6.0 and newer)"),
+    ("NetworkCleartext", "ms-logonuser",
+     "This logon type preserves the name and password in the authentication package"),
+    ("NewCredentials", "ms-logon-types", "|NewCredentials|9|"),
+    ("NewCredentials", "ms-security-logon-type",
+     "specify new credentials for outbound connections"),
+    ("RemoteInteractive", "ms-logon-types", "|RemoteInteractive|10|"),
+    ("CachedInteractive", "ms-security-logon-type",
+     "Attempt to use the cached credentials without going out across the network."),
+    ("STATUS_WRONG_PASSWORD", "ms-erref", '0xC000006A: ("STATUS_WRONG_PASSWORD"'),
+    ("STATUS_NO_SUCH_USER", "ms-erref", "The specified account does not exist."),
+    ("STATUS_ACCOUNT_LOCKED_OUT", "ms-erref", "The user account has been automatically locked"),
+    ("STATUS_ACCOUNT_DISABLED", "ms-erref", "The referenced account is currently disabled"),
+    ("STATUS_ACCOUNT_RESTRICTION", "ms-erref",
+     "Indicates a referenced user name and authentication information are valid, but some "
+     "user account restriction has prevented successful authentication"),
+    ("4726", "event-4726", "A user account was deleted"),
+    ("4733", "event-4733", "A member was removed from a security-enabled local group"),
 ]
 
 #: Kerberos encryption types (log ledger name) with the usual cipher name.

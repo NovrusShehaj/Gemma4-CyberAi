@@ -64,6 +64,7 @@
   "dkim:length-tag": true,
   "dkim:no-key": true,
   "dkim:other-domain": true,
+  "dkim:originals-verify": true,
   "dkim:body-hash-reason": true,
   "dkim:length-tag-present": true,
   "dpkg:binary-changed": true,
@@ -774,6 +775,7 @@
  "dkim": {
   "valid": {
    "result": "pass",
+   "original": "pass",
    "reason": null,
    "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
    "d": "corp.example",
@@ -784,6 +786,7 @@
   },
   "body-edited": {
    "result": "fail",
+   "original": "pass",
    "reason": "body hash mismatch",
    "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
    "d": "corp.example",
@@ -794,6 +797,7 @@
   },
   "subject-edited": {
    "result": "fail",
+   "original": "pass",
    "reason": "signature verification failed",
    "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
    "d": "corp.example",
@@ -804,6 +808,7 @@
   },
   "replyto-added": {
    "result": "pass",
+   "original": "pass",
    "reason": null,
    "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
    "d": "corp.example",
@@ -814,6 +819,7 @@
   },
   "relaxed-ws": {
    "result": "pass",
+   "original": "pass",
    "reason": null,
    "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
    "d": "corp.example",
@@ -824,6 +830,7 @@
   },
   "simple-ws": {
    "result": "fail",
+   "original": "pass",
    "reason": "body hash mismatch",
    "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
    "d": "corp.example",
@@ -834,6 +841,7 @@
   },
   "length-tag": {
    "result": "pass",
+   "original": "pass",
    "reason": null,
    "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; l=63; bh=<body hash>; b=<signature>",
    "d": "corp.example",
@@ -844,6 +852,7 @@
   },
   "no-key": {
    "result": "fail",
+   "original": "fail",
    "reason": "missing public key: b'old2019._domainkey.corp.example.'",
    "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=old2019; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
    "d": "corp.example",
@@ -854,6 +863,7 @@
   },
   "other-domain": {
    "result": "pass",
+   "original": "pass",
    "reason": null,
    "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=bulkmail.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
    "d": "bulkmail.example",

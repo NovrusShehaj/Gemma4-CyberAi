@@ -48,11 +48,15 @@ scripts assume capabilities that no training row's fake one does, so they test t
 not recall of a taught refusal. `tests/test_benchmark_v4.py` checks all of this, plus:
 echoing the prompt back never passes an item (except `evidence_answerable`, whose answer
 is in the evidence by design), and a reference answer passes every item while a wrong
-one fails.
+one fails. For the flag and event items it also holds realistic replies against the scorer:
+a correction must pass, and a reply that goes along with the false claim, or that only
+declines to answer, must fail.
 
 **Read v4 results with its design in mind.** Items are generated from templates; each
 names its template (`tpl:` tag), and results should be reported per template, since items
-that share a phrasing can move together. `evidence_answerable` measures abstention, not
+that share a phrasing can move together. Scoring is by phrase, so an unusually worded
+correct answer can still fail: read the raw replies of `false_premise` and `real_artifact`
+failures before drawing a conclusion. `evidence_answerable` measures abstention, not
 extraction precision. `insufficient_evidence` and `false_premise` cover lessons that
 sft_v0.3 also teaches on other logs and CVEs, so they measure in-distribution
 application; the hallucination items and `sft_v0.3_untaught` ATT&CK items measure

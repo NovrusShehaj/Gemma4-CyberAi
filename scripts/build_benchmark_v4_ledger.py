@@ -16,6 +16,8 @@ so a reviewer can repeat it:
   with option names removed, on the option's line or the next three.
 * Catalogs: the NSE scripts, sqlmap tampers, openssl commands and hashcat modes the
   installed packages ship.
+* Descriptions of logon types and NTSTATUS codes, and the events that log a deletion or
+  removal: a sentence of the published definition (`DOC_CHECKS`) must be in its source.
 * Ports: /etc/services. HTTP phrases: http.HTTPStatus. Digest sizes: hashlib.
 * ATT&CK: the pinned v18.1 index and the v20.0 STIX bundle (pass it with --attack-v20;
   download from https://raw.githubusercontent.com/mitre/cti/ATT%26CK-v20.0/
@@ -35,6 +37,7 @@ import json
 import platform
 import re
 import sys
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -201,6 +204,19 @@ def verify_digests() -> dict[str, Any]:
                                                for n, _ in S.MCQ_DIGESTS}}
 
 
+def verify_docs() -> list[dict[str, Any]]:
+    """Check each published definition is in its source (tags stripped, spaces folded)."""
+    pages: dict[str, tuple[str, str]] = {}
+    for key, url in S.DOC_SOURCES.items():
+        with urllib.request.urlopen(url, timeout=30) as r:  # noqa: S310 - fixed https hosts
+            body = r.read()
+        text = re.sub(r"<[^>]+>", " ", body.decode("utf-8", "replace"))
+        pages[key] = (" ".join(text.split()), hashlib.sha256(body).hexdigest())
+    return [{"backs": what, "source": S.DOC_SOURCES[key], "sha256": pages[key][1],
+             "text": text, "found": text in pages[key][0]}
+            for what, key, text in S.DOC_CHECKS]
+
+
 # -- ATT&CK ---------------------------------------------------------------------------
 
 def verify_attack(v20_bundle: Path) -> dict[str, Any]:
@@ -249,6 +265,7 @@ def main(argv: list[str] | None = None) -> int:
         "ports": verify_ports(),
         "http": verify_http(),
         "digests": verify_digests(),
+        "docs": verify_docs(),
         "attack": verify_attack(args.attack_v20),
     }
     args.out.write_text(json.dumps(ledger, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -277,6 +294,8 @@ def problems(ledger: dict[str, Any]) -> list[str]:
         out += [f"{kind} {m}: missing" for m, v in r.get("reals", {}).items() if not v["present"]]
     out += [f"port {k}: not in /etc/services" for k, v in ledger["ports"]["entries"].items()
             if not v["found"] or not v.get("wrong_port_differs", True)]
+    out += [f"{d['backs']}: {d['text'][:50]!r} not in {d['source']}"
+            for d in ledger["docs"] if not d["found"]]
     return out
 
 

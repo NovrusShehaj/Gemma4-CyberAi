@@ -243,6 +243,11 @@ def dkim_cases() -> dict[str, Any]:
         def dnsfunc(name: bytes, timeout: int = 5, _d: dict[bytes, bytes] = dns_records) -> bytes | None:
             return _d.get(name)
 
+        try:  # the message as signed, before any change
+            original = bool(dkim.DKIM(signed, logger=log).verify(dnsfunc=dnsfunc))
+        except dkim.DKIMException:
+            original = False
+
         cap = _Capture()
         vlog = logging.getLogger(f"dkimpy-verify-{cid}")
         vlog.addHandler(cap)
@@ -257,7 +262,9 @@ def dkim_cases() -> dict[str, Any]:
                            m.lower()), "signature verification failed")
         if reason:
             reason = re.sub(r"\s*\(got .*?expected .*?\)", "", reason)
-        out[cid] = {"result": "pass" if ok else "fail", "reason": reason, "sig_display": display,
+        out[cid] = {"result": "pass" if ok else "fail",
+                    "original": "pass" if original else "fail",
+                    "reason": reason, "sig_display": display,
                     "d": tags.get("d"), "s": tags.get("s"), "h": tags.get("h"),
                     "l": tags.get("l"), "c": tags.get("c")}
     return out
@@ -431,6 +438,8 @@ def checks_for(L: dict[str, Any]) -> dict[str, bool]:
             "length-tag": "pass", "no-key": "fail", "other-domain": "pass"}
     for cid, w in dwant.items():
         c[f"dkim:{cid}"] = D[cid]["result"] == w
+    c["dkim:originals-verify"] = all(
+        r["original"] == ("fail" if cid == "no-key" else "pass") for cid, r in D.items())
     c["dkim:body-hash-reason"] = "body hash" in (D["body-edited"]["reason"] or "")
     c["dkim:length-tag-present"] = bool(D["length-tag"]["l"])
     G = L["dpkg"]

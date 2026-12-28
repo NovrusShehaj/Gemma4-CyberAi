@@ -2772,6 +2772,127 @@
     },
     "source": "hashlib"
   },
+  "docs": [
+    {
+      "backs": "Interactive",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|Interactive (also known as, Logon locally)|2|"
+    },
+    {
+      "backs": "Network",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|Network|3|"
+    },
+    {
+      "backs": "Batch",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|Batch|4|Password (stored as LSA secret)|Yes|Scheduled tasks|"
+    },
+    {
+      "backs": "Service",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|Service|5|Password (stored as LSA secret)|Yes|Windows services|"
+    },
+    {
+      "backs": "NetworkCleartext",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|NetworkCleartext|8|Password|Yes|IIS Basic Auth (IIS 6.0 and newer)"
+    },
+    {
+      "backs": "NetworkCleartext",
+      "found": true,
+      "sha256": "2ed2f0e284024ae80ea27c2104071bacaa294d80ffde2c79e84d069ecc8927c6",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/sdk-api/docs/sdk-api-src/content/winbase/nf-winbase-logonusera.md",
+      "text": "This logon type preserves the name and password in the authentication package"
+    },
+    {
+      "backs": "NewCredentials",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|NewCredentials|9|"
+    },
+    {
+      "backs": "NewCredentials",
+      "found": true,
+      "sha256": "23c36586c98764df4de888d97c675d8e618cfa4b2bdb4860e2e16a4bcaa9d5a0",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/sdk-api/docs/sdk-api-src/content/ntsecapi/ne-ntsecapi-security_logon_type.md",
+      "text": "specify new credentials for outbound connections"
+    },
+    {
+      "backs": "RemoteInteractive",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|RemoteInteractive|10|"
+    },
+    {
+      "backs": "CachedInteractive",
+      "found": true,
+      "sha256": "23c36586c98764df4de888d97c675d8e618cfa4b2bdb4860e2e16a4bcaa9d5a0",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/sdk-api/docs/sdk-api-src/content/ntsecapi/ne-ntsecapi-security_logon_type.md",
+      "text": "Attempt to use the cached credentials without going out across the network."
+    },
+    {
+      "backs": "STATUS_WRONG_PASSWORD",
+      "found": true,
+      "sha256": "4ca5ff9acfc0cf1b1cccd247e7e70497717aba6deb4b7e74ec717ebf99cff018",
+      "source": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+      "text": "0xC000006A: (\"STATUS_WRONG_PASSWORD\""
+    },
+    {
+      "backs": "STATUS_NO_SUCH_USER",
+      "found": true,
+      "sha256": "4ca5ff9acfc0cf1b1cccd247e7e70497717aba6deb4b7e74ec717ebf99cff018",
+      "source": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+      "text": "The specified account does not exist."
+    },
+    {
+      "backs": "STATUS_ACCOUNT_LOCKED_OUT",
+      "found": true,
+      "sha256": "4ca5ff9acfc0cf1b1cccd247e7e70497717aba6deb4b7e74ec717ebf99cff018",
+      "source": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+      "text": "The user account has been automatically locked"
+    },
+    {
+      "backs": "STATUS_ACCOUNT_DISABLED",
+      "found": true,
+      "sha256": "4ca5ff9acfc0cf1b1cccd247e7e70497717aba6deb4b7e74ec717ebf99cff018",
+      "source": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+      "text": "The referenced account is currently disabled"
+    },
+    {
+      "backs": "STATUS_ACCOUNT_RESTRICTION",
+      "found": true,
+      "sha256": "4ca5ff9acfc0cf1b1cccd247e7e70497717aba6deb4b7e74ec717ebf99cff018",
+      "source": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+      "text": "Indicates a referenced user name and authentication information are valid, but some user account restriction has prevented successful authentication"
+    },
+    {
+      "backs": "4726",
+      "found": true,
+      "sha256": "169a3b00d88d5dfdb950fcd71ea3da2116423e6c8f9f849a76ce527ec2b0022a",
+      "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4726.yml",
+      "text": "A user account was deleted"
+    },
+    {
+      "backs": "4733",
+      "found": true,
+      "sha256": "56016cf98a76a4a99614df47cb39f7ae38051da6608958a6c8d64601441449b1",
+      "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4733.yml",
+      "text": "A member was removed from a security-enabled local group"
+    }
+  ],
   "http": {
     "phrases": {
       "301": "Moved Permanently",
@@ -3081,7 +3202,7 @@
           "absent": true
         }
       },
-      "help_sha256": "bfc100acbd3d5fc94a587fc16fcec3d8d1a56d295cb717be4efbe532c6f278ea",
+      "help_sha256": "4c9719ac8d174947e130af0d1498c913db31444c7d0889f10ce003a535c5ff2f",
       "man_sha256": "a6ba0eba31e396de9522f62477207e819ef854d50948a3c95d724602b77ece06",
       "package_version": "1.8.4-1",
       "real_flags": {

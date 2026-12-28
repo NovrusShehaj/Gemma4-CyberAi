@@ -563,7 +563,7 @@ WTMP_WHY: dict[str, Any] = {
 # ----------------------------------------------------------------------------------
 
 DKIM_PLAN: dict[str, dict[str, Any]] = {
-    "valid": {"change": None, "ask": "Does DKIM verify, and what does a pass prove?"},
+    "valid": {"change": None, "checked": True, "ask": "What does that pass prove?"},
     "body-edited": {"change": ("body", "Your payslip is attached.",
                                "Your payslip is at https://payroll-portal.example/v/8812"),
                     "ask": "The body differs from what the sender wrote. Does DKIM verify?"},
@@ -599,9 +599,17 @@ DKIM_SIGNED = ["from", "to", "subject", "date", "message-id"]
 
 def _dkim_case(cid: str, p: dict[str, Any], L: dict[str, Any], rng: random.Random) -> IRCase:
     r = L["dkim"][cid]
+    # A signature header alone proves nothing, so the prompt states what was verified.
+    given = ""
+    if p.get("checked"):
+        given = "The mail gateway checked it against the key published in DNS: `dkim=pass`.\n"
+    if p.get("change"):
+        if r["original"] != "pass":
+            raise ValueError(f"{cid}: the unchanged message doesn't verify")
+        given = ("The sender's copy, with this same signature, verifies (`dkim=pass`). Compared "
+                 f"with it, {_change_text(p)}.\n")
     prompt = (f"An email claiming to be from `{DKIM_FROM}` carries:\n```\n{r['sig_display']}\n"
-              f"```\n" + (f"Compared with the sender's copy: {_change_text(p)}.\n"
-                          if p.get("change") else "") + p["ask"])
+              f"```\n" + given + p["ask"])
     a = DKIM_WHY[cid](r)
     return IRCase(f"v3-ir-dkim-{cid}", "dkim", cid, prompt, a,
                   {"result": r["result"], "reason": r.get("reason")},
@@ -622,16 +630,16 @@ def _change_text(p: dict[str, Any]) -> str:
 
 DKIM_WHY: dict[str, Any] = {
     "valid": lambda r: (
-        f"**Yes — `dkim=pass` for `d={r['d']}`.** The signature covers the headers in "
-        f"`h=` and a hash of the body (`bh=`), so those weren't changed after "
-        f"`{r['d']}`'s server signed them. It proves where the message was signed and that "
-        "it wasn't altered — not that the content is honest or the sender's account wasn't "
-        "misused."),
+        f"**That it was signed with `{r['d']}`'s key, and that the signed parts haven't "
+        f"changed since.** The signature covers the headers in `h=` and a hash of the body "
+        f"(`bh=`), and `d={r['d']}` matches the From domain. It doesn't prove that the "
+        "content is honest or that the sender's account wasn't misused. The evidence is the "
+        "gateway's check, not the header: anyone can put a `DKIM-Signature` header in a "
+        "message, and only verifying it against the published key shows a pass."),
     "body-edited": lambda r: (
         f"**No — DKIM fails: {r['reason']}.** The body hash in `bh=` no longer matches, so "
         "the body was changed after signing — here a payslip notice became a link. The "
-        "signature is evidence the original said something else; ask the sender's side "
-        "for their copy."),
+        "sender's copy still verifies, so trust that one, not this message."),
     "subject-edited": lambda r: (
         f"**No — DKIM fails ({r['reason']}).** `Subject` is listed in `h=`, so any change "
         "to it breaks the signature, even though the body is untouched."),

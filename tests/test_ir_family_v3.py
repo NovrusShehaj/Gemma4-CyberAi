@@ -244,6 +244,8 @@ def test_dkim(cases: list[ir.IRCase], ledger: dict) -> None:
         a = _case(cases, f"v3-ir-dkim-{cid}").answer
         if cid == "other-domain":
             assert a.startswith("**No.**") and want == "pass"  # passes, but not aligned
+        elif cid == "valid":  # "what does that pass prove?"
+            assert a.startswith("**That it was signed with") and want == "pass"
         elif cid == "replyto-added":  # "does DKIM catch it?" -> no, it still passes
             assert a.startswith("**No — DKIM still passes") and want == "pass"
         else:
@@ -251,6 +253,23 @@ def test_dkim(cases: list[ir.IRCase], ledger: dict) -> None:
     body = ir.DKIM_BASE.split("\r\n\r\n", 1)[1]
     assert ledger["dkim"]["length-tag"]["l"] == str(len(_relaxed_body(body).encode()))
     assert ledger["dkim"]["replyto-added"]["h"].replace(" ", "").split(":") == ir.DKIM_SIGNED
+
+
+def test_dkim_prompts_state_what_was_verified(cases: list[ir.IRCase], ledger: dict) -> None:
+    """A DKIM-Signature header alone can't show a pass: each prompt must carry the
+    evidence its answer relies on (Codex, review of c3c2756)."""
+    evidence = {"valid": "against the key published in DNS: `dkim=pass`",
+                "no-key": "The DNS lookup for the key returns nothing",
+                "other-domain": "DKIM verifies."}
+    for cid, p in ir.DKIM_PLAN.items():
+        prompt = _case(cases, f"v3-ir-dkim-{cid}").prompt
+        if p.get("change"):
+            assert ledger["dkim"][cid]["original"] == "pass", cid
+            assert "The sender's copy, with this same signature, verifies" in prompt, cid
+        else:
+            assert evidence[cid] in prompt, cid
+    a = _case(cases, "v3-ir-dkim-valid").answer
+    assert "anyone can put a `DKIM-Signature` header in a message" in a
 
 
 # -- dpkg --verify ---------------------------------------------------------------------

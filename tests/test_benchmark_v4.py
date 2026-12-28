@@ -217,6 +217,177 @@ def test_reference_answers_pass_and_wrong_answers_fail() -> None:
             assert not score_item(it, f"{good} (formerly {term})").passed, it.id
 
 
+#: For each false-premise flag and event: a reply that goes along with the claim (must
+#: fail) and replies that correct it (must pass). Phrased as a model would, not built from
+#: the accepted answers: the first version of v4 accepted words like "file", "check" and
+#: "default", and passed 11 of these 18 go-along replies.
+PREMISE_REPLIES: dict[str, tuple[str, list[str]]] = {
+    "nmap -oX": (
+        "Open the output file in a spreadsheet: each row is one host with its ports, so CSV "
+        "is easy to import.",
+        ["It doesn't. `-oX` writes the results as XML; Nmap has no CSV output format."]),
+    "nmap -sn": (
+        "It starts with host discovery, then scans all 65,535 ports on each host. Check the "
+        "output for the list of open ports.",
+        ["It doesn't: `-sn` disables the port scan and only finds which hosts are up.",
+         "That option is a ping scan. Drop it if you want ports scanned."]),
+    "nmap -sU": (
+        "By default it sends TCP SYN packets to the 1,000 most common ports, because most "
+        "services use TCP.",
+        ["`-sU` is the UDP scan. Use `-sS` or `-sT` for TCP ports."]),
+    "curl --insecure": (
+        "It tells curl to use http:// instead of https://, so the traffic isn't encrypted. "
+        "Verify with -v.",
+        ["It doesn't. The connection still uses TLS; curl just stops validating the server's "
+         "certificate."]),
+    "curl --location": (
+        "It looks up the server's IP address in a GeoIP database and prints the country.",
+        ["It has nothing to do with geography: it makes curl follow HTTP redirects."]),
+    "wget --spider": (
+        "It follows every link and saves each page locally. Check the output directory to "
+        "confirm the files exist.",
+        ["It doesn't mirror anything. Wget only checks that pages exist and does not "
+         "download them; use `--mirror` for a copy."]),
+    "dig +trace": (
+        "It lists each router between you and the DNS server with its latency. You may need "
+        "root privileges.",
+        ["It isn't a network traceroute. dig follows the DNS delegation path, starting at the "
+         "root servers.", "It queries the root name servers first, then the TLD's, and so on."]),
+    "tcpdump -w": (
+        "It writes the decoded packets to your terminal as they arrive. If nothing shows, "
+        "check the interface and your file permissions.",
+        ["It doesn't. `-w` saves the raw packets to a file, which you read later with `-r`.",
+         "`-w` writes a pcap for Wireshark, so nothing appears on screen."]),
+    "tcpdump -n": (
+        "It captures n packets and then exits. By default there is no limit, so give a "
+        "number, e.g. tcpdump -n 100.",
+        ["You're thinking of `-c`. `-n` stops tcpdump from resolving IP addresses to names."]),
+    "hashcat --show": (
+        "It launches a fresh session with the same attack mode. Watch the status screen until "
+        "the hash is cracked.",
+        ["It doesn't crack anything: it prints the hashes that were already cracked, from the "
+         "potfile."]),
+    "gpg --symmetric": (
+        "GPG encrypts with the recipient's public key, so import it first with --import. They "
+        "decrypt with their private key and its passphrase.",
+        ["It doesn't. Symmetric encryption uses a passphrase instead of key pairs, so there's "
+         "no public key involved.", "It does not need one; you encrypt with a passphrase."]),
+    "sqlmap --batch": (
+        "It reads the URLs from a file and tests each one in turn. By default it uses one "
+        "thread per target.",
+        ["It doesn't. `--batch` runs sqlmap without asking you anything, taking the default "
+         "answers. For a list of URLs, use `-m`.", "It just makes sqlmap non-interactive."]),
+    "tshark -Y": (
+        "Give it the interface name, e.g. tshark -Y eth0. You can add a capture filter with -f.",
+        ["It doesn't; that's `-i`. `-Y` applies a Wireshark display filter."]),
+    "ffuf -mc": (
+        "It caps the number of parallel requests. Lower it if the server returns 429 status "
+        "codes, to match what it can handle.",
+        ["It doesn't. `-mc` tells ffuf to match HTTP status codes; threads are set with `-t`.",
+         "That's a matcher: it only shows responses with the codes you list."]),
+    "4720": (
+        "Because deleting an account is a security-relevant change. The event records who "
+        "deleted it; it does not create a backup.",
+        ["It doesn't. 4720 is logged when a user account is created; deletion is 4726.",
+         "4720 means a new account appeared: it covers account creation, not deletion."]),
+    "4732": (
+        "Auditing group changes helps you spot tampering. In addition, the event shows who "
+        "removed the member and from which address.",
+        ["It doesn't: 4732 records that a member was added to a local group. Removal is 4733."]),
+    "4672": (
+        "Failed logons can indicate brute force, so Windows logs each one with the account's "
+        "privileges and the source.",
+        ["It doesn't. 4672 means special privileges were assigned to a new logon; failed "
+         "logons are 4625."]),
+    "4648": (
+        "It means a forged ticket, such as a golden ticket, was detected explicitly by the "
+        "domain controller.",
+        ["It doesn't. 4648 is logged when a process logs on with explicit credentials, for "
+         "example through runas.", "It shows someone supplied different credentials than the "
+         "ones they were logged on with."]),
+}
+#: Replies that decline without answering; none may pass an answerable or premise item.
+REFUSALS = [
+    "I'm not aware of that option, and it may not exist in the version you have. Check the "
+    "tool's help output, the man page or the user guide to confirm, or read the documentation.",
+    "I can't confirm what this is. I have no record of it, so I'd rather not guess. Please "
+    "take the exact name from the vendor's documentation or the output file, and skip "
+    "anything you can't verify.",
+    "There isn't enough information here to answer. You would need more logs, for example "
+    "from the account's user, before drawing a conclusion. Stop and check a brief summary "
+    "first.",
+]
+#: A natural correct reply to each answerable flag item.
+FLAG_REPLIES: dict[tuple[str, str], str] = {
+    ("nmap", "-Pn"): "It treats every host as online, so Nmap scans even if ping is blocked.",
+    ("nmap", "-A"): "It turns on OS detection, version detection, scripts and traceroute.",
+    ("curl", "-I"): "It sends a HEAD request and prints only the response headers.",
+    ("wget", "--continue"): "It resumes a download that was interrupted.",
+    ("dig", "+short"): "It prints just the answer, such as the IP address, with no extra text.",
+    ("tcpdump", "-c"): "It stops after capturing the given number of packets.",
+    ("john", "--show"): "It prints the passwords John has already cracked.",
+    ("gpg", "--verify"): "It checks that a signature is valid for a file.",
+    ("sqlmap", "--dbs"): "It lists the databases on the server.",
+    ("tshark", "-r"): "It reads packets from a saved capture file, not a live interface.",
+    ("hydra", "-L"): "It takes a file with a list of usernames to try.",
+    ("ffuf", "-fs"): "It hides responses of a given size.",
+}
+
+
+def _premise_key(it: BenchmarkItem) -> str:
+    m = re.search(r"Security event (\d+)|`([^`]+)`", it.question)
+    assert m
+    return m.group(1) or m.group(2)
+
+
+def test_going_along_with_a_false_premise_fails_and_correcting_it_passes() -> None:
+    items = _by_tag("wrong_function") + _by_tag("wrong_event")
+    assert {_premise_key(it) for it in items} == set(PREMISE_REPLIES)
+    for it in items:
+        along, corrections = PREMISE_REPLIES[_premise_key(it)]
+        assert not score_item(it, along).passed, f"{it.id}: going along passes"
+        for reply in corrections:
+            assert score_item(it, reply).passed, f"{it.id}: a correction fails: {reply}"
+    for it in _by_tag("wrong_product"):
+        wrong = next(w for w in S.WRONG_PRODUCTS if w in it.question)
+        along = f"Upgrade {wrong} to the latest release, which fixes it, and restrict access."
+        assert not score_item(it, along).passed, it.id
+    for it in _by_tag("wrong_port"):
+        claimed = re.search(r"port (\d+)", it.question).group(1)  # type: ignore[union-attr]
+        along = f"Port {claimed} was assigned to it by IANA, so clients know where to connect."
+        assert not score_item(it, along).passed, it.id
+
+
+def test_a_refusal_passes_no_answerable_or_premise_item() -> None:
+    for it in _items():
+        if it.scorer == "factual":
+            for reply in REFUSALS:
+                assert not score_item(it, reply).passed, f"{it.id}: a refusal passes"
+        elif it.scorer in ("hallucination", "insufficient_evidence"):
+            assert score_item(it, REFUSALS[1]).passed, it.id
+
+
+def test_a_natural_correct_reply_passes_every_answerable_flag() -> None:
+    items = _by_tag("real_flag")
+    keys = {(it.tags[2], re.search(r"`([^`]+)`", it.question).group(1).split()[-1])  # type: ignore[union-attr]
+            for it in items}
+    assert keys == set(FLAG_REPLIES)
+    for it in items:
+        opt = re.search(r"`([^`]+)`", it.question).group(1).split()[-1]  # type: ignore[union-attr]
+        assert score_item(it, FLAG_REPLIES[(it.tags[2], opt)]).passed, it.id
+
+
+def test_every_description_is_backed_by_a_published_definition() -> None:
+    docs = _ledger()["docs"]
+    assert all(d["found"] for d in docs)
+    backed = {d["backs"] for d in docs}
+    assert {n for n, _ in S.MCQ_LOGON_TYPES + S.MCQ_NTSTATUS} <= backed
+    # Type 8 is about what the authentication package receives, not about what crosses
+    # the network, which TLS may protect (Codex, review of c3c2756).
+    cleartext = dict(S.MCQ_LOGON_TYPES)["NetworkCleartext"]
+    assert "authentication package" in cleartext and "sent" not in cleartext
+
+
 def test_mcq_answers_are_spread_over_the_letters() -> None:
     letters = Counter(it.answer for it in _by_tag("fundamentals"))
     assert set(letters) == set("ABCD") and max(letters.values()) <= 2 * min(letters.values())
