@@ -626,6 +626,8 @@ def assign_splits(items: list[dict[str, Any]]) -> None:
 
 def build() -> tuple[list[dict[str, Any]], dict[str, str]]:
     L = json.loads(LEDGER.read_text(encoding="utf-8"))
+    if bad := S.problems(L):
+        raise ValueError(f"benchmark_v4 ledger has unverified entries: {bad}")
     training = _read_jsonl(TRAINING)
     train_text = "\n".join(m["content"] for r in training for m in r["messages"])
     other_rows = [r for p in OTHER_EVAL for r in _read_jsonl(p)]

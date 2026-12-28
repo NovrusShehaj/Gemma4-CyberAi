@@ -14,6 +14,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+import pytest
+
 from gemma_cyber.data import benchmark_v4_sources as S
 from gemma_cyber.data import halluc_sources as H
 from gemma_cyber.data.contamination import (
@@ -81,7 +83,32 @@ def test_committed_file_is_exactly_what_the_builder_produces() -> None:
 
 
 def test_every_hand_authored_input_was_verified() -> None:
-    assert _script("build_benchmark_v4_ledger").problems(_ledger()) == []
+    assert S.problems(_ledger()) == []
+
+
+def test_an_unverified_entry_fails_the_ledger_and_the_build(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    good = _ledger()
+    bad = json.loads(json.dumps(good))
+    bad["docs"][0]["found"] = False
+
+    def ledger_exit(ledger: dict[str, Any]) -> int:
+        mod = _script("build_benchmark_v4_ledger")
+        parts = {"verify_real_cves": ledger["cves"]["real"], "verify_fake_cves": ledger["cves"]["fake"],
+                 "verify_tools": ledger["tools"], "verify_catalogs": ledger["catalogs"],
+                 "verify_ports": ledger["ports"], "verify_http": ledger["http"],
+                 "verify_digests": ledger["digests"], "verify_docs": ledger["docs"],
+                 "verify_attack": ledger["attack"], "_hallucination_ledger": None}
+        for name, value in parts.items():
+            monkeypatch.setattr(mod, name, lambda *_a, _v=value: _v)
+        return int(mod.main(["--attack-v20", "unused", "--out", str(tmp_path / "out.json")]))
+
+    assert ledger_exit(good) == 0
+    assert ledger_exit(bad) == 1
+    builder = _script("build_benchmark_v4")
+    monkeypatch.setattr(builder, "LEDGER", tmp_path / "out.json")  # the bad one, just written
+    with pytest.raises(ValueError, match="unverified entries"):
+        builder.build()
 
 
 def test_fabricated_artifacts_are_absent_from_their_sources() -> None:

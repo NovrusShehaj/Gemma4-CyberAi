@@ -344,7 +344,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  catalogs: { {k: d['count'] for k, d in catalogs.items()} }")
     print(f"  catalog fakes NOT absent: { {k: v for k, v in bad_cf.items() if v} }")
     print(f"  catalog reals NOT verified: { {k: v for k, v in bad_cr.items() if v} }")
-    return 0
+    failed = bool(bad_real) or any(any(b.values()) for b in (bad_fake, bad_opt, bad_cf, bad_cr)) \
+        or not all(d["available"] for d in tools.values()) \
+        or not all(all(v["found"].values()) for d in known.values() for v in d.values())
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

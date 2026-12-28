@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 from functools import lru_cache
 from pathlib import Path
+
+import pytest
 
 from gemma_cyber.data import halluc_sources as srcs
 from gemma_cyber.data.builder_v3 import (
@@ -66,6 +69,30 @@ def test_every_authored_input_was_verified() -> None:
         assert info["count"] > 0, kind
         assert all(info["fakes"][f]["absent"] for f, _, _ in spec["fakes"]), kind
         assert all(info["reals"][r]["present"] for r, _, _ in spec["reals"]), kind
+
+
+def test_the_ledger_script_exits_nonzero_when_an_entry_is_unverified(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    spec = importlib.util.spec_from_file_location(
+        "build_hallucination_ledger", REPO / "scripts/build_hallucination_ledger.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    def run(led: dict) -> int:
+        monkeypatch.setattr(mod, "verify_real_cve", lambda cid, *_: led["cve_records"][cid])
+        monkeypatch.setattr(mod, "fetch_cve", lambda _cid: (404, None))
+        monkeypatch.setattr(mod, "verify_tool", lambda t, _roots: led["tools"][t])
+        monkeypatch.setattr(mod, "verify_catalog", lambda k, _spec: led["catalogs"][k])
+        monkeypatch.setattr(mod, "verify_known_affected", lambda: led["known_affected"])
+        return int(mod.main(["--out", str(tmp_path / "ledger.json")]))
+
+    assert run(_ledger()) == 0
+    for path in (("tools", "nmap", "fake_flags"), ("catalogs", "nmap-nse", "fakes")):
+        bad = json.loads(json.dumps(_ledger()))
+        entries = bad[path[0]][path[1]][path[2]]
+        entries[next(iter(entries))]["absent"] = False
+        assert run(bad) == 1, path
 
 
 def test_every_cve_in_a_new_row_is_backed_by_the_ledger() -> None:

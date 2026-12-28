@@ -24,6 +24,9 @@ so a reviewer can repeat it:
   enterprise-attack/enterprise-attack.json). An item may only use a technique whose ID,
   name, status and tactics agree in both, so v4 stays valid if the project moves to v20.
   A fake ID must be absent from both.
+
+Exits 1 if any hand-authored entry can't be verified (the ledger is still written, for
+inspection); `build_benchmark_v4.py` refuses such a ledger.
 """
 
 from __future__ import annotations
@@ -45,6 +48,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from gemma_cyber.data import benchmark_v4_sources as S  # noqa: E402
+from gemma_cyber.data.benchmark_v4_sources import problems  # noqa: E402
 from gemma_cyber.knowledge.attack_index import index_from_stix  # noqa: E402
 
 OUT = ROOT / "data/knowledge/benchmark_v4_ledger.json"
@@ -273,30 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"wrote {args.out}; {len(bad)} unverified source entr{'y' if len(bad) == 1 else 'ies'}")
     for p in bad:
         print("  -", p)
-    return 0
-
-
-def problems(ledger: dict[str, Any]) -> list[str]:
-    """Hand-authored entries the ledger could not verify (generated candidates that fail
-    are expected and are simply not used)."""
-    out = []
-    for cve, r in ledger["cves"]["real"].items():
-        if not r["verified"]:
-            out.append(f"{cve}: {r.get('reason') or r.get('state')} / label not in record")
-        elif not any(r["answers_in_record"].values()):
-            out.append(f"{cve}: no accepted answer is in the record")
-    for tool, r in ledger["tools"].items():
-        out += [f"{tool} {f}: exists" for f, v in r["fake_flags"].items() if not v["absent"]]
-        out += [f"{tool} {o}: not documented with its keyword"
-                for o, v in r["real_flags"].items() if not v["present"]]
-    for kind, r in ledger["catalogs"].items():
-        out += [f"{kind} {f}: exists" for f, v in r["fakes"].items() if not v["absent"]]
-        out += [f"{kind} {m}: missing" for m, v in r.get("reals", {}).items() if not v["present"]]
-    out += [f"port {k}: not in /etc/services" for k, v in ledger["ports"]["entries"].items()
-            if not v["found"] or not v.get("wrong_port_differs", True)]
-    out += [f"{d['backs']}: {d['text'][:50]!r} not in {d['source']}"
-            for d in ledger["docs"] if not d["found"]]
-    return out
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
