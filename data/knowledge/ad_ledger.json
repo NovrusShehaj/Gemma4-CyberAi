@@ -1,6 +1,6 @@
 {
  "schema": "gemma-cyber/ad-ledger@1",
- "retrieved": "2026-12-26",
+ "retrieved": "2026-12-28",
  "sources": {
   "samba_flags": {
    "url": "https://raw.githubusercontent.com/samba-team/samba/master/libds/common/flags.h",
@@ -49,6 +49,14 @@
   "samba_sam": {
    "url": "https://raw.githubusercontent.com/samba-team/samba/master/source4/auth/sam.c",
    "sha256": "73de017aa5423d655ac2b7b635c598827ff75f0542c8c3f641d3d66d7c646962"
+  },
+  "samba_password_hash": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/source4/dsdb/samdb/ldb_modules/password_hash.c",
+   "sha256": "9622137d0f163fa14cf724c546329bc359d30cdd8e53f46ca42d7e85ee31b535"
+  },
+  "ms_security_groups": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/ad-ds/manage/understand-security-groups.md",
+   "sha256": "ce4a128ab423cb6acc5369768470ae7d10a6e2914f7381400d610cabf12a3f3e"
   }
  },
  "checks": {
@@ -60,6 +68,9 @@
   "builtin_and_auth_rids": true,
   "world_rid": true,
   "gtype_scopes": true,
+  "gtype_builtin_has_domain_local_bit": true,
+  "rdu_is_builtin_in_cn_builtin": true,
+  "reversible_copy_made_when_password_set": true,
   "ldap_bit_and_oid": true,
   "krb5_codes": true,
   "kinit_format": true,

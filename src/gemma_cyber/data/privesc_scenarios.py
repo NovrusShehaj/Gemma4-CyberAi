@@ -82,7 +82,7 @@ SUDO_PLAN: dict[str, dict[str, Any]] = {
                     ("alice", "web01", None, ["/usr/bin/systemctl", "restart", "sshd"]),
                     ("alice", "web01", None, ["/usr/bin/systemctl", "restart", "nginx",
                                               "--no-block"])],
-        "ask": "Which of these may alice run?"},
+        "ask": "Which of these may alice run on web01?", "list_queries": True},
     "empty-args": {
         "policy": 'alice ALL=(root) /usr/bin/id ""\n',
         "queries": [("alice", "web01", None, ["/usr/bin/id"]),
@@ -155,6 +155,8 @@ def _argv(q: tuple[str, str, str | None, list[str]]) -> str:
 def _sudo_case(cid: str, p: dict[str, Any], L: dict[str, Any], rng: random.Random) -> PrivCase:
     r = L["sudo"][cid]
     prompt = f"`/etc/sudoers` (nothing else is included):\n```\n{p['policy']}```\n{p['ask']}"
+    if p.get("list_queries"):  # "which of these": show the candidates being asked about
+        prompt += "\n" + "\n".join(f"- `{_argv(q)}`" for q in p["queries"])
     lines = []
     for q, res in zip(p["queries"], r["queries"], strict=True):
         cmd = (f"`sudo -l -U {q[0]} -h {q[1]}" + (f" -u {q[2]}" if q[2] else "")

@@ -213,3 +213,12 @@ def test_exclusions_and_target() -> None:
     assert "train-privesc-windows-seimpersonate" in ids
     fam = build_report(result)["mixture"]["privilege_escalation"]
     assert fam["target"] <= fam["count"] <= int(fam["target"] * 1.15)
+
+
+def test_which_of_these_prompts_list_their_candidates(cases: list[ps.PrivCase]) -> None:
+    """A "which of these" question must show every command its answer evaluates."""
+    for cid, p in ps.SUDO_PLAN.items():
+        c = next(x for x in cases if x.id == f"v3-privesc-sudo-{cid}")
+        if "these" in p["ask"]:
+            for q in p["queries"]:
+                assert f"- `{' '.join(q[3])}`" in c.prompt, (c.id, q[3])

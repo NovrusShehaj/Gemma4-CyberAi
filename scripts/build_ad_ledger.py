@@ -43,6 +43,9 @@ URLS = {
     "samba_util": f"{SAMBA}/source4/dsdb/common/util.c",
     "samba_operational": f"{SAMBA}/source4/dsdb/samdb/ldb_modules/operational.c",
     "samba_sam": f"{SAMBA}/source4/auth/sam.c",
+    "samba_password_hash": f"{SAMBA}/source4/dsdb/samdb/ldb_modules/password_hash.c",
+    "ms_security_groups": f"{RAW}/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/"
+                          "identity/ad-ds/manage/understand-security-groups.md",
 }
 UAC_USED = ["UF_ACCOUNTDISABLE", "UF_PASSWD_NOTREQD", "UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED",
             "UF_NORMAL_ACCOUNT", "UF_WORKSTATION_TRUST_ACCOUNT", "UF_SERVER_TRUST_ACCOUNT",
@@ -115,6 +118,20 @@ def main() -> int:
         == {"GROUP_TYPE_RESOURCE_GROUP", "GROUP_TYPE_SECURITY_ENABLED"}
         and macro_parts("GTYPE_SECURITY_UNIVERSAL_GROUP")
         == {"GROUP_TYPE_UNIVERSAL_GROUP", "GROUP_TYPE_SECURITY_ENABLED"})
+    checks["gtype_builtin_has_domain_local_bit"] = macro_parts(
+        "GTYPE_SECURITY_BUILTIN_LOCAL_GROUP") == {
+        "GROUP_TYPE_BUILTIN_LOCAL_GROUP", "GROUP_TYPE_RESOURCE_GROUP",
+        "GROUP_TYPE_SECURITY_ENABLED"}
+    rdu = src["ms_security_groups"].split("### Remote Desktop Users", 1)[-1].split("\n### ", 1)[0]
+    checks["rdu_is_builtin_in_cn_builtin"] = all(
+        s in rdu for s in ("S-1-5-32-555", "|Type|Builtin Local|", "CN=Builtin"))
+    # Samba keeps a reversible (Primary:CLEARTEXT) copy only when a password is *set* with
+    # the flag on: the blob is built from the new password inside setup_supplemental_field.
+    ph = src["samba_password_hash"]
+    fn = ph.split("static int setup_supplemental_field(", 1)[-1].split("\nstatic int ", 1)[0]
+    checks["reversible_copy_made_when_password_set"] = (
+        "UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED" in fn and '"CLEARTEXT"' in fn
+        and "pcb.cleartext\t= *io->n.cleartext_utf16;" in fn)
     m = re.search(r'#define LDB_OID_COMPARATOR_AND\s+"([\d.]+)"', src["samba_ldb_h"])
     bit_and = m.group(1) if m else ""
     checks["ldap_bit_and_oid"] = bit_and == "1.2.840.113556.1.4.803"

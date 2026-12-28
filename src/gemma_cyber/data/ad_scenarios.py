@@ -43,7 +43,8 @@ RESERVED: dict[str, str] = {
 FLAG_TEXT: dict[str, str] = {
     "UF_ACCOUNTDISABLE": "the account is disabled",
     "UF_PASSWD_NOTREQD": "no password is required — the account may have an empty one",
-    "UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED": "the password is stored with reversible encryption",
+    "UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED": "a password set while this is on is also stored with "
+                                          "reversible encryption",
     "UF_NORMAL_ACCOUNT": "a normal user account",
     "UF_WORKSTATION_TRUST_ACCOUNT": "a computer account (workstation or member server)",
     "UF_SERVER_TRUST_ACCOUNT": "a domain controller's computer account",
@@ -166,9 +167,12 @@ def _uac_case(i: int, kind_flag: str, extra: list[str], name: str, L: dict[str, 
                       "and clear the flag")
         fix_flag = fix_flag or "UF_PASSWD_NOTREQD"
     if "UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED" in flags:
-        issues.append("the password is recoverable from the directory database — clear the "
-                      "flag (only legacy protocols need it) and reset the password so the "
-                      "reversible copy is replaced")
+        issues.append("reversible storage is enabled. The directory can only keep a "
+                      "reversible copy of a password it was given while the flag was on, so "
+                      "the current password is recoverable from the directory database if it "
+                      "was set after the flag was enabled — the attribute alone doesn't say. "
+                      "Clear the flag (only legacy protocols need it), then reset the password "
+                      "so any reversible copy is replaced")
         fix_flag = fix_flag or "UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED"
     if "UF_TRUSTED_FOR_DELEGATION" in flags and kind_flag != "UF_SERVER_TRUST_ACCOUNT":
         issues.append("unconstrained delegation outside a domain controller: anyone who "
@@ -447,9 +451,13 @@ SCOPE = {"GROUP_TYPE_ACCOUNT_GROUP": "global", "GROUP_TYPE_RESOURCE_GROUP": "dom
 def _group_case(i: int, name: str, scope: str, security: bool, L: dict[str, Any],
                 rng: random.Random) -> AdCase:
     G = L["group_type"]
-    unsigned = G[scope] | (G["GROUP_TYPE_SECURITY_ENABLED"] if security else 0)
+    builtin = scope == "GROUP_TYPE_BUILTIN_LOCAL_GROUP"
+    # Builtin groups also carry the domain-local bit (Samba GTYPE_SECURITY_BUILTIN_LOCAL_GROUP).
+    bits = G[scope] | (G["GROUP_TYPE_RESOURCE_GROUP"] if builtin else 0)
+    unsigned = bits | (G["GROUP_TYPE_SECURITY_ENABLED"] if security else 0)
     signed = unsigned - (1 << 32) if unsigned >= 1 << 31 else unsigned
-    prompt = (f"```\ndn: CN={name},OU=Groups,DC=corp,DC=example\nobjectClass: group\n"
+    container = "CN=Builtin" if builtin else "OU=Groups"
+    prompt = (f"```\ndn: CN={name},{container},DC=corp,DC=example\nobjectClass: group\n"
               f"groupType: {signed}\n```\n"
               + _pick(rng, [f"What kind of group is this? Can `{name}` be used to grant access "
                             f"to a file share?",
@@ -459,14 +467,19 @@ def _group_case(i: int, name: str, scope: str, security: bool, L: dict[str, Any]
     sign_txt = (f"LDAP shows it as a signed 32-bit number; {signed} is 0x{unsigned:08X}"
                 if signed < 0 else f"{signed} is 0x{unsigned:08X}")
     parts = [f"0x{G[scope]:X} (`{scope}`: {SCOPE[scope]} scope)"]
+    if builtin:
+        parts.append(f"0x{G['GROUP_TYPE_RESOURCE_GROUP']:X} (`GROUP_TYPE_RESOURCE_GROUP`: "
+                     "domain local)")
     if security:
         parts.append(f"0x{G['GROUP_TYPE_SECURITY_ENABLED']:X} (`GROUP_TYPE_SECURITY_ENABLED`)")
     a = f"**Decode:** {sign_txt} = {' + '.join(parts)}.\n\n"
     if security:
         a += (f"**`{name}` is a {SCOPE[scope]} security group** — it appears in its members' "
               f"access tokens, so it can be used to grant permissions, e.g. on a file share.")
-        if scope == "GROUP_TYPE_BUILTIN_LOCAL_GROUP":
-            a += " Builtin local groups are created with the domain and exist on its DCs."
+        if builtin:
+            a += (" Builtin groups always carry both scope bits — builtin and domain local — "
+                  "and live in the domain's `CN=Builtin` container, created with the domain "
+                  "on its DCs.")
     else:
         a += (f"**`{name}` is a {SCOPE[scope]} distribution group** — the security bit "
               f"(0x80000000) is not set, so it is for e-mail lists only: it never appears in "

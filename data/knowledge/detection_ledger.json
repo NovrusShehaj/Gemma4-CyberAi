@@ -52,7 +52,8 @@
   "jq:test-case": true,
   "jq:test-icase": true,
   "jq:length-null": true,
-  "jq:select-array": true
+  "jq:select-array": true,
+  "suricata-docs:distance-is-a-search-start": true
  },
  "suricata": {
   "uri-normalized": {
@@ -512,6 +513,14 @@
     "4"
    ],
    "error": null
+  }
+ },
+ "suricata_docs": {
+  "url": "https://raw.githubusercontent.com/OISF/suricata/suricata-7.0.3/doc/userguide/rules/payload-keywords.rst",
+  "sha256": "af2a87915e2228449df86a083ec93628e60e40481bedb13aaada7ee725dc35eb",
+  "found": {
+   "Distance only determines where Suricata will start looking for a pattern.": true,
+   "For limiting how far after the last match Suricata needs to look, use 'within'.": true
   }
  }
 }

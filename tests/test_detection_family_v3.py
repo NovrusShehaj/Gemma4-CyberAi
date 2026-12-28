@@ -279,3 +279,11 @@ def test_exclusions_and_target() -> None:
     assert "train-det-kql-newservice" in ids
     fam = build_report(result)["mixture"]["detection_engineering"]
     assert fam["target"] <= fam["count"] <= int(fam["target"] * 1.15)
+
+
+def test_distance_is_described_as_a_search_start(cases: list[ds.DetCase], ledger: dict) -> None:
+    """Suricata's docs: distance "only determines where Suricata will start looking"."""
+    assert ledger["checks"]["suricata-docs:distance-is-a-search-start"]
+    a = next(c for c in cases if c.id == "v3-det-suri-distance-within").answer
+    assert "to start right after" not in a
+    assert "only sets where the search" in a and "bytes in between are allowed" in a

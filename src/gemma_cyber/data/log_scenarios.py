@@ -748,9 +748,12 @@ def web_hydra(i: int, rng: random.Random, R: Render, P: Pools, X: AttackIndex) -
     n = rng.randint(8, 13)
     success = i % 2 == 0
     t = _start(rng)
-    lines, t0 = [], t
-    for _ in range(n):
+    lines: list[str] = []
+    t0 = t
+    for k in range(n):
         t += dt.timedelta(milliseconds=rng.randint(200, 1400))
+        if k == 0:
+            t0 = t  # measure from the first request shown, not from before it
         lines.append(R.nginx(t, ip, f"POST {path} HTTP/1.1", 200, size, ua))
     if success:
         t += dt.timedelta(milliseconds=rng.randint(200, 1400))
@@ -831,16 +834,20 @@ def web_distributed_login(i: int, rng: random.Random, R: Render, P: Pools,
     else:
         succ = f"none — all {len(lines)} attempts got 401."
     t0 = stamps[0]
+    fails = len(lines) - len(oks)
     pattern = _choose(rng, [
         f"{len(lines)} login attempts to `{path}` from {len(ips)} different addresses in "
-        f"{_dur(t0, t)}, one each, with ordinary browser User-Agents — automated, distributed "
-        f"login attempts made to look like separate users.",
+        f"{_dur(t0, t)}, one each, with ordinary browser User-Agents; {fails} failed. That "
+        f"fits a distributed login attack spread across addresses — and also {len(ips)} "
+        f"separate people mistyping. This log alone can't tell them apart.",
         f"one POST to `{path}` from each of {len(ips)} addresses over {_dur(t0, t)}, every "
-        f"one with a common browser agent. Real users don't arrive like this: it is a "
-        f"distributed, automated login run spread out to avoid per-address limits.",
+        f"one with a common browser agent, {fails} of them refused. A distributed, automated "
+        f"login run spread out to avoid per-address limits would look like this, but so "
+        f"would ordinary users; treat it as a lead, not a finding.",
         f"{len(ips)} addresses, one login attempt each, against `{path}` within "
-        f"{_dur(t0, t)}. Rotating sources and browser-like agents are how automated login "
-        f"attacks blend in.",
+        f"{_dur(t0, t)}; {fails} got 401. Rotating sources with browser-like agents is how "
+        f"automated login attacks blend in — which is exactly why this alone doesn't prove "
+        f"one.",
     ])
     unknown = _choose(rng, [
         "the usernames. With them you could tell credential stuffing (each account tried "
@@ -857,12 +864,16 @@ def web_distributed_login(i: int, rng: random.Random, R: Render, P: Pools,
     a = (f"**Pattern:** {pattern} First attempt {_hms(stamps[0])}, last "
          f"{_hms(stamps[-1])}.\n\n"
          f"**Successes (200):** {succ}\n\n"
-         f"**What the log does not show:** {unknown}\n\n"
-         f"**ATT&CK:** {_tech(X, 'T1110')} — {_tech(X, 'T1110.004')} or "
-         f"{_tech(X, 'T1110.003')}, depending on what the usernames show.\n\n"
+         f"**What the log does not show:** {unknown} Compare the failure rate with this "
+         f"endpoint's normal rate at this hour, too.\n\n"
+         f"**ATT&CK:** if the usernames confirm an attack, {_tech(X, 'T1110')} — "
+         f"{_tech(X, 'T1110.004')} or {_tech(X, 'T1110.003')}, depending on what they "
+         f"show.\n\n"
          f"**Next steps:** "
-         + ("for each account behind a 200: revoke its sessions and tokens, reset the "
-            "password, and check for changes (email, MFA devices); then " if oks else "")
+         + ("for each account behind a 200, confirm with its owner that they logged in "
+            "then; if not, or if the usernames show an attack, revoke its sessions and "
+            "tokens, reset the password, and check for changes (email, MFA devices). "
+            "Either way, " if oks else "")
          + "rate-limit by account as well as by address, and require MFA.")
     task = _choose(rng, ["What does this login traffic show?",
                          "Assess these authentication requests and any successes.",
@@ -1107,15 +1118,19 @@ def win_explicit_creds(i: int, rng: random.Random, R: Render, P: Pools,
     t = _start(rng, (9, 17))
     lines = []
     if variant == "own-admin":
-        target, srv = f"{user}_adm", rng.choice(WIN_SRV)
+        # runas starts the program on this machine: TargetServerName is "localhost"
+        # (Microsoft's 4648 field reference, in the log-format ledger).
+        target, srv = f"{user}_adm", "localhost"
         proc = r"C:\Windows\System32\runas.exe"
         t += dt.timedelta(seconds=5)
         lines.append(R.win(t, ws, "4648", SubjectUserName=user, TargetUserName=target,
                            TargetServerName=srv, ProcessName=proc))
         a = (f"**Reading:** `{R.title('4648')}` on {ws}. `SubjectUserName` (`{user}`) is the "
              f"account that asked for the logon; `TargetUserName` (`{target}`) is the account "
-             f"whose credentials were used; `TargetServerName` is where ({srv}). "
-             f"`{user}` used `runas.exe` to act as their own admin account on one server.\n\n"
+             f"whose credentials were supplied; `TargetServerName` is `{srv}`, so the program "
+             f"was to run on this workstation. `{user}` used `runas.exe` to start a program as "
+             f"their own admin account. 4648 records the attempt, not its outcome — the "
+             f"matching 4624 or 4625 on {ws} shows whether the logon succeeded.\n\n"
              f"**Assessment:** expected — the separate-admin-account practice working as "
              f"intended, provided `{target}` belongs to {user}.\n\n**ATT&CK:** none.\n\n"
              f"**Next steps:** none.")
@@ -1127,8 +1142,10 @@ def win_explicit_creds(i: int, rng: random.Random, R: Render, P: Pools,
         proc = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
         servers = rng.sample(WIN_SRV, rng.randint(3, 5))
         t0 = t
-        for s in servers:
+        for k, s in enumerate(servers):
             t += dt.timedelta(seconds=rng.randint(4, 25))
+            if k == 0:
+                t0 = t  # measure from the first event shown
             lines.append(R.win(t, ws, "4648", SubjectUserName=user, TargetUserName=target,
                                TargetServerName=s, ProcessName=proc))
         a = (f"**Reading:** {_plural(len(lines), 'event')} `{R.title('4648')}` on {ws}. "
@@ -1137,13 +1154,18 @@ def win_explicit_creds(i: int, rng: random.Random, R: Render, P: Pools,
              f"(`{target}`, {owner}'s admin account); `TargetServerName` lists where: "
              f"{', '.join(servers)} — {len(servers)} servers in "
              f"{int((t - t0).total_seconds())} seconds, from `powershell.exe`.\n\n"
-             f"**Assessment:** {user}'s session holds another person's administrator "
-             f"credentials and is using them against several servers in quick succession — "
-             f"credential theft followed by lateral movement until proven otherwise.\n\n"
-             f"**ATT&CK:** {_tech(X, 'T1078.002')} for {_tech(X, 'TA0008')}.\n\n"
-             f"**Next steps:** reset `{target}` and revoke its sessions; isolate {ws}; check "
-             f"the listed servers for logons by `{target}` at these times (4624) and what "
-             f"ran afterwards; find how {user}'s session obtained the credentials.")
+             f"**Assessment:** {user}'s session supplied another person's administrator "
+             f"credentials to several servers in quick succession. 4648 records the attempts, "
+             f"not whether the servers accepted them — but someone using credentials that "
+             f"aren't theirs is a likely sign of credential theft and attempted lateral "
+             f"movement until proven otherwise.\n\n"
+             f"**ATT&CK:** {_tech(X, 'T1078.002')} for {_tech(X, 'TA0008')} — attempted; "
+             f"confirmed only where a server accepted the logon.\n\n"
+             f"**Next steps:** check each listed server for logons by `{target}` at these "
+             f"times — 4624 (accepted) or 4625 (refused) — and what ran afterwards, and ask "
+             f"{owner} whether they recognise this. If any logon succeeded or {owner} doesn't, "
+             f"reset `{target}`, revoke its sessions and isolate {ws}. Either way, find how "
+             f"{user}'s session came to use the credentials.")
         facts = {"subject": user, "target": target, "servers": servers}
         tech = ["T1078.002"]
     task = _choose(rng, ["Whose credentials were used, by whom, and where? Is it a concern?",

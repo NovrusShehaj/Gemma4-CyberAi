@@ -296,9 +296,11 @@ SURI_WHY: dict[str, str] = {
               "sends them in lower case",
     "depth": "`depth:4` restricts the match to the first 4 bytes of the payload, but the zip "
              "signature comes after a text header, so only the unanchored rule fires",
-    "distance-within": "`distance:0; within:20` requires `&role=admin` to start right after "
-                       "`user=` and end within 20 bytes of it; the padded display name pushes "
-                       "it out of range, so only the first client alerts",
+    "distance-within": "`distance:0` only sets where the search for `&role=admin` starts — "
+                       "right after `user=`; bytes in between are allowed (here `bob`). "
+                       "`within:20` is the limit: the whole match must end within 20 bytes of "
+                       "`user=`. The padded display name pushes it out of range, so only the "
+                       "first client alerts",
     "flow-direction": "`flow:to_server` only inspects data sent by the client; the same "
                       "marker sent by the server is ignored, so only the second session "
                       "alerts",

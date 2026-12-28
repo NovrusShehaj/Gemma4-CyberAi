@@ -135,7 +135,12 @@ def test_group_type_decoding(cases: list[ad.AdCase]) -> None:
         verdict = re.search(r"is a ([a-z ]+?) (security|distribution) group\*\*", c.answer)
         assert verdict, c.id
         assert verdict.group(2) == ("security" if security else "distribution"), c.id
-        scope = {1: "builtin local", 2: "global", 4: "domain local", 8: "universal"}[unsigned & 0xF]
+        low = unsigned & 0xF
+        if low & 0x1:  # builtin groups carry the domain-local bit as well (MS-ADTS, Samba)
+            assert low == 0x5 and "CN=Builtin," in c.prompt, c.id
+            scope = "builtin local"
+        else:
+            scope = {2: "global", 4: "domain local", 8: "universal"}[low]
         assert verdict.group(1) == scope, c.id
 
 
@@ -190,3 +195,16 @@ def test_exclusions_and_target() -> None:
     assert {"train-ad-adcs-esc1", "train-ad-unconstrained-delegation"} <= ids
     fam = build_report(result)["mixture"]["active_directory"]
     assert fam["target"] <= fam["count"] <= int(fam["target"] * 1.15)
+
+
+def test_reversible_flag_is_not_proof_a_reversible_password_exists(cases: list[ad.AdCase],
+                                                                   ledger: dict) -> None:
+    """The flag takes effect when a password is next set; the attribute can't show when."""
+    assert ledger["checks"]["reversible_copy_made_when_password_set"]
+    assert ledger["checks"]["gtype_builtin_has_domain_local_bit"]
+    assert ledger["checks"]["rdu_is_builtin_in_cn_builtin"]
+    flagged = [c for c in cases if c.kind == "uac" and "UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED" in c.answer]
+    assert flagged
+    for c in flagged:
+        assert "is stored with reversible encryption" not in c.answer, c.id
+        assert "if it was set after the flag was enabled" in c.answer, c.id

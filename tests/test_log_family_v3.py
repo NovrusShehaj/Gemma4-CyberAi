@@ -239,3 +239,50 @@ def test_both_outcomes_are_represented(cases: list[ls.LogCase]) -> None:
     assert 0.25 <= len(benign) / len(cases) <= 0.6, len(benign)
     # and a quarter or more spell out what the log cannot tell you
     assert sum("does not show" in c.answer for c in cases) / len(cases) >= 0.25
+
+
+# -- durations and claims match the lines shown -------------------------------------------
+
+def _secs(d: dict) -> int:
+    h, m, s = (int(x) for x in d["time"].split(":"))
+    return h * 3600 + m * 60 + s
+
+
+def test_stated_spans_match_the_displayed_timestamps(cases: list[ls.LogCase]) -> None:
+    """A duration in an answer is re-measured from the first to the last line shown."""
+    seen = 0
+    for c in cases:
+        m = re.search(r"(\d+) servers in (\d+) seconds|in (?:about|roughly) (\d+) seconds", c.answer)
+        if not m:
+            continue
+        ev = _parse(c)
+        shown = _secs(ev[-1]) - _secs(ev[0])
+        stated = int(next(g for g in m.groups()[1:] if g))
+        if c.source == "nginx":
+            # nginx truncates both stamps to whole seconds and the answer truncates the real
+            # span, so a correct figure is the displayed span or one less — never more.
+            assert shown - 1 <= stated <= shown, (c.id, stated, shown)
+        else:
+            assert stated == shown, (c.id, stated, shown)
+        seen += 1
+    assert seen >= 6
+
+
+def test_4648_answers_report_attempts_not_logons(cases: list[ls.LogCase]) -> None:
+    rows = [c for c in cases if c.kind.startswith("win-4648")]
+    assert rows
+    for c in rows:
+        assert "4624" in c.answer and "4625" in c.answer, c.id
+        assert "holds another person's" not in c.answer and "act as their own admin" not in c.answer, c.id
+        if c.kind == "win-4648-own-admin":
+            assert all(e["TargetServerName"] == "localhost" for e in _parse(c)), c.id
+
+
+def test_distributed_logins_are_a_lead_not_a_finding(cases: list[ls.LogCase]) -> None:
+    rows = [c for c in cases if c.kind == "web-distributed-login"]
+    assert rows
+    for c in rows:
+        a = c.answer
+        assert "made to look like separate users" not in a and "Real users don't arrive" not in a, c.id
+        assert re.search(r"can't tell them apart|a lead, not a finding|doesn't prove one", a), c.id
+        assert "if the usernames confirm an attack" in a, c.id

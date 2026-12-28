@@ -13,12 +13,14 @@ the ledger if any fails.
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import re
 import struct
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -165,6 +167,24 @@ RE_WANT: dict[str, dict[str, Any]] = {
 }
 
 
+SURI_DOC = ("https://raw.githubusercontent.com/OISF/suricata/suricata-{v}/doc/userguide/rules/"
+            "payload-keywords.rst")
+#: sentences the installed version's own documentation must contain (whitespace-collapsed)
+SURI_DOC_LINES = ["Distance only determines where Suricata will start looking for a pattern.",
+                  "For limiting how far after the last match Suricata needs to look, use "
+                  "'within'."]
+
+
+def suricata_docs() -> dict[str, Any]:
+    v = version(["suricata", "-V"], r"version ([\d.]+)")
+    url = SURI_DOC.format(v=v)
+    with urllib.request.urlopen(url, timeout=30) as r:  # noqa: S310 - fixed https host
+        body = r.read()
+    text = " ".join(body.decode("utf-8", "replace").split())
+    return {"url": url, "sha256": hashlib.sha256(body).hexdigest(),
+            "found": {s: s in text for s in SURI_DOC_LINES}}
+
+
 def checks_for(L: dict[str, Any]) -> dict[str, bool]:
     c: dict[str, bool] = {}
     for cid, (want, count) in SURI_WANT.items():
@@ -190,6 +210,7 @@ def checks_for(L: dict[str, Any]) -> dict[str, bool]:
     c["regex:greedy-agree"] = L["regex"]["greedy"]["py"] == L["regex"]["greedy"]["pcre"]
     for cid, want in JQ_WANT.items():
         c[f"jq:{cid}"] = L["jq"][cid]["output"] == want and not L["jq"][cid]["error"]
+    c["suricata-docs:distance-is-a-search-start"] = all(L["suricata_docs"]["found"].values())
     return c
 
 
@@ -200,7 +221,8 @@ def version(cmd: list[str], pat: str) -> str:
 
 
 def main() -> int:
-    L: dict[str, Any] = {"suricata": suricata(), "regex": regex(), "jq": jq()}
+    L: dict[str, Any] = {"suricata": suricata(), "regex": regex(), "jq": jq(),
+                         "suricata_docs": suricata_docs()}
     checks = checks_for(L)
     tools = {"suricata": version(["suricata", "-V"], r"version ([\d.]+)"),
              "grep": version(["grep", "--version"], r"\(GNU grep\) ([\d.]+)"),
