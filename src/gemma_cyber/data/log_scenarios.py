@@ -431,15 +431,20 @@ def ssh_publickey(i: int, rng: random.Random, R: Render, P: Pools, X: AttackInde
         tech = []
     else:
         a = (f"**Finding:** the {when} login from {src} used a key whose fingerprint "
-             f"(`{fp}`) is not the one on file (`{fp_on_file}`). A key that wasn't there at "
-             f"the review has been added to `{user}`'s `~/.ssh/authorized_keys`, and it was "
-             f"used at "
-             f"{t2:%H:%M} from an outside address. That is a classic persistence step.\n\n"
-             f"**ATT&CK:** {_tech(X, 'T1098.004')}.\n\n"
-             f"**Next steps:** compare `authorized_keys` with the reviewed copy and note its "
-             f"modification time; find what wrote it (auditd, sudo log, the session that "
-             f"preceded it); remove the unknown key, review the {src} session, and treat "
-             f"{host} as compromised until the key is explained.")
+             f"(`{fp}`) is not the one on file (`{fp_on_file}`). sshd accepted it, so "
+             f"something sshd consults authorizes that key — most likely it was added to "
+             f"`{user}`'s `~/.ssh/authorized_keys` after the review, but sshd also reads "
+             f"`~/.ssh/authorized_keys2` by default and can be configured with other "
+             f"`AuthorizedKeysFile` paths or an `AuthorizedKeysCommand`. Either way an "
+             f"unreviewed key was used at {t2:%H:%M} from an outside address: treat it as "
+             f"possible persistence until it is explained.\n\n"
+             f"**ATT&CK:** if the key was added to an authorized-keys file, "
+             f"{_tech(X, 'T1098.004')}.\n\n"
+             f"**Next steps:** run `sshd -T` to see which key sources are active; compare "
+             f"`authorized_keys` (and `authorized_keys2`) with the reviewed copy and note "
+             f"their modification times; find what wrote the key (auditd, sudo log, the "
+             f"session that preceded it); remove the unknown key, review the {src} session, "
+             f"and treat {host} as compromised until the key is explained.")
         tech = ["T1098.004"]
     task = _choose(rng, ["Compare the two logins. Is the second one a concern?",
                          "Assess the most recent login against the key on file.",

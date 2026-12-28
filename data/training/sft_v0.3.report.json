@@ -151,7 +151,7 @@
   "families_over_target": [],
   "ready_for_training": true,
   "sha256": {
-    "data/training/sft_v0.3.jsonl": "28c81c15740bd1212aab8b06f55b2f38d3d44344855f9303f174b4db2128e985",
+    "data/training/sft_v0.3.jsonl": "89486442d7e237e6c3c0b6661f0a8ac439c19ab92fcad19afd68cff44f0ee0eb",
     "data/evaluation/attack_dev_v0.3.jsonl": "3d71ce5d38dcabb36f22b446ff051436f1bfa1668cd9e545cf8187c9e498eb2a"
   }
 }

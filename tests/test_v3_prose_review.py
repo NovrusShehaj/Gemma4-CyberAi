@@ -139,3 +139,14 @@ def test_sudo_sessions_report_commands_not_unseen_effects() -> None:
         assert "SSH in as root from now on" not in a and "runs as root at every boot" not in a, r.id
         if "**Suspicious entries**" in a:
             assert "not whether it worked or what it changed" in a, r.id
+
+
+def test_unreviewed_key_login_does_not_assert_a_file_change() -> None:
+    """An accepted unknown key shows some key source authorizes it, not which one changed:
+    sshd also reads authorized_keys2 and may use AuthorizedKeysCommand (Codex, ffb07b0)."""
+    rows = [r for r in _rows("v3-log-ssh-key-") if "is not the one on file" in r.messages[2].content]
+    assert rows
+    for r in rows:
+        a = r.messages[2].content
+        assert "has been added to" not in a and "classic persistence step" not in a, r.id
+        assert "AuthorizedKeysCommand" in a and "sshd -T" in a, r.id
