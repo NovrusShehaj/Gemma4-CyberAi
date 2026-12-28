@@ -281,3 +281,32 @@ def test_exclusions_and_target() -> None:
     assert {"train-net-firewall-stateful", "train-net-dns-resolution"} <= ids
     fam = build_report(result)["mixture"]["network"]
     assert fam["target"] <= fam["count"] <= int(fam["target"] * 1.15)
+
+
+def test_lab_cleanup_only_touches_its_own_namespaces(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The ledger builder must never delete or kill in namespaces it didn't create."""
+    import importlib.util
+    import subprocess
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts/build_network_ledger.py"
+    spec = importlib.util.spec_from_file_location("build_network_ledger", path)
+    mod = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    calls: list[list[str]] = []
+
+    def fake_run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(mod.time, "sleep", lambda s: None)
+    assert set(mod.NS_NAME.values()).isdisjoint({"srv", "cli"})
+    assert all(str(mod.RUN_ID) in n for n in mod.NS_NAME.values())
+    mod.OWNED.clear()
+    mod.lab_down()
+    assert calls == []  # nothing created, nothing removed
+    mod.OWNED.add(mod.NS_NAME["srv"])
+    mod.lab_down()
+    touched = {c[3] for c in calls if c[:2] == ["ip", "netns"]}
+    assert touched == {mod.NS_NAME["srv"]} and not mod.OWNED

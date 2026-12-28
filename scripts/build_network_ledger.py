@@ -13,8 +13,10 @@ ledger if any fails.
 
 from __future__ import annotations
 
+import atexit
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import signal
@@ -36,40 +38,61 @@ PROBE = ROOT / "scripts/net_probe.py"
 PY = shutil.which("python3") or "python3"
 
 
+# The lab's two namespaces are called "srv" and "cli" in this code, but get per-run unique
+# kernel names, and only namespaces this run created are ever cleaned up — a host's own
+# namespaces (or another run's) are never touched.
+RUN_ID = os.getpid()
+NS_NAME = {"srv": f"gcl-srv-{RUN_ID}", "cli": f"gcl-cli-{RUN_ID}"}
+DEV = {"srv": f"gcs{RUN_ID}", "cli": f"gcc{RUN_ID}"}  # veth ends; <= 15 characters
+OWNED: set[str] = set()
+
+
 def run(cmd: list[str], ns_: str | None = None, **kw: Any) -> subprocess.CompletedProcess[str]:
-    full = (["ip", "netns", "exec", ns_] if ns_ else []) + cmd
+    full = (["ip", "netns", "exec", NS_NAME[ns_]] if ns_ else []) + cmd
     return subprocess.run(full, capture_output=True, text=True, check=kw.pop("check", True),  # noqa: S603
                           **kw)
 
 
 def lab_up() -> None:
     lab_down()
-    for c in (["ip", "netns", "add", "srv"], ["ip", "netns", "add", "cli"],
-              ["ip", "link", "add", "vs", "type", "veth", "peer", "name", "vc"],
-              ["ip", "link", "set", "vs", "netns", "srv"], ["ip", "link", "set", "vc", "netns", "cli"]):
-        run(c)
-    run(["ip", "link", "set", "vs", "address", "02:00:0a:14:00:01"], "srv")
-    run(["ip", "link", "set", "vc", "address", "02:00:0a:14:00:02"], "cli")
-    run(["ip", "addr", "add", f"{ns.SRV}/24", "dev", "vs"], "srv")
-    run(["ip", "addr", "add", f"{ns.CLI}/24", "dev", "vc"], "cli")
-    run(["ip", "addr", "add", f"{ns.CLI2}/24", "dev", "vc"], "cli")
-    for n, dev in (("srv", "vs"), ("cli", "vc")):
-        run(["ip", "link", "set", dev, "up"], n)
-        run(["ip", "link", "set", "lo", "up"], n)
+    existing = set(run(["ip", "netns", "list"]).stdout.split())
+    clash = [n for n in NS_NAME.values() if n in existing] + \
+        [d for d in DEV.values() if run(["ip", "link", "show", d], check=False).returncode == 0]
+    if clash:
+        raise SystemExit(f"refusing to start: {clash} already exist and are not this run's")
+    for logical in ("srv", "cli"):
+        run(["ip", "netns", "add", NS_NAME[logical]])
+        OWNED.add(NS_NAME[logical])
+    run(["ip", "link", "add", DEV["srv"], "type", "veth", "peer", "name", DEV["cli"]])
+    run(["ip", "link", "set", DEV["srv"], "netns", NS_NAME["srv"]])
+    run(["ip", "link", "set", DEV["cli"], "netns", NS_NAME["cli"]])
+    run(["ip", "link", "set", DEV["srv"], "address", "02:00:0a:14:00:01"], "srv")
+    run(["ip", "link", "set", DEV["cli"], "address", "02:00:0a:14:00:02"], "cli")
+    run(["ip", "addr", "add", f"{ns.SRV}/24", "dev", DEV["srv"]], "srv")
+    run(["ip", "addr", "add", f"{ns.CLI}/24", "dev", DEV["cli"]], "cli")
+    run(["ip", "addr", "add", f"{ns.CLI2}/24", "dev", DEV["cli"]], "cli")
+    for logical in ("srv", "cli"):
+        run(["ip", "link", "set", DEV[logical], "up"], logical)
+        run(["ip", "link", "set", "lo", "up"], logical)
 
 
 def lab_down() -> None:
-    for n in ("srv", "cli"):
-        pids = subprocess.run(["ip", "netns", "pids", n], capture_output=True, text=True,  # noqa: S603,S607
+    """Remove only the namespaces this run created (and the processes inside them)."""
+    for name in sorted(OWNED):
+        pids = subprocess.run(["ip", "netns", "pids", name], capture_output=True, text=True,  # noqa: S603,S607
                               check=False).stdout.split()
         for pid in pids:
             subprocess.run(["kill", pid], capture_output=True, check=False)  # noqa: S603,S607
-        subprocess.run(["ip", "netns", "del", n], capture_output=True, check=False)  # noqa: S603,S607
+        subprocess.run(["ip", "netns", "del", name], capture_output=True, check=False)  # noqa: S603,S607
+        OWNED.discard(name)
     time.sleep(0.2)
 
 
+atexit.register(lab_down)
+
+
 def spawn(cmd: list[str], ns_: str) -> subprocess.Popen[bytes]:
-    return subprocess.Popen(["ip", "netns", "exec", ns_] + cmd,  # noqa: S603,S607
+    return subprocess.Popen(["ip", "netns", "exec", NS_NAME[ns_]] + cmd,  # noqa: S603,S607
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -148,7 +171,8 @@ def firewall() -> dict[str, Any]:
                 run(c.split(), side)
         with tempfile.TemporaryDirectory() as tmp:
             pcap = Path(tmp) / "c.pcap"
-            cap = subprocess.Popen(["ip", "netns", "exec", "srv", "tcpdump", "-i", "vs", "-n",  # noqa: S603,S607
+            cap = subprocess.Popen(["ip", "netns", "exec", NS_NAME["srv"], "tcpdump", "-i",  # noqa: S603,S607
+                                    DEV["srv"], "-n",
                                     "--immediate-mode", "-U", "-w", str(pcap), "ip"],
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             time.sleep(0.6)

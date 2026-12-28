@@ -791,11 +791,14 @@ def _priv_case(cid: str, L: dict[str, Any], rng: random.Random) -> WinCase:
         prompt = ("A GPO's User Rights Assignment shows: `Debug programs: Administrators, "
                   "CORP\\Helpdesk`. Which privilege is that, and why would you question it?")
         a = (f"**SeDebugPrivilege** — \"{d('SeDebugPrivilege')}\". Whoever holds it can open "
-             "*any* process, including those running as SYSTEM and the security tools, "
-             "regardless of the process's DACL — so Helpdesk members can read and alter the "
-             "memory of everything on the machine. Developers debugging their own processes "
-             "don't need it; keep the right to Administrators unless there's a documented "
-             "need.")
+             "any *ordinary* process, including those running as SYSTEM, regardless of the "
+             "process's DACL — so Helpdesk members can read and alter the memory of almost "
+             "everything on the machine. The exception is *protected* processes: Windows "
+             "refuses rights such as PROCESS_VM_READ, PROCESS_VM_WRITE and PROCESS_ALL_ACCESS "
+             "to them from any unprotected process, debug privilege or not, which is how "
+             "protected anti-malware services resist tampering. Developers debugging their own "
+             "processes don't need it; keep the right to Administrators unless there's a "
+             "documented need.")
     elif cid == "load-driver":
         prompt = ("Policy grants `Load and unload device drivers` to `CORP\\PrintOps`. Which "
                   "privilege, and how much power is that?")

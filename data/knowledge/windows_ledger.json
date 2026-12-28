@@ -1,6 +1,6 @@
 {
  "schema": "gemma-cyber/windows-ledger@1",
- "retrieved": "2026-12-27",
+ "retrieved": "2026-12-28",
  "tools": {
   "samba": "4.19.5-Ubuntu",
   "powershell": "7.4.6"
@@ -45,6 +45,14 @@
   "null_dacl": {
    "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/null-dacls-and-empty-dacls.md",
    "sha256": "b148ee88080d086d932ee6da63d1ff8c1f469b26966095837d0c0ed3ad8a9b3e"
+  },
+  "process_rights": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/ProcThread/process-security-and-access-rights.md",
+   "sha256": "4074adbc739dc190736def83b30bb7f54fb454c7f52bf878cb6915778a4dd86f"
+  },
+  "antimalware_services": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/Services/protecting-anti-malware-services-.md",
+   "sha256": "c68db8de509a75a246a2919d1c9602d973aec258c1fa545f5071e42b707322ef"
   },
   "understand_sids": {
    "url": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/ad-ds/manage/understand-security-identifiers.md",
@@ -101,6 +109,8 @@
   "adjust_token_privileges": true,
   "change_notify_skips_traverse": true,
   "debug_ignores_process_dacl": true,
+  "protected_processes_refuse_memory_access": true,
+  "antimalware_protected_from_admin": true,
   "dacl_sequence": true,
   "dacl_deny_rule": true,
   "ace_order": true,
@@ -1017,19 +1027,19 @@
   "2032127": "FA"
  },
  "mask_names": {
+  "278": "Write",
+  "2032127": "FullControl",
+  "1": "ReadData",
+  "3": "ReadData, WriteData",
+  "1179808": "Traverse, ReadAttributes, ReadPermissions, Synchronize",
+  "1179926": "Write, ReadPermissions, Synchronize",
+  "1179785": "Read, Synchronize",
+  "851968": "Delete, ChangePermissions, TakeOwnership",
   "1245631": "Modify, Synchronize",
   "65536": "Delete",
   "1179817": "ReadAndExecute, Synchronize",
-  "851968": "Delete, ChangePermissions, TakeOwnership",
-  "1179785": "Read, Synchronize",
-  "278": "Write",
   "262144": "ChangePermissions",
-  "1179808": "Traverse, ReadAttributes, ReadPermissions, Synchronize",
-  "1179926": "Write, ReadPermissions, Synchronize",
-  "3": "ReadData, WriteData",
-  "2": "WriteData",
-  "1": "ReadData",
-  "2032127": "FullControl"
+  "2": "WriteData"
  },
  "registry_names": {
   "131097": "ReadKey",

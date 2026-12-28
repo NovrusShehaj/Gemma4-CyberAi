@@ -58,6 +58,8 @@ URLS = {
     "dacl_eval": f"{MS}/SecAuthZ/how-dacls-control-access-to-an-object.md",
     "ace_order": f"{MS}/SecAuthZ/order-of-aces-in-a-dacl.md",
     "null_dacl": f"{MS}/SecAuthZ/null-dacls-and-empty-dacls.md",
+    "process_rights": f"{MS}/ProcThread/process-security-and-access-rights.md",
+    "antimalware_services": f"{MS}/Services/protecting-anti-malware-services-.md",
     "understand_sids": f"{WSD}/identity/ad-ds/manage/understand-security-identifiers.md",
     "icacls": f"{WSD}/administration/windows-commands/icacls.md",
     "change_service_config": f"{RAW}/MicrosoftDocs/sdk-api/docs/sdk-api-src/content/winsvc/"
@@ -281,6 +283,14 @@ def main() -> int:
         "enabled by default for all users" in cn
     checks["debug_ignores_process_dacl"] = "ignoring the DACL for the process" in \
         str(privs["SeDebugPrivilege"]["description"])
+    pr = flat(src["process_rights"])
+    denied = pr.split("not allowed from a process to a protected process", 2)
+    checks["protected_processes_refuse_memory_access"] = \
+        "The system restricts access to protected processes" in pr and len(denied) == 3 and \
+        all(r in denied[2][:600] for r in ("PROCESS_ALL_ACCESS", "PROCESS_VM_READ",
+                                           "PROCESS_VM_WRITE"))
+    checks["antimalware_protected_from_admin"] = "protects these processes from code " \
+        "injection and other attacks from admin processes" in flat(src["antimalware_services"])
 
     dacl = flat(src["dacl_eval"])
     checks["dacl_sequence"] = "The system examines each ACE in sequence until one of the " \

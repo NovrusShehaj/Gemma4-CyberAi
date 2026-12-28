@@ -242,3 +242,12 @@ def test_exclusions_and_target() -> None:
     assert {"train-win-amsi-scriptblock", "train-win-uac-integrity"} <= ids
     fam = build_report(result)["mixture"]["windows_security"]
     assert fam["target"] <= fam["count"] <= int(fam["target"] * 1.15)
+
+
+def test_debug_privilege_respects_protected_processes(cases: list[ws.WinCase], ledger: dict) -> None:
+    """SeDebugPrivilege does not open protected processes (Microsoft's process-rights docs)."""
+    assert ledger["checks"]["protected_processes_refuse_memory_access"]
+    assert ledger["checks"]["antimalware_protected_from_admin"]
+    a = _case(cases, "v3-win-priv-debug-right").answer
+    assert "*ordinary* process" in a and "*protected* processes" in a
+    assert "memory of everything" not in a
