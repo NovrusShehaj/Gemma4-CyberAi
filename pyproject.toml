@@ -119,10 +119,11 @@ module = [
     # uvicorn is a runtime-only (api-extra) dependency imported inside server.run();
     # the dev/CI env type-checks without it. Runtime installs it via the api extra.
     "uvicorn.*",
-    # croniter / dkimpy are needed only to rebuild data/knowledge/ir_ledger.json
-    # (scripts/build_ir_ledger.py); not in uv.lock, and the dev/CI env never runs that script.
+    # croniter / dkimpy / cvss are needed only to rebuild data/knowledge/{ir,vuln}_ledger.json
+    # (scripts/build_{ir,vuln}_ledger.py); not in uv.lock, and the dev/CI env never runs those.
     "croniter",
     "dkim",
+    "cvss",
 ]
 ignore_missing_imports = true
 

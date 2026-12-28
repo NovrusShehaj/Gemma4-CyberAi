@@ -1,0 +1,332 @@
+{
+ "schema": "gemma-cyber/vuln-ledger@1",
+ "retrieved": "2026-12-28",
+ "tools": {
+  "dpkg": "1.22.6",
+  "gcc": "13.3.0",
+  "binutils": "2.42",
+  "openssh": "9.6p1",
+  "semver": "7.8.6",
+  "node": "v22.23.5",
+  "packaging": "26.3",
+  "cvss": "3.6"
+ },
+ "checks": {
+  "ver:dpkg-tilde": true,
+  "ver:dpkg-revision": true,
+  "ver:dpkg-epoch": true,
+  "ver:pep440-exclusion": true,
+  "ver:pep440-prerelease": true,
+  "ver:npm-caret-zero": true,
+  "ver:npm-caret-one": true,
+  "ver:npm-tilde": true,
+  "ver:npm-prerelease": true,
+  "cvss:scope-pr-low": true,
+  "cvss:scope-pr-high": true,
+  "cvss:local-vs-physical": true,
+  "cvss:user-interaction": true,
+  "cvss:subscores": true,
+  "elf:default": true,
+  "elf:disabled": true,
+  "elf:partial-relro": true,
+  "elf:no-canary-needed": true,
+  "elf:fortify-opt": true,
+  "sshd:first-wins": true,
+  "sshd:dropin-first": true,
+  "sshd:match-scope": true,
+  "sshd:root-alias": true
+ },
+ "versions": {
+  "dpkg-tilde": {
+   "fixed": false
+  },
+  "dpkg-revision": {
+   "fixed": false
+  },
+  "dpkg-epoch": {
+   "fixed": false,
+   "literal": true
+  },
+  "pep440-exclusion": {
+   "in": false,
+   "filter": []
+  },
+  "pep440-prerelease": {
+   "in": true,
+   "filter": [
+    "1.0"
+   ]
+  },
+  "npm-caret-zero": {
+   "max_satisfying": "0.2.9",
+   "fix_reachable": false
+  },
+  "npm-caret-one": {
+   "max_satisfying": "1.9.9",
+   "fix_reachable": true
+  },
+  "npm-tilde": {
+   "max_satisfying": "1.2.10",
+   "fix_reachable": false
+  },
+  "npm-prerelease": {
+   "default": false,
+   "include_prerelease": true
+  }
+ },
+ "cvss": {
+  "scope-pr-low": [
+   {
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "score": 8.8,
+    "severity": "High",
+    "impact": 5.87311872,
+    "exploitability": 2.83525473
+   },
+   {
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+    "score": 9.9,
+    "severity": "Critical",
+    "impact": 6.0477304915445185,
+    "exploitability": 3.10963422
+   }
+  ],
+  "scope-pr-high": [
+   {
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+    "score": 7.2,
+    "severity": "High",
+    "impact": 5.87311872,
+    "exploitability": 1.234707705
+   },
+   {
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H",
+    "score": 9.1,
+    "severity": "Critical",
+    "impact": 6.0477304915445185,
+    "exploitability": 2.28649575
+   }
+  ],
+  "local-vs-physical": [
+   {
+    "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 8.4,
+    "severity": "High",
+    "impact": 5.87311872,
+    "exploitability": 2.515145325
+   },
+   {
+    "vector": "CVSS:3.1/AV:P/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 6.8,
+    "severity": "Medium",
+    "impact": 5.87311872,
+    "exploitability": 0.9145983
+   }
+  ],
+  "user-interaction": [
+   {
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+    "score": 6.1,
+    "severity": "Medium",
+    "impact": 2.7267508438373356,
+    "exploitability": 2.83525473
+   },
+   {
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N",
+    "score": 7.2,
+    "severity": "High",
+    "impact": 2.7267508438373356,
+    "exploitability": 3.887042775
+   }
+  ],
+  "subscores": [
+   {
+    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "score": 5.9,
+    "severity": "Medium",
+    "impact": 3.5952,
+    "exploitability": 2.2211673
+   }
+  ]
+ },
+ "elf": {
+  "default": {
+   "main": {
+    "flags": [
+     "-O2"
+    ],
+    "type": "Type:                              DYN (Position-Independent Executable file)",
+    "phdrs": [
+     "GNU_STACK 0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW 0x10",
+     "GNU_RELRO 0x002da8 0x0000000000003da8 0x0000000000003da8 0x000258 0x000258 R 0x1"
+    ],
+    "flags_dyn": [
+     "0x000000000000001e (FLAGS) BIND_NOW",
+     "0x000000006ffffffb (FLAGS_1) Flags: NOW PIE"
+    ],
+    "chk": [
+     "__printf_chk",
+     "__stack_chk_fail"
+    ],
+    "pie": true,
+    "nx": true,
+    "stack_flags": "RW",
+    "relro": "full",
+    "canary": true,
+    "fortify": true
+   }
+  },
+  "disabled": {
+   "main": {
+    "flags": [
+     "-O0",
+     "-fno-stack-protector",
+     "-no-pie",
+     "-z",
+     "execstack",
+     "-Wl,-z,norelro"
+    ],
+    "type": "Type:                              EXEC (Executable file)",
+    "phdrs": [
+     "GNU_STACK 0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RWE 0x10"
+    ],
+    "flags_dyn": [],
+    "chk": [],
+    "pie": false,
+    "nx": false,
+    "stack_flags": "RWE",
+    "relro": "none",
+    "canary": false,
+    "fortify": false
+   }
+  },
+  "partial-relro": {
+   "main": {
+    "flags": [
+     "-O2",
+     "-Wl,-z,relro,-z,lazy"
+    ],
+    "type": "Type:                              DYN (Position-Independent Executable file)",
+    "phdrs": [
+     "GNU_STACK 0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW 0x10",
+     "GNU_RELRO 0x002dd0 0x0000000000003dd0 0x0000000000003dd0 0x000230 0x000230 R 0x1"
+    ],
+    "flags_dyn": [
+     "0x000000006ffffffb (FLAGS_1) Flags: PIE"
+    ],
+    "chk": [
+     "__printf_chk",
+     "__stack_chk_fail"
+    ],
+    "pie": true,
+    "nx": true,
+    "stack_flags": "RW",
+    "relro": "partial",
+    "canary": true,
+    "fortify": true
+   }
+  },
+  "no-canary-needed": {
+   "main": {
+    "flags": [
+     "-O2",
+     "-fstack-protector-strong"
+    ],
+    "type": "Type:                              DYN (Position-Independent Executable file)",
+    "phdrs": [
+     "GNU_STACK 0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW 0x10",
+     "GNU_RELRO 0x002db8 0x0000000000003db8 0x0000000000003db8 0x000248 0x000248 R 0x1"
+    ],
+    "flags_dyn": [
+     "0x000000000000001e (FLAGS) BIND_NOW",
+     "0x000000006ffffffb (FLAGS_1) Flags: NOW PIE"
+    ],
+    "chk": [
+     "__printf_chk"
+    ],
+    "pie": true,
+    "nx": true,
+    "stack_flags": "RW",
+    "relro": "full",
+    "canary": false,
+    "fortify": true
+   }
+  },
+  "fortify-opt": {
+   "main": {
+    "flags": [
+     "-O0"
+    ],
+    "type": "Type:                              DYN (Position-Independent Executable file)",
+    "phdrs": [
+     "GNU_STACK 0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW 0x10",
+     "GNU_RELRO 0x002da8 0x0000000000003da8 0x0000000000003da8 0x000258 0x000258 R 0x1"
+    ],
+    "flags_dyn": [
+     "0x000000000000001e (FLAGS) BIND_NOW",
+     "0x000000006ffffffb (FLAGS_1) Flags: NOW PIE"
+    ],
+    "chk": [
+     "__stack_chk_fail"
+    ],
+    "pie": true,
+    "nx": true,
+    "stack_flags": "RW",
+    "relro": "full",
+    "canary": true,
+    "fortify": false
+   },
+   "compare": {
+    "flags": [
+     "-O2"
+    ],
+    "type": "Type:                              DYN (Position-Independent Executable file)",
+    "phdrs": [
+     "GNU_STACK 0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW 0x10",
+     "GNU_RELRO 0x002da8 0x0000000000003da8 0x0000000000003da8 0x000258 0x000258 R 0x1"
+    ],
+    "flags_dyn": [
+     "0x000000000000001e (FLAGS) BIND_NOW",
+     "0x000000006ffffffb (FLAGS_1) Flags: NOW PIE"
+    ],
+    "chk": [
+     "__printf_chk",
+     "__stack_chk_fail"
+    ],
+    "pie": true,
+    "nx": true,
+    "stack_flags": "RW",
+    "relro": "full",
+    "canary": true,
+    "fortify": true
+   }
+  }
+ },
+ "sshd": {
+  "first-wins": {
+   "None": {
+    "passwordauthentication": "yes"
+   }
+  },
+  "dropin-first": {
+   "None": {
+    "passwordauthentication": "yes"
+   }
+  },
+  "match-scope": {
+   "10.20.0.5": {
+    "passwordauthentication": "yes",
+    "permitrootlogin": "yes"
+   },
+   "198.51.100.7": {
+    "passwordauthentication": "no",
+    "permitrootlogin": "no"
+   }
+  },
+  "root-alias": {
+   "None": {
+    "permitrootlogin": "without-password"
+   }
+  }
+ }
+}

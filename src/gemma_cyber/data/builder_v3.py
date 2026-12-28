@@ -52,6 +52,7 @@ from gemma_cyber.data import (
     ir_scenarios,
     log_scenarios,
     network_scenarios,
+    vuln_scenarios,
     web_scenarios,
     windows_scenarios,
 )
@@ -235,6 +236,10 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
                                       "att-0106, v3 TEST mcq-psexec-id",
     "train-det-4662-dcsync": "replication rights abuse = v2 ad-0105, v3 attack-dcsync",
     "train-det-splunk-spray": "many usernames from one source = spraying, v1 log-0002",
+    # vulnerability-analysis rows that teach a benchmark item's answer
+    "train-vuln-cvss-base-vs-env": "don't patch by base score alone; context = v2 vuln-0102",
+    "train-vuln-known-exploited": "exploited-in-the-wild first = v2 vuln-0102",
+    "train-vuln-patch-vs-mitigate": "compensating controls = v2 vuln-0106",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -1016,6 +1021,15 @@ def _detection_family_v3(c: _Collector) -> None:
               tags=["detection_engineering", case.kind, case.sub])
 
 
+def _vuln_family_v3(c: _Collector) -> None:
+    """Version matching, CVSS arithmetic, binary hardening and sshd effective settings, all
+    decided by real implementations (see `vuln_scenarios` and data/knowledge/vuln_ledger.json)."""
+    for case in vuln_scenarios.generate(vuln_scenarios.load_vuln_ledger()):
+        c.add(case.id, SYS_FUND, case.prompt, case.answer, task_type="vulnerability_analysis",
+              difficulty=case.difficulty, domain="general",
+              tags=["vulnerability_analysis", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -1068,6 +1082,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _network_family_v3(c)
     _ir_family_v3(c)
     _detection_family_v3(c)
+    _vuln_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 

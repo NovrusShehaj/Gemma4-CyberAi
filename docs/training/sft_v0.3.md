@@ -1,12 +1,12 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,488 rows (1,371 new, 117 reused from
+> **Status: work in progress, not train-ready.** 1,508 rows (1,394 new, 114 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
 > (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70), insufficient-evidence
 > (66 / 65), active-directory (62 / 60), cryptography (60 / 60), fundamentals (60 / 60),
 > web-security (54 / 54), Windows-security (60 / 54), network (55 / 54),
-> incident-response (54 / 54) and detection-engineering (44 / 43) families are at target;
-> vulnerability analysis and privilege escalation are below target.
+> incident-response (54 / 54), detection-engineering (44 / 43) and vulnerability-analysis
+> (24 / 22) families are at target; only privilege escalation is below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -29,7 +29,8 @@ pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucinat
        tests/test_ad_family_v3.py tests/test_crypto_family_v3.py \
        tests/test_fundamentals_family_v3.py tests/test_web_family_v3.py \
        tests/test_windows_family_v3.py tests/test_network_family_v3.py \
-       tests/test_ir_family_v3.py tests/test_detection_family_v3.py
+       tests/test_ir_family_v3.py tests/test_detection_family_v3.py \
+       tests/test_vuln_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -90,6 +91,11 @@ Rebuilding leaves the dataset unchanged.
 The detection-engineering family reads `data/knowledge/detection_ledger.json`; rebuild it
 with `python scripts/build_detection_ledger.py` (Suricata 7, GNU grep with PCRE, jq; no
 network). Rebuilding leaves the dataset unchanged.
+
+The vulnerability-analysis family reads `data/knowledge/vuln_ledger.json`; rebuild it as
+root with `python scripts/build_vuln_ledger.py --semver-dir DIR` (dpkg, gcc + binutils,
+OpenSSH `sshd`, Node.js with `npm install semver@7` in DIR, and the Python packages
+`packaging` and `cvss`; no network). Rebuilding leaves the dataset unchanged.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -522,6 +528,43 @@ other flavours against their documented behaviour, and re-implements each jq fil
 rules; ten deliberate corruptions — eight in the engine records — each make it fail (one
 first slipped through, which tightened the jq test to compare the output block exactly).
 
+### 2.13 The vulnerability-analysis family
+
+23 new rows (`src/gemma_cyber/data/vuln_scenarios.py`), plus 1 v0.2 row (responsible
+disclosure); 3 v0.2 rows taught benchmark answers and are excluded (§3.5). The benchmark asks
+how to prioritise by CVSS, exposure and exploitation, about a TLS 1.0 scanner finding,
+banner-based results, zero-days and compensating controls, so the new rows teach **the
+mechanics an analyst gets wrong when deciding whether something is affected**, and a real
+implementation decides every verdict (`scripts/build_vuln_ledger.py`, 23/23 checks):
+
+* **Is this version affected?** — `dpkg --compare-versions` (dpkg 1.22), Python
+  `packaging` 26.3 (PEP 440), and npm `semver` 7.8 under Node 22.
+* **CVSS v3.1 arithmetic** — the `cvss` 3.6 library.
+* **Binary hardening** — small programs built with gcc 13.3 under different flags, read back
+  with binutils 2.42 `readelf`.
+* **Effective sshd settings** — OpenSSH 9.6 `sshd -T` (and `-C addr=...` per client).
+
+The builder's expected values caught two predictions of mine before any row used them: a
+`~rc2` Debian version is *not* the fixed release (I had the expectation backwards), and
+Ubuntu's `_FORTIFY_SOURCE=3` leaves `snprintf(buf, sizeof buf, ...)` unchecked because gcc
+can prove it safe — so the FORTIFY row now uses `printf`, which becomes `__printf_chk`.
+
+| Skill (rows) | Cases |
+|---|---|
+| Version matching (9) | dpkg `~` before the release, revisions compared numerically, an omitted epoch; PEP 440 `!=2.1.*` and a release candidate inside an affected range; npm `^0.y` stopping before the fix, `^1.x` reaching it, `~` patch-only, and `semver.satisfies` skipping pre-releases unless asked |
+| CVSS v3.1 (5) | Scope Changed (×1.08 and a steeper impact curve); PR weights that change with scope; local vs physical attack vector; user interaction; Roundup from the subscores |
+| Binary hardening (5) | Ubuntu's defaults (PIE, NX, full RELRO, canary, FORTIFY); a build with all of them off; partial RELRO without `BIND_NOW`; no canary symbol in a program with no buffers; FORTIFY only when optimizing |
+| sshd (4) | the first value wins; a drop-in included first overrides the main file; `Match` running to the next `Match` regardless of indentation; `prohibit-password` reported as `without-password` |
+
+**Kept clear of the benchmarks** (`RESERVED`): a test bans prioritisation, KEV, compensating
+controls, TLS 1.0, backports, banners, false positives, zero-days, the web vulnerability
+classes, buffer overflows, return addresses, overwriting, shellcode, ROP, `strcpy` and
+uploads. Closest prompt to any benchmark item: Jaccard 0.04; most similar answer pair: 0.16.
+`tests/test_vuln_family_v3.py` needs none of the tools: it carries Debian's version-comparison
+algorithm, a PEP 440 model, npm range expansion, the CVSS v3.1 formula with the
+specification's Roundup, a readelf interpreter and an sshd_config model; eleven deliberate
+corruptions — eight in the tool records — each make it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -700,6 +743,11 @@ attachment = Initial Access and PsExec, `att-0106` **test**, `v3-mcq-psexec-id` 
 `train-det-4662-dcsync` (`ad-0105`, `v3-attack-dcsync`) and `train-det-splunk-spray` (v1
 `log-0002`).
 
+Three of the four reused **vulnerability-analysis** rows taught benchmark answers:
+`train-vuln-cvss-base-vs-env` and `train-vuln-known-exploited` (exposure and exploitation
+over base score, `vuln-0102`) and `train-vuln-patch-vs-mitigate` (compensating controls,
+`vuln-0106`).
+
 Reused rows of the families not yet scaled have **not** had this review; do it as each is
 scaled.
 
@@ -735,14 +783,13 @@ pattern out.
 | web_security | **54** | 54 |
 | detection_engineering | **44** | 43 |
 | privilege_escalation | 4 | 22 |
-| vulnerability_analysis | 4 | 22 |
+| vulnerability_analysis | **24** | 22 |
 
 ## 5. Next steps
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+36 rows overall: vulnerability
-   analysis and privilege escalation need 18 each).
+2. **Scale the last family**: privilege escalation needs 18 more rows.
 3. **Confirm the CVE Program Terms of Use** wording (cve.org was not reachable from the
    build environment; the cvelistV5 README points to it). See `DATA_LICENSES.md`.
 4. **Before training**: pre-register exp-003 in `docs/experiments/`; consider the
