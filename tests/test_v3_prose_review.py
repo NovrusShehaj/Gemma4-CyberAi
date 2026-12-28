@@ -130,3 +130,12 @@ def test_packet_answers_have_no_empty_fields() -> None:
 def test_comm_rename_is_proven_by_the_ir_ledger() -> None:
     from gemma_cyber.data import ir_scenarios as ir
     assert ir.load_ir_ledger()["checks"]["proc:comm-is-mutable"]
+
+
+def test_sudo_sessions_report_commands_not_unseen_effects() -> None:
+    """sudo logs that a command ran, not what it changed (Codex review of 309202c)."""
+    for r in _rows("v3-log-sudo-session-"):
+        a = r.messages[2].content
+        assert "SSH in as root from now on" not in a and "runs as root at every boot" not in a, r.id
+        if "**Suspicious entries**" in a:
+            assert "not whether it worked or what it changed" in a, r.id

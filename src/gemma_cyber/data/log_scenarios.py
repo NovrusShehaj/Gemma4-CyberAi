@@ -553,11 +553,12 @@ def _persistence_steps(rng: random.Random, P: Pools) -> list[tuple[list[str], st
     blob, cronf = rng.sample(["kworkerd", "x11cache", "sshd-update", "lib64util", "fontd"], 2)
     return [
         (["/usr/bin/mkdir -p /root/.ssh", "/usr/bin/tee -a /root/.ssh/authorized_keys"],
-         "T1098.004", "appends a key to root's `authorized_keys` — SSH in as root from now on"),
+         "T1098.004", "appends its standard input to root's `authorized_keys` — if that was "
+                      "a public key, whoever holds it can now SSH in as root"),
         ([f"/usr/bin/cp /tmp/.cache/{svc}.service /etc/systemd/system/{svc}.service",
           f"/usr/bin/systemctl enable --now {svc}.service"],
-         "T1543.002", "installs a systemd unit staged in /tmp and starts it; it runs as root "
-                      "at every boot"),
+         "T1543.002", "copies a unit file staged in /tmp into the system directory, enables "
+                      "it and starts it — read the unit to see what it runs, and as whom"),
         ([f"/usr/bin/crontab -u root /tmp/.{cronf}"],
          "T1053.003", "replaces root's crontab with a file from /tmp"),
         ([f"/usr/sbin/useradd -o -u 0 -g 0 -M -s /bin/bash {acct}", f"/usr/bin/passwd {acct}"],
@@ -631,15 +632,17 @@ def sudo_session(i: int, rng: random.Random, R: Render, P: Pools, X: AttackIndex
         extra = ""
         if any(tid == "T1098.004" for _, tid, _ in chosen):
             extra += (" sudo logs the command line, not the data piped into `tee`, so read "
-                      "`/root/.ssh/authorized_keys` to see which key was added.")
+                      "`/root/.ssh/authorized_keys` to see which key, if any, was added.")
         if any(tid == "T1070.002" for _, tid, _ in chosen):
             extra += (" The local logs were emptied, so this forwarded copy may be the only "
                       "record of the session: preserve it.")
         a = (f"**Suspicious entries** (`{user}` on {tty}):\n" + "\n".join(bullets) + "\n\n"
              f"**Routine entries:** {', '.join(f'`{c}`' for c in ok)} — cover for the "
              f"session or ordinary work.\n\n"
-             f"**Assessment:** someone with root through `{user}`'s sudo rights is "
-             f"{_aims(tids)}. Treat {host} as compromised.{extra}"
+             f"**Assessment:** these are the commands of someone with root through "
+             f"`{user}`'s sudo rights {_aims(tids)}. sudo records that it ran each one, not "
+             f"whether it worked or what it changed, so confirm the changes on {host} — and "
+             f"treat it as compromised until you have.{extra}"
              f"\n\n**Next steps:** isolate {host}; undo each change above after imaging it; "
              f"find how the {tty} session started and whether `{user}`'s credentials are "
              f"stolen; rotate them.")
