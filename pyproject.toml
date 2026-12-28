@@ -122,9 +122,7 @@ module = [
     # croniter / dkimpy are needed only to rebuild data/knowledge/ir_ledger.json
     # (scripts/build_ir_ledger.py); not in uv.lock, and the dev/CI env never runs that script.
     "croniter",
-    "croniter.*",
     "dkim",
-    "dkim.*",
 ]
 ignore_missing_imports = true
 

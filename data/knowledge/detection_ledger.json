@@ -1,0 +1,517 @@
+{
+ "schema": "gemma-cyber/detection-ledger@1",
+ "retrieved": "2026-12-28",
+ "tools": {
+  "suricata": "7.0.3",
+  "grep": "3.11",
+  "pcre2": "10.42",
+  "jq": "1.7",
+  "python": "3.12.3"
+ },
+ "checks": {
+  "suricata:uri-normalized": true,
+  "suricata:host-case": true,
+  "suricata:port-vs-applayer": true,
+  "suricata:nocase": true,
+  "suricata:depth": true,
+  "suricata:distance-within": true,
+  "suricata:flow-direction": true,
+  "suricata:dsize": true,
+  "suricata:threshold-limit": true,
+  "suricata:threshold-count": true,
+  "suricata:pass-rule": true,
+  "suricata:negated-content": true,
+  "suricata:ip-negation": true,
+  "suricata:bidirectional": true,
+  "suricata:sni-endswith": true,
+  "suricata:dns-case": true,
+  "suricata:ua-startswith": true,
+  "suricata:uri-query": true,
+  "regex:unescaped-dot": true,
+  "regex:suffix-anchor": true,
+  "regex:suffix-fixed": true,
+  "regex:alternation": true,
+  "regex:greedy": true,
+  "regex:lazy": true,
+  "regex:word-boundary": true,
+  "regex:class-range": true,
+  "regex:digit-flavour": true,
+  "regex:case": true,
+  "regex:ip-loose": true,
+  "regex:multiline": true,
+  "regex:backslash-path": true,
+  "regex:greedy-agree": true,
+  "jq:null-vs-missing": true,
+  "jq:has-key": true,
+  "jq:string-contains": true,
+  "jq:array-contains": true,
+  "jq:alt-operator": true,
+  "jq:truthy-zero": true,
+  "jq:number-vs-string": true,
+  "jq:time-compare": true,
+  "jq:test-case": true,
+  "jq:test-icase": true,
+  "jq:length-null": true,
+  "jq:select-array": true
+ },
+ "suricata": {
+  "uri-normalized": {
+   "alerts": [
+    1001
+   ],
+   "counts": {
+    "1001": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "host-case": {
+   "alerts": [
+    1011
+   ],
+   "counts": {
+    "1011": 1
+   },
+   "warnings": [
+    "W: detect-http-host: rule 1012: A pattern with uppercase characters detected for http.host. The hostname buffer is normalized to lowercase, please specify a lowercase pattern.",
+    "E: detect: error parsing signature \"alert http any any -> any any (msg:\"host mixed\"; http.host; content:\"Files.Corp.Example\"; sid:1012;)\""
+   ],
+   "rc": 0
+  },
+  "port-vs-applayer": {
+   "alerts": [
+    1022
+   ],
+   "counts": {
+    "1022": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "nocase": {
+   "alerts": [
+    1032
+   ],
+   "counts": {
+    "1032": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "depth": {
+   "alerts": [
+    1042
+   ],
+   "counts": {
+    "1042": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "distance-within": {
+   "alerts": [
+    1051
+   ],
+   "counts": {
+    "1051": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "flow-direction": {
+   "alerts": [
+    1061
+   ],
+   "counts": {
+    "1061": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "dsize": {
+   "alerts": [],
+   "counts": {},
+   "warnings": [],
+   "rc": 0
+  },
+  "threshold-limit": {
+   "alerts": [
+    1081
+   ],
+   "counts": {
+    "1081": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "threshold-count": {
+   "alerts": [
+    1091
+   ],
+   "counts": {
+    "1091": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "pass-rule": {
+   "alerts": [],
+   "counts": {},
+   "warnings": [],
+   "rc": 0
+  },
+  "negated-content": {
+   "alerts": [
+    1111,
+    1111,
+    1111,
+    1112
+   ],
+   "counts": {
+    "1111": 3,
+    "1112": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "ip-negation": {
+   "alerts": [
+    1121
+   ],
+   "counts": {
+    "1121": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "bidirectional": {
+   "alerts": [
+    1131,
+    1132,
+    1132
+   ],
+   "counts": {
+    "1131": 1,
+    "1132": 2
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "sni-endswith": {
+   "alerts": [
+    1141
+   ],
+   "counts": {
+    "1141": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "dns-case": {
+   "alerts": [
+    1152
+   ],
+   "counts": {
+    "1152": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "ua-startswith": {
+   "alerts": [
+    1161
+   ],
+   "counts": {
+    "1161": 1
+   },
+   "warnings": [],
+   "rc": 0
+  },
+  "uri-query": {
+   "alerts": [
+    1171
+   ],
+   "counts": {
+    "1171": 1
+   },
+   "warnings": [],
+   "rc": 0
+  }
+ },
+ "regex": {
+  "unescaped-dot": {
+   "py": {
+    "matches": [
+     "update.vendor.example",
+     "update-vendor.example",
+     "updatexvendor.example"
+    ]
+   },
+   "ere": {
+    "matches": [
+     "update.vendor.example",
+     "update-vendor.example",
+     "updatexvendor.example"
+    ]
+   }
+  },
+  "suffix-anchor": {
+   "py": {
+    "matches": [
+     "vendor.example",
+     "cdn.vendor.example",
+     "evilvendor.example"
+    ]
+   },
+   "ere": {
+    "matches": [
+     "vendor.example",
+     "cdn.vendor.example",
+     "evilvendor.example"
+    ]
+   }
+  },
+  "suffix-fixed": {
+   "py": {
+    "matches": [
+     "vendor.example",
+     "cdn.vendor.example"
+    ]
+   },
+   "ere": {
+    "matches": [
+     "vendor.example",
+     "cdn.vendor.example"
+    ]
+   }
+  },
+  "alternation": {
+   "py": {
+    "matches": [
+     "admin",
+     "root",
+     "administrator-backup",
+     "chroot"
+    ]
+   },
+   "ere": {
+    "matches": [
+     "admin",
+     "root",
+     "administrator-backup",
+     "chroot"
+    ]
+   }
+  },
+  "greedy": {
+   "py": {
+    "capture": "dana action=login src=10.20.0.15"
+   },
+   "pcre": {
+    "capture": "dana action=login src=10.20.0.15"
+   }
+  },
+  "lazy": {
+   "py": {
+    "capture": "dana"
+   },
+   "pcre": {
+    "capture": "dana"
+   }
+  },
+  "word-boundary": {
+   "py": {
+    "matches": [
+     "pass",
+     "pass-reset"
+    ]
+   },
+   "pcre": {
+    "matches": [
+     "pass",
+     "pass-reset"
+    ]
+   }
+  },
+  "class-range": {
+   "py": {
+    "matches": [
+     "Dana",
+     "svc_backup",
+     "admin^",
+     "j[ack]"
+    ]
+   },
+   "ere": {
+    "matches": [
+     "Dana",
+     "svc_backup",
+     "admin^",
+     "j[ack]"
+    ]
+   }
+  },
+  "digit-flavour": {
+   "py": {
+    "matches": [
+     "port=4444"
+    ]
+   },
+   "ere": {
+    "matches": [
+     "port=dd"
+    ]
+   },
+   "pcre": {
+    "matches": [
+     "port=4444"
+    ]
+   }
+  },
+  "backslash-path": {
+   "py": {
+    "error": "re.error: incomplete escape \\U at position 2"
+   },
+   "ere": {
+    "error": "Trailing backslash"
+   },
+   "pcre": {
+    "error": "PCRE2 does not support \\F, \\L, \\l, \\N{name}, \\U, or \\u"
+   }
+  },
+  "case": {
+   "py": {
+    "matches": [
+     "curl/8.5.0"
+    ]
+   },
+   "ere": {
+    "matches": [
+     "curl/8.5.0"
+    ]
+   },
+   "ere-i": {
+    "matches": [
+     "curl/8.5.0",
+     "Curl/8.5.0",
+     "CURL/7.68"
+    ]
+   }
+  },
+  "ip-loose": {
+   "py": {
+    "found": [
+     "10.20.0.15",
+     "999.1.2.3",
+     "1.2.3.456",
+     "234.5.6.7"
+    ]
+   },
+   "pcre": {
+    "found": [
+     "10.20.0.15",
+     "999.1.2.3",
+     "1.2.3.456",
+     "234.5.6.7"
+    ]
+   }
+  },
+  "multiline": {
+   "py": {
+    "matches": []
+   },
+   "py-m": {
+    "matches": [
+     "ERROR"
+    ]
+   }
+  }
+ },
+ "jq": {
+  "null-vs-missing": {
+   "output": [
+    "ConsoleLogin",
+    "AttachUserPolicy",
+    "CreateAccessKey"
+   ],
+   "error": null
+  },
+  "has-key": {
+   "output": [
+    "ConsoleLogin",
+    "CreateAccessKey"
+   ],
+   "error": null
+  },
+  "string-contains": {
+   "output": [
+    "2026-03-02T10:03:40Z",
+    "2026-03-02T05:05:01-05:00"
+   ],
+   "error": null
+  },
+  "array-contains": {
+   "output": [
+    "AttachUserPolicy"
+   ],
+   "error": null
+  },
+  "alt-operator": {
+   "output": [
+    "ConsoleLogin: mfa=true",
+    "ConsoleLogin: mfa=unknown",
+    "AttachUserPolicy: mfa=unknown",
+    "CreateAccessKey: mfa=unknown"
+   ],
+   "error": null
+  },
+  "truthy-zero": {
+   "output": [
+    "2026-03-02T09:58:12Z",
+    "2026-03-02T05:05:01-05:00"
+   ],
+   "error": null
+  },
+  "number-vs-string": {
+   "output": [
+    "2026-03-02T09:58:12Z",
+    "2026-03-02T10:07:55Z"
+   ],
+   "error": null
+  },
+  "time-compare": {
+   "output": [
+    "CreateAccessKey"
+   ],
+   "error": null
+  },
+  "test-case": {
+   "output": [
+    "AttachUserPolicy"
+   ],
+   "error": null
+  },
+  "test-icase": {
+   "output": [
+    "AttachUserPolicy",
+    "CreateAccessKey"
+   ],
+   "error": null
+  },
+  "length-null": {
+   "output": [
+    "ConsoleLogin 2 0",
+    "ConsoleLogin 1 0",
+    "AttachUserPolicy 1 1",
+    "CreateAccessKey 0 0"
+   ],
+   "error": null
+  },
+  "select-array": {
+   "output": [
+    "4"
+   ],
+   "error": null
+  }
+ }
+}

@@ -1,11 +1,11 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,452 rows (1,328 new, 124 reused from
+> **Status: work in progress, not train-ready.** 1,488 rows (1,371 new, 117 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
 > (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70), insufficient-evidence
 > (66 / 65), active-directory (62 / 60), cryptography (60 / 60), fundamentals (60 / 60),
-> web-security (54 / 54), Windows-security (60 / 54), network (55 / 54) and
-> incident-response (54 / 54) families are at target; detection engineering,
+> web-security (54 / 54), Windows-security (60 / 54), network (55 / 54),
+> incident-response (54 / 54) and detection-engineering (44 / 43) families are at target;
 > vulnerability analysis and privilege escalation are below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
@@ -29,7 +29,7 @@ pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucinat
        tests/test_ad_family_v3.py tests/test_crypto_family_v3.py \
        tests/test_fundamentals_family_v3.py tests/test_web_family_v3.py \
        tests/test_windows_family_v3.py tests/test_network_family_v3.py \
-       tests/test_ir_family_v3.py
+       tests/test_ir_family_v3.py tests/test_detection_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -86,6 +86,10 @@ The incident-response family reads `data/knowledge/ir_ledger.json`; rebuild it a
 `python scripts/build_ir_ledger.py` (util-linux, procps, iproute2, socat, dpkg, GNU date, and
 the Python packages `croniter` and `dkimpy`; network only to fetch util-linux's `last.c`).
 Rebuilding leaves the dataset unchanged.
+
+The detection-engineering family reads `data/knowledge/detection_ledger.json`; rebuild it
+with `python scripts/build_detection_ledger.py` (Suricata 7, GNU grep with PCRE, jq; no
+network). Rebuilding leaves the dataset unchanged.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -479,6 +483,45 @@ the 2026 DST rules, a wtmp session pairer, a DKIM coverage model (with RFC 6376 
 canonicalization, which re-derives `l=`) and a dpkg-verify model; ten deliberate corruptions
 — seven in the tool records — each make it fail.
 
+### 2.12 The detection-engineering family
+
+43 new rows (`src/gemma_cyber/data/detection_scenarios.py`), plus 1 v0.2 row (a KQL query
+for new services); 7 v0.2 rows taught benchmark answers and are excluded (§3.5). The
+benchmark asks what Sigma and YARA are for, how to sharpen a PowerShell rule, the tuning
+trade-off, behavioural detection of LOLBins, Kerberoasting via 4769, the Pyramid of Pain and
+how to validate a rule — so the new rows avoid Sigma, YARA and all of those, and teach **how
+detection engines actually interpret rules**, with a real engine deciding every verdict
+(`scripts/build_detection_ledger.py`, 44/44 checks):
+
+* **Suricata 7.0.3** reads packet captures built here — complete TCP sessions with HTTP, a
+  TLS ClientHello, DNS — with each scenario's rules; the answers report the signatures that
+  alerted (with counts) and the engine's own load errors.
+* **Regular expressions** run in Python `re`, GNU grep 3.11 ERE (`-E`) and PCRE2 10.42
+  (`-P`).
+* **jq 1.7** runs each filter over the same four JSON audit events.
+
+The expected verdicts are written out in the builder; two of mine were wrong and the engines
+corrected them before any row used them. `http.header` without a direction also inspects
+*response* headers, so a negated `User-Agent` match fired on every response (the row now
+shows that and the `flow:to_server` fix). And a rule with capitals in `http.host` isn't
+merely ineffective — Suricata refuses to load it (`error parsing signature`).
+
+| Skill (rows) | Cases |
+|---|---|
+| Suricata (18) | `http.uri` decodes `%61` while raw content doesn't; `http.host` is lowercased (and capitals make the rule fail to load); port-based vs app-layer rules; `nocase`; `depth`; `distance`/`within`; `flow:to_server`; `dsize` is per packet; threshold `limit` vs `threshold`; `pass` suppressing alerts; negated content across both directions; IP negation; `->` vs `<>`; `tls.sni` with `endswith`; `dns.query` case; `http.user_agent` with `startswith`; the query string inside `http.uri` |
+| Regex (13) | unescaped dots; suffix anchors and the `(^|\.)` fix; alternation precedence; greedy vs lazy captures; `\b` and hyphens; `[A-z]`; `\d` in ERE vs Python/PCRE; Windows paths rejected by all three engines; case; loose IPv4 patterns; `^` without multi-line mode |
+| jq (12) | `== null` vs `has`; `contains` as substring, for strings and arrays; `//` replacing `false`; `0` is truthy; numbers vs numeric strings; timestamp strings with different offsets; `test` with and without `"i"`; `length` of null; `select` over `.[]` |
+
+**Kept clear of the benchmarks** (`RESERVED`): a test bans Sigma, YARA, PowerShell, LOLBins,
+living off the land, parent/child, the Pyramid of Pain, Kerberoasting, 4769, RC4, false
+positives/negatives, tuning, TTPs, LSASS, DCSync, spraying, initial access, PsExec and web
+shells. Closest prompt to any benchmark item: Jaccard 0.03; most similar answer pair: 0.16.
+`tests/test_detection_family_v3.py` parses the scenario packets itself and predicts every
+rule's alert count from the keyword semantics, re-runs the regexes in Python and checks the
+other flavours against their documented behaviour, and re-implements each jq filter with jq's
+rules; ten deliberate corruptions — eight in the engine records — each make it fail (one
+first slipped through, which tightened the jq test to compare the output block exactly).
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -648,6 +691,15 @@ Nine of the ten reused **incident-response** rows taught benchmark answers:
 `train-ir-dc-compromise-krbtgt` (`ad-0108`, **test**) and `train-ir-insider-offboarding`
 (revoking sessions and OAuth grants, `ir-0105`).
 
+Seven of the eight reused **detection-engineering** rows taught benchmark answers:
+`train-det-sigma-ps-download` (sharpening a PowerShell rule, `det-0103` **test**; Sigma,
+`det-0101`), `train-det-yara-php-webshell` (what YARA is for, `det-0102`; web shells, `ir-0106`
+**test**), `train-det-sysmon-lsass` (LSASS dumping, v1 `att-0001`, `v3-attack-lsass_dumping`),
+`train-det-4769-kerberoast` (`det-0106`), `train-det-attack-chain-mapping` (phishing
+attachment = Initial Access and PsExec, `att-0106` **test**, `v3-mcq-psexec-id` **test**),
+`train-det-4662-dcsync` (`ad-0105`, `v3-attack-dcsync`) and `train-det-splunk-spray` (v1
+`log-0002`).
+
 Reused rows of the families not yet scaled have **not** had this review; do it as each is
 scaled.
 
@@ -681,7 +733,7 @@ pattern out.
 | network | **55** | 54 |
 | windows_security | **60** | 54 |
 | web_security | **54** | 54 |
-| detection_engineering | 8 | 43 |
+| detection_engineering | **44** | 43 |
 | privilege_escalation | 4 | 22 |
 | vulnerability_analysis | 4 | 22 |
 
@@ -689,12 +741,8 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+71 rows overall: detection
-   engineering needs 35, vulnerability analysis and privilege escalation 18 each).
-   Audit each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF
-   and insufficient evidence. They are hand-authored and need the same
-   verification discipline; reuse the ledger pattern wherever a claim can be checked
-   against a source.
+2. **Scale the other families** to their targets (+36 rows overall: vulnerability
+   analysis and privilege escalation need 18 each).
 3. **Confirm the CVE Program Terms of Use** wording (cve.org was not reachable from the
    build environment; the cvelistV5 README points to it). See `DATA_LICENSES.md`.
 4. **Before training**: pre-register exp-003 in `docs/experiments/`; consider the

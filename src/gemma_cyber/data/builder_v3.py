@@ -46,6 +46,7 @@ from gemma_cyber.data import (
     ad_scenarios,
     crypto_scenarios,
     ctf_scenarios,
+    detection_scenarios,
     evidence_scenarios,
     fundamentals_scenarios,
     ir_scenarios,
@@ -224,6 +225,16 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-ir-contain-vs-eradicate": "NIST lifecycle phases = v2 ir-0102",
     "train-ir-dc-compromise-krbtgt": "reset krbtgt twice = v2 TEST ad-0108",
     "train-ir-insider-offboarding": "revoke sessions/tokens, OAuth grants = v2 ir-0105",
+    # detection-engineering rows that teach a benchmark item's answer
+    "train-det-sigma-ps-download": "sharpening a PowerShell detection = v2 TEST det-0103; Sigma "
+                                   "= det-0101",
+    "train-det-yara-php-webshell": "what YARA is for = v2 det-0102; web shells = TEST ir-0106",
+    "train-det-sysmon-lsass": "LSASS credential dumping = v1 att-0001, v3 attack-lsass_dumping",
+    "train-det-4769-kerberoast": "4769 + RC4 for Kerberoasting = v2 det-0106",
+    "train-det-attack-chain-mapping": "phishing attachment = Initial Access, PsExec = v2 TEST "
+                                      "att-0106, v3 TEST mcq-psexec-id",
+    "train-det-4662-dcsync": "replication rights abuse = v2 ad-0105, v3 attack-dcsync",
+    "train-det-splunk-spray": "many usernames from one source = spraying, v1 log-0002",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -239,6 +250,7 @@ SYS_ANALYST = v2.SYS_ANALYST
 SYS_AD = v2.SYS_AD
 SYS_FUND = v2.SYS_FUND
 SYS_IR = v2.SYS_IR
+SYS_DET = v2.SYS_DET
 
 
 # ----------------------------------------------------------------------------------
@@ -995,6 +1007,15 @@ def _ir_family_v3(c: _Collector) -> None:
               tags=["incident_response", case.kind, case.sub])
 
 
+def _detection_family_v3(c: _Collector) -> None:
+    """Suricata, regex-flavour and jq behaviour observed in the real engines (see
+    `detection_scenarios` and data/knowledge/detection_ledger.json)."""
+    for case in detection_scenarios.generate(detection_scenarios.load_detection_ledger()):
+        c.add(case.id, SYS_DET, case.prompt, case.answer, task_type="detection_engineering",
+              difficulty=case.difficulty, domain="blue_team",
+              tags=["detection_engineering", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -1046,6 +1067,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _windows_family_v3(c)
     _network_family_v3(c)
     _ir_family_v3(c)
+    _detection_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 
