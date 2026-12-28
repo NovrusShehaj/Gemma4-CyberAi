@@ -1,11 +1,12 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,408 rows (1,275 new, 133 reused from
+> **Status: work in progress, not train-ready.** 1,452 rows (1,328 new, 124 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
 > (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70), insufficient-evidence
 > (66 / 65), active-directory (62 / 60), cryptography (60 / 60), fundamentals (60 / 60),
-> web-security (54 / 54), Windows-security (60 / 54) and network (55 / 54) families are at
-> target; every other family is below target.
+> web-security (54 / 54), Windows-security (60 / 54), network (55 / 54) and
+> incident-response (54 / 54) families are at target; detection engineering,
+> vulnerability analysis and privilege escalation are below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -27,7 +28,8 @@ pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucinat
        tests/test_log_family_v3.py tests/test_ctf_family_v3.py tests/test_evidence_family_v3.py \
        tests/test_ad_family_v3.py tests/test_crypto_family_v3.py \
        tests/test_fundamentals_family_v3.py tests/test_web_family_v3.py \
-       tests/test_windows_family_v3.py tests/test_network_family_v3.py
+       tests/test_windows_family_v3.py tests/test_network_family_v3.py \
+       tests/test_ir_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -79,6 +81,11 @@ the dataset unchanged.
 The network family reads `data/knowledge/network_ledger.json`; rebuild it as root with
 `python scripts/build_network_ledger.py` (iproute2, nftables, iptables, tcpdump, socat,
 tshark, BIND 9 and dig; no internet). Rebuilding leaves the dataset unchanged.
+
+The incident-response family reads `data/knowledge/ir_ledger.json`; rebuild it as root with
+`python scripts/build_ir_ledger.py` (util-linux, procps, iproute2, socat, dpkg, GNU date, and
+the Python packages `croniter` and `dkimpy`; network only to fetch util-linux's `last.c`).
+Rebuilding leaves the dataset unchanged.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -425,6 +432,53 @@ packet parser and authoritative-DNS model and requires each to agree with both t
 and the recorded behaviour; nine deliberate corruptions — three in the kernel, tshark and
 BIND records, one an edited rule without a ledger rebuild — each make it fail.
 
+### 2.11 The incident-response family
+
+53 new rows (`src/gemma_cyber/data/ir_scenarios.py`), plus 1 v0.2 row (tabletop exercises);
+9 v0.2 rows taught benchmark answers and are excluded (§3.5). The benchmark asks about
+isolating rather than powering off, the NIST phases, order of volatility, scoping before
+reimaging, token revocation and BEC fixes, web-shell response, chain of custody, krbtgt and
+timestomping, so the new rows teach **what triage tools actually report and how to read
+them**, and a real tool produced every fact (`scripts/build_ir_ledger.py`, 60/60 checks):
+
+* **Live process triage** — the suspicious processes are started in a private PID, mount
+  and network namespace (`scripts/ir_proc_lab.py`, PIDs reproducible), and real `ps`,
+  `readlink /proc/PID/{exe,cwd}`, `ss`, `/proc/PID/{environ,maps,fd}` report on them;
+  kernel-thread facts (PPID 2 = `kthreadd`, no executable) come from the host.
+* **Cron schedules** — next run times from `croniter` 8.0.
+* **Timelines** — Python `zoneinfo` and GNU `date` (coreutils 9.4) on the IANA database.
+* **Login records** — `wtmp`/`btmp` files written by `utmpdump -r`, read by util-linux 2.39
+  `last`/`lastb`; the rule behind `gone - no logout` is checked in util-linux's own
+  `last.c` (`is_phantom`).
+* **Phishing triage** — DKIM signatures made and verified by `dkimpy` 1.1.8 (random keys;
+  `bh=`/`b=` are elided in the prompts, so the rows are reproducible).
+* **Package verification** — `dpkg --verify` (dpkg 1.22) against a package database.
+
+Building it corrected two assumptions of mine before any row shipped: `last`'s
+`still logged in` vs `gone - no logout` does not just test whether the PID is alive — it
+also compares the record with *this* machine's boot time, passwd and `/proc/PID/loginuid`
+(so on a copied wtmp every open session reads "gone") — and Ubuntu's `crontab` accepts a
+wrapping range like `22-2`, which I had expected it to reject; that row was dropped.
+
+| Skill (rows) | Cases |
+|---|---|
+| Process triage (12) | a fake `[kworker]`; a fake `sshd:` argv; a binary in hidden `/dev/shm`; a listener tied to user and binary; a deleted executable recovered from `/proc/PID/exe`; a deleted file read back through an open descriptor; PPID 1 ≠ started at boot; `HISTFILE=/dev/null` in the environment; an `LD_PRELOAD` library in `maps`; a service spawning a shell; a raw packet socket; `comm` truncated to 15 characters |
+| Cron (10) | `*/7` restarts each hour; day-of-month OR day-of-week; `*/6` hours; working hours; day 31; offset steps; Sunday as 0 and 7; a bounded `*/20` window; 29 February; month/weekday names |
+| Timelines (10) | DST offsets summer vs winter; a local time that never existed; one that happened twice; elapsed time across both transitions; merging three zones; ISO offsets; the southern hemisphere; +05:45; the weeks when US and UK DST disagree |
+| Login records (6) | session length; `crash` and the missing shutdown record; `gone - no logout` on a copied file; failed then successful logins from one address; a clean shutdown with `-x`; `last` showing the analyst's time zone |
+| DKIM (9) | pass; body edited; signed header edited; unsigned Reply-To added (still passes); relaxed vs simple canonicalization; `l=` letting appended text through; missing key; a valid signature from an unaligned domain |
+| Package verification (6) | a changed binary; a changed conffile; a missing file; an added file and a SUID bit it can't see; a rewritten md5sums file that hides a replaced binary |
+
+**Kept clear of the benchmarks** (`RESERVED`): a test bans isolation, powering off,
+volatility, chain of custody, reimaging, web shells, revocation, refresh tokens, MFA, OAuth,
+krbtgt, gMSA, timestomping, exfiltration, NIST, containment/eradication, ransomware,
+impossible travel, lessons learned, lateral movement and correlation. Closest prompt to any
+benchmark item: Jaccard 0.05; most similar answer pair: 0.15. `tests/test_ir_family_v3.py`
+needs neither croniter nor dkimpy: it carries its own cron matcher, a hand-written table of
+the 2026 DST rules, a wtmp session pairer, a DKIM coverage model (with RFC 6376 relaxed body
+canonicalization, which re-derives `l=`) and a dpkg-verify model; ten deliberate corruptions
+— seven in the tool records — each make it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -585,6 +639,15 @@ Five reused **network** rows taught benchmark answers: `train-net-arp-spoofing` 
 `win-0001`, `v3-proto-kerb-tgs`) and `train-net-tls13-handshake` ("(EC)DHE … forward
 secrecy is mandatory": `v3-proto-pfs`, the item `train-fund-pfs` was excluded for).
 
+Nine of the ten reused **incident-response** rows taught benchmark answers:
+`train-ir-ransomware-isolate-not-poweroff` (v1 `ir-0001`, `ir-0101`),
+`train-ir-bec-token-revoke` (`ir-0105`, `ir-0108` **test**), `train-ir-order-of-volatility`
+(`ir-0103`, **test**), `train-ir-webshell-eradicate` (`ir-0106` **test**, `ir-0104`, v1
+`ctf-0001`), `train-ir-svc-account-da` (gMSA, `ad-0107`), `train-ir-dfir-evidence-preservation`
+(chain of custody, `ir-0107`), `train-ir-contain-vs-eradicate` (`ir-0102`),
+`train-ir-dc-compromise-krbtgt` (`ad-0108`, **test**) and `train-ir-insider-offboarding`
+(revoking sessions and OAuth grants, `ir-0105`).
+
 Reused rows of the families not yet scaled have **not** had this review; do it as each is
 scaled.
 
@@ -614,7 +677,7 @@ pattern out.
 | active_directory | **62** | 60 |
 | cryptography | **60** | 60 |
 | fundamentals | **60** | 60 |
-| incident_response | 10 | 54 |
+| incident_response | **54** | 54 |
 | network | **55** | 54 |
 | windows_security | **60** | 54 |
 | web_security | **54** | 54 |
@@ -626,9 +689,8 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+115 rows overall; incident response
-   needs 44, detection engineering 35, vulnerability analysis and privilege escalation 18
-   each).
+2. **Scale the other families** to their targets (+71 rows overall: detection
+   engineering needs 35, vulnerability analysis and privilege escalation 18 each).
    Audit each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF
    and insufficient evidence. They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked

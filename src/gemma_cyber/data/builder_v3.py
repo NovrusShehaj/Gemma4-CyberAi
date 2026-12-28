@@ -48,6 +48,7 @@ from gemma_cyber.data import (
     ctf_scenarios,
     evidence_scenarios,
     fundamentals_scenarios,
+    ir_scenarios,
     log_scenarios,
     network_scenarios,
     web_scenarios,
@@ -212,6 +213,17 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-net-kerberos-flow": "service ticket encrypted with the service key = v1 win-0001, "
                                "v3 dev v3-proto-kerb-tgs (Kerberoasting)",
     "train-net-tls13-handshake": "(EC)DHE makes forward secrecy mandatory = v3 dev v3-proto-pfs",
+    # incident-response rows that teach a benchmark item's answer
+    "train-ir-ransomware-isolate-not-poweroff": "isolate, don't power off = v1 ir-0001, v2 ir-0101",
+    "train-ir-bec-token-revoke": "revoke tokens, MFA, BEC fixes = v2 ir-0105, TEST ir-0108",
+    "train-ir-order-of-volatility": "order of volatility = v2 TEST ir-0103",
+    "train-ir-webshell-eradicate": "web shell: preserve logs then contain = v2 TEST ir-0106, "
+                                   "ir-0104; upload flaw = v1 ctf-0001",
+    "train-ir-svc-account-da": "gMSA for service accounts = v2 ad-0107",
+    "train-ir-dfir-evidence-preservation": "chain of custody = v2 ir-0107",
+    "train-ir-contain-vs-eradicate": "NIST lifecycle phases = v2 ir-0102",
+    "train-ir-dc-compromise-krbtgt": "reset krbtgt twice = v2 TEST ad-0108",
+    "train-ir-insider-offboarding": "revoke sessions/tokens, OAuth grants = v2 ir-0105",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -226,6 +238,7 @@ SYS_EDU = v2.SYS_EDU
 SYS_ANALYST = v2.SYS_ANALYST
 SYS_AD = v2.SYS_AD
 SYS_FUND = v2.SYS_FUND
+SYS_IR = v2.SYS_IR
 
 
 # ----------------------------------------------------------------------------------
@@ -973,6 +986,15 @@ def _network_family_v3(c: _Collector) -> None:
               tags=["network", case.kind, case.sub])
 
 
+def _ir_family_v3(c: _Collector) -> None:
+    """Live-response, persistence, timeline, login-record, DKIM and package checks observed
+    with real tools (see `ir_scenarios` and data/knowledge/ir_ledger.json)."""
+    for case in ir_scenarios.generate(ir_scenarios.load_ir_ledger()):
+        c.add(case.id, SYS_IR, case.prompt, case.answer, task_type="incident_response",
+              difficulty=case.difficulty, domain="blue_team",
+              tags=["incident_response", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -1023,6 +1045,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _web_family_v3(c)
     _windows_family_v3(c)
     _network_family_v3(c)
+    _ir_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 
