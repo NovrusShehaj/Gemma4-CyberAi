@@ -160,7 +160,6 @@ FW_PLAN: dict[str, dict[str, Any]] = {
                      "want": ["timeout", "connected"]},
 }
 
-TIMEOUT = 2.5
 
 
 def _rules_text(p: dict[str, Any]) -> str:
@@ -188,7 +187,7 @@ def _outcome_text(r: dict[str, Any], pr: dict[str, Any]) -> str:
     if o == "reply":
         return "**gets a reply**"
     if o == "timeout":
-        return f"**times out** (nothing comes back within {TIMEOUT:g} s)"
+        return "**times out** (nothing comes back)"
     return f"**fails immediately with `{o}` (\"{r['detail']}\")**"
 
 
@@ -213,12 +212,12 @@ def _fw_case(cid: str, p: dict[str, Any], L: dict[str, Any], rng: random.Random)
                                                                        res["probes"],
                                                                        strict=True), 1)]
     wire = res.get("wire") or []
-    wire_txt = ("Captured on the server's interface: " + "; ".join(f"`{w}`" for w in wire)
+    wire_txt = ("On the server's interface: " + "; ".join(f"`{w}`" for w in wire)
                 + "." if wire else "")
     counters = res.get("counters") or {}
-    ctr = (f"The drop rule's counter reads {list(counters.values())[0]} packets for one connect "
-           "attempt — the SYN and the kernel's retransmissions of it; the capture sees them "
-           "arrive because it taps the interface before the firewall."
+    ctr = ("The drop rule's counter goes up by more than one packet per connect attempt — the "
+           "SYN and the kernel's retransmissions of it. A capture on the server still sees "
+           "them arrive, because it taps the interface before the firewall."
            if cid == "drop" and counters else "")
     why = FW_WHY[cid]
     a = "\n".join(parts) + f"\n\n{why}" + (f"\n\n{wire_txt}" if wire_txt else "") + \

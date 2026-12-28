@@ -139,8 +139,10 @@ def test_firewall(cases: list[ns.NetCase], ledger: dict) -> None:
             phrase = {"connected": "**connects**", "reply": "**gets a reply**",
                       "timeout": "**times out**"}.get(o, f"`{o}`")
             assert phrase in line, (cid, i, line)
-    assert ledger["firewall"]["drop"]["counters"] and \
-        "counter reads 3 packets" in _case(cases, "v3-net-fw-drop").answer
+    [packets] = ledger["firewall"]["drop"]["counters"].values()
+    assert int(packets) > 1  # the SYN and at least one retransmission
+    assert "goes up by more than one packet per connect attempt" in \
+        _case(cases, "v3-net-fw-drop").answer
 
 
 # -- packets ---------------------------------------------------------------------------

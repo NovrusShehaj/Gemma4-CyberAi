@@ -125,9 +125,9 @@ CERT_REASON = {
     "wild-apex": "a wildcard never matches the bare domain: `*.example.org` doesn't cover "
                  "`example.org` itself",
     "weak": "the RSA key is 1024 bits, below the 2048-bit minimum of OpenSSL's security "
-            "level 2 — the default for TLS clients on this system",
+            "level 2 — the default for TLS clients on Debian and Ubuntu",
     "sha1": "the certificate is signed with SHA-1, which OpenSSL's security level 2 — the "
-            "default for TLS clients on this system — no longer accepts",
+            "default for TLS clients on Debian and Ubuntu — no longer accepts",
     "eku-client": "its extended key usage allows only TLS client authentication, not a server",
     "selfsigned": "it is self-signed and not in the client's trust store",
     "untrusted-ca": "it was issued by a CA that isn't in the client's trust store",
@@ -164,7 +164,7 @@ def _cert_case(cid: str, spec: dict[str, Any], e: dict[str, Any], rng: random.Ra
         key = next(k for k in sorted(CERT_REASON, key=len, reverse=True) if cid.startswith(k))
         err = next((ln for ln in verify.splitlines() if ln.startswith("error ") and "depth" in ln),
                    verify.splitlines()[0])
-        hs = (f" A real handshake with a default `openssl s_client` fails the same way "
+        hs = (f" A handshake with a default `openssl s_client` fails the same way "
               f"(`{e['handshake']}`); note that plain `openssl verify` *without* `-auth_level` "
               f"doesn't apply this policy and would say OK." if e.get("handshake") else "")
         a = (f"**No — {CERT_REASON[key]}.**\n\n{cmd} fails with `{err}`.{hs}\n\n"

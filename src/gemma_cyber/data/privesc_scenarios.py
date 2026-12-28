@@ -234,8 +234,8 @@ UNIT_PLAN: dict[str, dict[str, Any]] = {
                  "ask": "It now runs as a dedicated user with NoNewPrivileges. Is that enough?"},
     "bind-cap": {"extra": "User=webd\nNoNewPrivileges=yes\nAmbientCapabilities=CAP_NET_BIND_SERVICE"
                           "\nCapabilityBoundingSet=CAP_NET_BIND_SERVICE\n",
-                 "ask": "The service must listen on port 443 without running as root. What does "
-                        "this do to the exposure score?"},
+                 "ask": "The service must listen on port 443 without running as root. How does "
+                        "this unit do that, and what is still exposed?"},
     "fs-ro": {"extra": "User=reportsync\nNoNewPrivileges=yes\nProtectSystem=strict\n"
                        "ProtectHome=yes\nPrivateTmp=yes\nReadWritePaths=/var/lib/report-sync\n",
               "ask": "Which file-system protections are now in place?"},
@@ -250,7 +250,7 @@ UNIT_PLAN: dict[str, dict[str, Any]] = {
                           "RestrictRealtime=yes\nRestrictSUIDSGID=yes\nRestrictNamespaces=yes\n"
                           "PrivateUsers=yes\nKeyringMode=private\nRemoveIPC=yes\nUMask=0077\n"
                           "IPAddressDeny=any\n",
-                 "ask": "After a hardening pass, what does systemd's own assessment say?"},
+                 "ask": "This is the unit after a hardening pass. What does that rating mean?"},
 }
 WATCH = ["User=/DynamicUser=", "NoNewPrivileges=", "ProtectSystem=", "ProtectHome=",
          "PrivateTmp=", "CapabilityBoundingSet=~CAP_SYS_ADMIN", "AmbientCapabilities="]
@@ -277,11 +277,13 @@ UNIT_WHY: dict[str, str] = {
 def _unit_case(cid: str, p: dict[str, Any], L: dict[str, Any], rng: random.Random) -> PrivCase:
     r = L["units"][cid]
     unit = UNIT_BASE + p["extra"]
-    prompt = f"`report-sync.service`:\n```ini\n{unit}```\n{p['ask']}"
+    # The score can't be worked out from the unit file, so the prompt gives it.
+    prompt = (f"`report-sync.service`:\n```ini\n{unit}```\n`systemd-analyze security "
+              f"--offline=true` rates it {r['score']} {r['verdict']}.\n{p['ask']}")
     shown = [f"`{x['name']}` — {x['desc']}" for x in r["failing"] if x["name"] in WATCH]
     passing = [w for w in WATCH if w not in {x["name"] for x in r["failing"]}]
-    a = (f"`systemd-analyze security --offline=true` rates it **{r['score']} {r['verdict']}**"
-         " (0 = fully confined, 10 = unconfined).\n"
+    a = (f"**{r['score']} {r['verdict']}** on systemd's exposure scale, where 0 is fully "
+         "confined and 10 is unconfined.\n"
          + (("Still flagged among the key checks:\n- " + "\n- ".join(shown) + "\n") if shown
             else "None of the key checks is flagged.\n")
          + (("Not flagged: " + ", ".join(f"`{w}`" for w in passing) + ".\n") if passing

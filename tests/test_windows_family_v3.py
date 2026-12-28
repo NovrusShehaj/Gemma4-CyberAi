@@ -251,3 +251,31 @@ def test_debug_privilege_respects_protected_processes(cases: list[ws.WinCase], l
     a = _case(cases, "v3-win-priv-debug-right").answer
     assert "*ordinary* process" in a and "*protected* processes" in a
     assert "memory of everything" not in a
+
+
+def test_samba_probe_skips_interpreters_that_are_not_installed(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """A missing python3.12 must not stop the search before python3.11 (Codex, 7276a08)."""
+    import importlib.util
+    import subprocess
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts/build_windows_ledger.py"
+    spec = importlib.util.spec_from_file_location("build_windows_ledger", path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    installed = {"python3": "/venv/python3", "python3.11": "/usr/bin/python3.11"}
+    tried = []
+
+    def run(cmd: list[str], **_: object) -> subprocess.CompletedProcess[bytes]:
+        if cmd[0] not in installed.values():
+            raise FileNotFoundError(cmd[0])
+        tried.append(cmd[0])
+        return subprocess.CompletedProcess(cmd, 0 if cmd[0].endswith("3.11") else 1)
+
+    monkeypatch.setattr(mod.shutil, "which", installed.get)
+    monkeypatch.setattr(mod.subprocess, "run", run)
+    assert mod.find_samba_python(None) == "/usr/bin/python3.11"
+    assert mod.find_samba_python("python3.10") == "/usr/bin/python3.11"
+    assert tried[:2] == ["/venv/python3", "/usr/bin/python3.11"]

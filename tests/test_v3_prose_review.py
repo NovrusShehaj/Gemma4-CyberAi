@@ -171,3 +171,32 @@ def test_answers_claim_only_what_the_prompt_shows() -> None:
         assert banned not in answer and required in answer, rid
     [udp] = [r for r in _rows("v3-net-fw-udp-open") if r.id == "v3-net-fw-udp-open"]
     assert "a service that sends every datagram back" in udp.messages[1].content
+
+
+#: Phrases by which an answer reported a run, capture or reading that the prompt never
+#: gave (review of 7276a08): training on them teaches a model to claim it ran something.
+CLAIMED_RUNS = re.compile(
+    r"Captured on the server|\(Checked as |kernel produced exactly|within 2\.5 s|on this system"
+    r"|counter reads \d|\bA real handshake|\(packaging \d|\b(?:we|I) (?:ran|tested|measured)\b")
+
+
+def test_no_answer_reports_a_run_the_prompt_does_not_show() -> None:
+    bad = [(r.id, m.group(0)) for r in _rows("v3-")
+           if (m := CLAIMED_RUNS.search(r.messages[2].content))]
+    assert bad == []
+
+
+def test_npm_and_unit_answers_use_only_figures_from_the_prompt() -> None:
+    npm = [r for r in _rows("v3-vuln-ver-npm-") if "Of the published" in r.messages[2].content]
+    assert len(npm) == 3
+    for r in npm:
+        shown = re.search(r"Published versions: ([^\n]*?)\. `package\.json`", r.messages[1].content)
+        assert shown, r.id
+        listed = re.search(r"Of the published (.*?), the newest that satisfies `[^`]+` is `([^`]+)`",
+                           " ".join(r.messages[2].content.split()))
+        assert listed and listed.group(1) == shown.group(1) and f"`{listed.group(2)}`" in shown.group(1), r.id
+    units = _rows("v3-privesc-unit-")
+    assert len(units) == 5
+    for r in units:
+        score = re.search(r"\*\*([\d.]+ [A-Z]+)\*\*", r.messages[2].content)
+        assert score and f"rates it {score.group(1)}." in r.messages[1].content, r.id

@@ -139,7 +139,10 @@ VERSION_WHY: dict[str, str] = {
 
 def _version_case(cid: str, p: dict[str, Any], L: dict[str, Any], rng: random.Random) -> VulnCase:
     r = L["versions"][cid]
-    prompt = f"Package `{p['pkg']}` ({ {'dpkg': 'Debian/Ubuntu', 'pep440': 'Python', 'npm': 'npm'}[p['scheme']] }). {p['ask']}"
+    prompt = f"Package `{p['pkg']}` ({ {'dpkg': 'Debian/Ubuntu', 'pep440': 'Python', 'npm': 'npm'}[p['scheme']] }). "
+    if "available" in p:  # the answer picks from these, so the prompt must list them
+        prompt += f"Published versions: {', '.join(f'`{v}`' for v in p['available'])}. "
+    prompt += p["ask"]
     s = p["scheme"]
     if s == "dpkg":
         verdict = "**Fixed.**" if r["fixed"] else "**Not fixed.**"
@@ -151,7 +154,7 @@ def _version_case(cid: str, p: dict[str, Any], L: dict[str, Any], rng: random.Ra
     elif s == "pep440":
         verdict = "**Affected.**" if r["in"] else "**Not affected.**"
         a = (f"{verdict} `Version(\"{p['installed']}\") in SpecifierSet(\"{p['spec']}\")` → "
-             f"`{r['in']}` (packaging {L['tools']['packaging']}). {VERSION_WHY[cid]}.")
+             f"`{r['in']}` (Python's `packaging` library). {VERSION_WHY[cid]}.")
     elif "available" in p:
         best = r["max_satisfying"]
         ok = r["fix_reachable"]

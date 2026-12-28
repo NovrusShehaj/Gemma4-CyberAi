@@ -167,7 +167,9 @@ def c_values(text: str) -> dict[str, int]:
 
 def find_samba_python(given: str | None) -> str:
     for cand in ([given] if given else []) + ["python3", "python3.12", "python3.11"]:
-        exe = shutil.which(cand) or cand
+        exe = shutil.which(cand)
+        if exe is None:  # not installed: try the next candidate
+            continue
         ok = subprocess.run([exe, "-I", "-c", "import samba.security"],  # noqa: S603
                             capture_output=True, check=False)
         if ok.returncode == 0:

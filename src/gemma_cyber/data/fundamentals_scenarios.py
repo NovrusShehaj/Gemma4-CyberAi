@@ -157,9 +157,8 @@ def _perm_case(cid: str, spec: dict[str, Any], e: dict[str, Any], rng: random.Ra
         a = (f"**`newfile`: {fm:03o} (`{_mode_str(fm, False)}`), `newdir`: {dm:03o} "
              f"(`{_mode_str(dm, True)}`).** New files start from 666 and directories from 777; "
              f"the umask removes bits: 666 & ~{um:03o} = {fm:03o}, 777 & ~{um:03o} = {dm:03o}. "
-             f"The kernel produced exactly these: `{e['result']}`."
-             + (" Nothing is readable by anyone else — a good default for a private account."
-                if um == 0o077 else " Group members can read but not write; others get "
+             + ("Nothing is readable by anyone else — a good default for a private account."
+                if um == 0o077 else "Group members can read but not write; others get "
                                     "nothing."))
         return FundCase(f"v3-fund-perm-{cid}", "perm", cid, prompt, a,
                         {"file_mode": fm, "dir_mode": dm}, "intermediate")
@@ -220,7 +219,6 @@ def _perm_case(cid: str, spec: dict[str, Any], e: dict[str, Any], rng: random.Ra
                 "`/tmp`." if dmode & 0o1000 else
                 "world-writable with no sticky bit, so anyone can delete anyone's files in it. "
                 "Add the sticky bit (`chmod +t`) to shared directories."))
-    a += "" if "kernel" in a else f" (Checked as `{user}`: {'allowed' if allowed else 'denied'}.)"
     return FundCase(f"v3-fund-perm-{cid}", "perm", cid, prompt, a, {"allowed": allowed},
                     "advanced" if cid in ("owner-less", "dir-no-x", "delete-sticky",
                                           "delete-nosticky", "dir-711-list") else "intermediate")
