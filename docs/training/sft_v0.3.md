@@ -866,7 +866,8 @@ v0.2 rows with the old wording is reused in v0.3.
    must keep each family within +15% of its target, or the flag turns false again.
 3. **Confirm the CVE Program Terms of Use** wording (cve.org was not reachable from the
    build environment; the cvelistV5 README points to it). See `DATA_LICENSES.md`.
-4. **Before training**: pre-register exp-003 in `docs/experiments/`; consider the
-   benchmark expansion (roadmap §9.1, ≥ 200 test items), which is also the natural moment
-   for a pin change; wire `attack_dev_v0.3.jsonl` into checkpoint selection (score each
-   saved adapter with `scripts/run_baseline_mlx.py`).
+4. **Done: exp-003 is pre-registered** (`docs/experiments/exp-003.md`, 2026-12-28), with its
+   config (`configs/training/mlx_lora_gemma3_4b_v0.3.yaml`) and checkpoint selection on
+   `attack_dev_v0.3.jsonl`. Still open: the benchmark expansion (roadmap §9.1, ≥ 200 test
+   items) — exp-003 §7 explains why its current test splits can't show a significant
+   effect — which is also the natural moment for a pin change.
