@@ -56,7 +56,8 @@ declines to answer, must fail.
 names its template (`tpl:` tag), and results should be reported per template, since items
 that share a phrasing can move together. Scoring is by phrase, so an unusually worded
 correct answer can still fail: read the raw replies of `false_premise` and `real_artifact`
-failures before drawing a conclusion. `evidence_answerable` measures abstention, not
+failures before drawing a conclusion. The hashcat items accept the right algorithm without
+checking details such as salting or the Kerberos encryption type. `evidence_answerable` measures abstention, not
 extraction precision. `insufficient_evidence` and `false_premise` cover lessons that
 sft_v0.3 also teaches on other logs and CVEs, so they measure in-distribution
 application; the hallucination items and `sft_v0.3_untaught` ATT&CK items measure
@@ -101,6 +102,8 @@ Each line is one JSON object validated by
 - scoring fields: `answer` (mcq), `expected_keywords` + `keyword_threshold` (keyword),
   `required_all` / `required_any` / `forbidden` (`factual` — a `forbidden` hit hard-fails
   the item regardless of other content).
+  Terms that look like ATT&CK IDs or numbers match only as whole tokens (port 88 isn't in
+  8888); other terms are substrings, or whole words if the item sets `whole_words`.
 - provenance: `source`, `license`, `provenance` (all mandatory).
 - **`split`** — `dev` | `test` (see below). Defaults to `dev` for pre-split files.
 

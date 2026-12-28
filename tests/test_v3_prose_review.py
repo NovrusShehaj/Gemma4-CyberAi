@@ -150,3 +150,24 @@ def test_unreviewed_key_login_does_not_assert_a_file_change() -> None:
         a = r.messages[2].content
         assert "has been added to" not in a and "classic persistence step" not in a, r.id
         assert "AuthorizedKeysCommand" in a and "sshd -T" in a, r.id
+
+
+#: row -> (what its answer may no longer claim, what the row must say instead). The prompt
+#: never showed the claimed fact (Codex, review of e6e5d4e, and a reread of both families).
+UNSTATED = {
+    "v3-ir-wtmp-fail-then-success": ("successful password-guessing sequence",
+                                     "don't record how a login was authenticated"),
+    "v3-ir-wtmp-session": ("UTC here", "this output doesn't say which"),
+    "v3-ir-wtmp-clean-shutdown": ("a minute later", "35 seconds later"),
+    "v3-net-fw-udp-open": ("The listener echoes", "It depends on the service"),
+    "v3-net-dns-axfr-allowed": ("allowed by `allow-transfer`", "The server lets this client do it"),
+}
+
+
+def test_answers_claim_only_what_the_prompt_shows() -> None:
+    for rid, (banned, required) in UNSTATED.items():
+        [row] = [r for r in _rows(rid) if r.id == rid]
+        answer = " ".join(row.messages[2].content.split())
+        assert banned not in answer and required in answer, rid
+    [udp] = [r for r in _rows("v3-net-fw-udp-open") if r.id == "v3-net-fw-udp-open"]
+    assert "a service that sends every datagram back" in udp.messages[1].content

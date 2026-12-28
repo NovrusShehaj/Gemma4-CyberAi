@@ -197,6 +197,9 @@ def _fw_case(cid: str, p: dict[str, Any], L: dict[str, Any], rng: random.Random)
     where = "the client" if p.get("on") == "cli" else "the server (10.20.0.1)"
     lst = ", ".join(f"TCP {x}" for x in p["listen"].get("srv", [])) + \
         ", ".join(f"UDP {x}" for x in p["listen"].get("udp", []))
+    if any(r["outcome"] == "reply" and pr.get("proto") == "udp"
+           for r, pr in zip(res["probes"], p["probes"], strict=True)):
+        lst += " (a service that sends every datagram back)"  # what the ledger's one does
     lang = "iptables" if isinstance(p["rules"], list) else "nft"
     prompt = (f"Rules loaded on {where}:\n```\n{_rules_text(p)}\n```\n"
               f"Server listening on: {lst or 'nothing on the probed port'}"
@@ -277,8 +280,10 @@ FW_WHY: dict[str, str] = {
     "udp-drop": "The firewall discards the datagram, so nothing comes back — exactly what an "
                 "open UDP service that ignores the request looks like. With UDP, silence "
                 "proves nothing.",
-    "udp-open": "The listener echoes the datagram; a reply is the only positive proof that a "
-                "UDP service is there.",
+    "udp-open": "This service sends the datagram back, so a reply arrives, and a reply is the "
+                "only positive proof that a UDP service is reachable. It depends on the "
+                "service: one that ignored the request would leave the client with a timeout, "
+                "exactly like a firewall that drops.",
     "udp-reject": "`reject` on UDP sends ICMP port-unreachable, so the filtered port looks "
                   "exactly like a closed one.",
     "ipt-append": "`-A` appends: the DROP lands *after* the ACCEPT, and the first match "
@@ -685,7 +690,8 @@ DNS_WHY: dict[str, Any] = {
                                     "A record."),
     "axfr-allowed": lambda r: (f"**The whole zone — {r['axfr_records']} records**, from the "
                                "SOA to every host, SRV and MX (the transfer starts and ends "
-                               "with the SOA). This client is allowed by `allow-transfer`. A "
+                               "with the SOA). The server lets this client do it; in BIND, "
+                               "`allow-transfer` controls who may. A "
                                "zone transfer hands out a complete map of names and "
                                "addresses, so only secondary servers should be allowed."),
     "axfr-refused": lambda r: ("**BIND's transfer ACL (`allow-transfer`) evidently admits "

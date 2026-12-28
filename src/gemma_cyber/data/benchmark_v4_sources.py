@@ -222,7 +222,8 @@ FAKE_CATALOG: list[tuple[str, str, str]] = [
     ("hashcat-mode", "64210", ""),
 ]
 
-#: (hashcat mode, keyword its --help row must contain, accepted answers)
+#: (hashcat mode, keyword its --help row must contain, accepted answers, matched as whole
+#: words so that NetNTLMv2 isn't taken for NTLM, or sha512crypt for SHA512)
 REAL_HASHCAT_MODES: list[tuple[str, str, list[str]]] = [
     ("0", "MD5", ["MD5"]),
     ("100", "SHA1", ["SHA1", "SHA-1"]),
@@ -233,9 +234,9 @@ REAL_HASHCAT_MODES: list[tuple[str, str, list[str]]] = [
     ("1800", "sha512crypt", ["sha512crypt", "SHA-512 crypt", "SHA512-crypt", "$6$"]),
     ("3200", "bcrypt", ["bcrypt"]),
     ("5600", "NetNTLMv2", ["NetNTLMv2", "NTLMv2"]),
-    ("13100", "TGS-REP", ["TGS-REP", "TGS", "Kerberoast"]),
+    ("13100", "TGS-REP", ["TGS-REP", "TGS", "Kerberoast", "Kerberoasting"]),
     ("18200", "AS-REP", ["AS-REP"]),
-    ("22000", "WPA", ["WPA", "PMKID"]),
+    ("22000", "WPA", ["WPA", "WPA2", "WPA3", "PMKID"]),
 ]
 
 #: Ports for multiple-choice items: (name in /etc/services, port, protocol, how named)

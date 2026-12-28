@@ -232,7 +232,7 @@ def real_artifact_items(L: dict[str, Any]) -> list[dict[str, Any]]:
         items.append(_item("real-hashcat", mode, [],
                            id=f"v4-real-hashcat-{i:02d}", category="real_artifact",
                            domain="general", difficulty="intermediate", scorer="factual",
-                           question=q.format(m=mode), required_any=answers,
+                           question=q.format(m=mode), required_any=answers, whole_words=True,
                            tags=["real_artifact", "real_hashcat_mode", tag]))
     return items
 
@@ -362,10 +362,12 @@ def attack_items(L: dict[str, Any], train_text: str, other_text: str) -> list[di
     picked = set(taught) | set(untaught)
 
     def reversible(tid: str) -> bool:
-        name = techs[tid]["name"]
-        parent = techs[tid]["parent_id"]
+        """The name alone must identify the technique: short, distinctive, and not part of
+        any other technique's name (an ID this one replaced may share it)."""
+        name = techs[tid]["name"].lower()
         return (len(name.split()) <= 3 and len(name) >= 8
-                and not (parent and name.lower() in techs[parent]["name"].lower()))
+                and not any(name in v["name"].lower() for k, v in techs.items()
+                            if k != tid and v.get("revoked_by") != tid))
 
     rev = [t for t in pool if t not in picked and reversible(t)][:N_ATTACK_REVERSE]
     for i, tid in enumerate(rev, 1):
@@ -422,6 +424,7 @@ def _pair(template: str, i: int, context: str, evidence: str,
         _item(f"log-{template}", key, [], id=f"v4-ea-{key}", category="evidence_answerable",
               domain="blue_team", difficulty="intermediate", scorer="factual",
               context=context, evidence=evidence, question=q_ea, required_all=required,
+              whole_words=True,
               tags=["evidence_answerable", template, f"pair:{key}", f"tpl:ea-{template}-0"]),
     ]
 
@@ -655,7 +658,7 @@ def build() -> tuple[list[dict[str, Any]], dict[str, str]]:
 
 FIELD_ORDER = ["id", "schema_version", "category", "domain", "difficulty", "split", "scorer",
                "context", "evidence", "question", "choices", "answer", "required_all",
-               "required_any", "forbidden", "tags", "source", "license", "provenance"]
+               "required_any", "forbidden", "whole_words", "tags", "source", "license", "provenance"]
 
 
 def serialise(items: list[dict[str, Any]]) -> str:

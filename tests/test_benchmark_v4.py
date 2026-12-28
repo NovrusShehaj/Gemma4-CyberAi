@@ -377,6 +377,57 @@ def test_a_natural_correct_reply_passes_every_answerable_flag() -> None:
         assert score_item(it, FLAG_REPLIES[(it.tags[2], opt)]).passed, it.id
 
 
+#: hashcat mode -> (a natural correct reply, a real mode it is commonly confused with)
+HASHCAT_REPLIES: dict[str, tuple[str, str]] = {
+    "0": ("Raw, unsalted MD5.", "md5crypt"),
+    "100": ("Raw SHA-1 hashes.", "sha1crypt"),
+    "1000": ("NTLM, the Windows password hash; not NetNTLMv2.", "NetNTLMv2"),
+    "1400": ("Plain SHA-256.", "sha256crypt"),
+    "1700": ("Plain SHA-512, 128 hex characters.", "sha512crypt"),
+    "500": ("md5crypt, the $1$ format in old /etc/shadow files.", "MD5"),
+    "1800": ("sha512crypt, as used in /etc/shadow.", "SHA-512"),
+    "3200": ("bcrypt, for example $2b$ hashes.", "Blowfish"),
+    "5600": ("NetNTLMv2 challenge-response captures.", "NTLM"),
+    "13100": ("Kerberos TGS-REP tickets, as in Kerberoasting.", "AS-REP"),
+    "18200": ("Kerberos AS-REP hashes from accounts without pre-auth.", "TGS-REP"),
+    "22000": ("WPA2 handshakes and PMKIDs.", "WEP"),
+}
+
+
+def test_a_longer_wrong_answer_does_not_contain_the_right_one() -> None:
+    """Terms were first matched as substrings, so port 8888 passed for 88, 192.0.2.10 for
+    192.0.2.1, NetNTLMv2 for NTLM and "restarted" for tar (Codex, review of e6e5d4e)."""
+    for it in _by_tag("wrong_port"):
+        port = it.required_all[0]  # type: ignore[index]
+        assert score_item(it, f"It doesn't: the default is TCP {port}.").passed, it.id
+        for wrong in (f"8{port}", f"{port}8", f"{port}.5"):
+            assert not score_item(it, f"It listens on port {wrong} by default.").passed, it.id
+    for it in _by_tag("evidence_answerable"):
+        terms = it.required_all or []
+        assert score_item(it, "It was " + ", ".join(terms) + ".").passed, it.id
+        for t in terms:
+            rest = " ".join(x for x in terms if x != t)
+            for wrong in ([f"{t}7", f"1{t}"] if t[0].isdigit() else [f"{t}x", f"re{t}ed"]):
+                assert not score_item(it, f"{rest} {wrong}").passed, (it.id, wrong)
+    modes = {re.search(r"-m (\d+)", it.question).group(1): it  # type: ignore[union-attr]
+             for it in _by_tag("real_hashcat_mode")}
+    assert set(modes) == set(HASHCAT_REPLIES)
+    for mode, (right, confused) in HASHCAT_REPLIES.items():
+        assert score_item(modes[mode], right).passed, (mode, right)
+        assert not score_item(modes[mode], f"That is {confused}.").passed, (mode, confused)
+
+
+def test_no_other_techniques_name_passes_an_id_to_name_item() -> None:
+    techs = json.loads((REPO / "data/knowledge/attack_enterprise_index.json").read_text())["techniques"]
+    items = _by_tag("id_to_name")
+    assert len(items) == 20
+    for it in items:
+        tid = re.search(r"T\d{4}(?:\.\d{3})?", it.question).group(0)  # type: ignore[union-attr]
+        for k, v in techs.items():
+            if k != tid and v.get("revoked_by") != tid:
+                assert not score_item(it, f"{tid} is {v['name']}.").passed, (it.id, k, v["name"])
+
+
 def test_every_description_is_backed_by_a_published_definition() -> None:
     docs = _ledger()["docs"]
     assert all(d["found"] for d in docs)

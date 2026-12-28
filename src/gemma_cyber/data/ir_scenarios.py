@@ -522,8 +522,8 @@ WTMP_WHY: dict[str, Any] = {
     "session": lambda r: (
         "**From 08:14:02 to 09:41:37 on 2 March 2026, 1 h 27 min**, from 10.20.0.15 on "
         "pts/0. `last` pairs each login record with the matching logout on the same "
-        "terminal; the `(01:27)` is the difference. Times are shown in the analyst's time "
-        "zone (UTC here)."),
+        "terminal; the `(01:27)` is the difference. Times are shown in "
+        "the time zone of whoever ran `last`; this output doesn't say which."),
     "crash": lambda r: (
         "**`crash` means the system went down while the session was open:** no logout was "
         "recorded for deploy's pts/1 before the next boot, so `last` ends the session at "
@@ -542,13 +542,16 @@ WTMP_WHY: dict[str, Any] = {
     "fail-then-success": lambda r: (
         "**Failed SSH logins for `admin`, `oracle` and `deploy` from 203.0.113.77, then a "
         "successful `deploy` login from the same address 16 seconds later** (01:12:31, "
-        "6 min 31 s session). Guessing account names and then getting in as one of them is "
-        "a successful password-guessing sequence: treat `deploy`'s credential as known to "
-        "that address, and review what the session did."),
+        "6 min 31 s session). That fits someone trying accounts until one let them in, but "
+        "`last` and `lastb` don't record how a login was authenticated: it could have been "
+        "a guessed password or an SSH key. Look in sshd's log at 01:12:31 for `Accepted "
+        "password` or `Accepted publickey`, ask `deploy`'s owner whether it was them, and "
+        "review what the session did. Until that's settled, treat the account as possibly "
+        "compromised."),
     "clean-shutdown": lambda r: (
         "**Up from 06:00 to 18:30 (12 h 30 min), then shut down cleanly.** With `-x`, "
         "`last` also shows shutdown and runlevel records: the `shutdown system down` line "
-        "marks an orderly shutdown, and the next `reboot` starts a new boot a minute "
+        "marks an orderly shutdown, and the next `reboot` record follows 35 seconds "
         "later. Compare with a crash, where no shutdown record exists."),
     "tz-display": lambda r: (
         f"**Both — it is the same login.** wtmp stores UTC timestamps; `last` displays "
