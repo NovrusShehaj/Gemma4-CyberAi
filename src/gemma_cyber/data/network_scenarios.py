@@ -485,7 +485,7 @@ def _pkt_case(cid: str, L: dict[str, Any], rng: random.Random) -> NetCase:
         lines.append(f"**IPv6** {_f(pk, 'ipv6.src')} → {_f(pk, 'ipv6.dst')}: payload length "
                      f"{_f(pk, 'ipv6.plen')}, next header {_f(pk, 'ipv6.nxt')} (TCP), hop limit "
                      f"{_f(pk, 'ipv6.hlim')}.")
-    if _f(pk, "tcp.srcport"):
+    if _f(pk, "tcp.srcport") and not _f(pk, "icmp.type"):  # an ICMP quote has no full TCP header
         opts = []
         if _f(pk, "tcp.options.mss_val"):
             opts.append(f"MSS {_f(pk, 'tcp.options.mss_val')}")
@@ -545,8 +545,10 @@ PKT_WHY: dict[str, Any] = {
                         "header − TCP header. The bytes are an HTTP request in cleartext.",
     "icmp-port": lambda d: "The target host has nothing listening on that UDP port — or a "
                            "firewall rejected the datagram with this message.",
-    "icmp-admin": lambda d: "A filter refused the TCP SYN and said so. Linux applications "
-                            "report this as \"No route to host\".",
+    "icmp-admin": lambda d: "A filter refused this TCP packet to port 9000 and said so. The "
+                            "quote holds only the first 8 bytes of its TCP header — the "
+                            "ports and sequence number — so its flags aren't visible. Linux "
+                            "applications report this as \"No route to host\".",
     "ttl-exceeded": lambda d: "A router (10.20.9.1) dropped the packet because its TTL "
                               "reached zero. The embedded datagram has TTL 1 and destination "
                               "port 33434 — the classic traceroute probe, one hop.",

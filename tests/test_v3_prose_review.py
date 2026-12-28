@@ -105,3 +105,28 @@ def test_direct_client_prompt_states_there_is_no_proxy() -> None:
 def test_unknown_cve_prompts_read_grammatically() -> None:
     for r in _rows("v3-halluc-cveunknown-"):
         assert not re.search(r", the an? ", r.messages[1].content), r.id
+
+
+# Codex review of 8fccd19 (2026-12-28).
+FINDINGS_2: list[tuple[str, str, str]] = [
+    ("v3-ir-proc-fake-sshd", "`comm` and `/proc/PID/exe` come from the kernel", "PR_SET_NAME"),
+    ("v3-ir-proc-fake-kworker", "shows what was really run", "PR_SET_NAME"),
+    ("v3-win-sddl-file-inherited", "= CORP\\Finance", "resolve it in the directory"),
+    ("v3-net-pkt-icmp-admin", "refused the TCP SYN", "flags aren't visible"),
+]
+
+
+@pytest.mark.parametrize(("prefix", "gone", "present"), FINDINGS_2, ids=[f[0] for f in FINDINGS_2])
+def test_second_review_finding_stays_fixed(prefix: str, gone: str, present: str) -> None:
+    test_review_finding_stays_fixed(prefix, gone, present)
+
+
+def test_packet_answers_have_no_empty_fields() -> None:
+    for r in _rows("v3-net-pkt-"):
+        a = r.messages[2].content
+        assert "****" not in a and "``" not in a and not re.search(r"(seq|ack|window) ,", a), r.id
+
+
+def test_comm_rename_is_proven_by_the_ir_ledger() -> None:
+    from gemma_cyber.data import ir_scenarios as ir
+    assert ir.load_ir_ledger()["checks"]["proc:comm-is-mutable"]

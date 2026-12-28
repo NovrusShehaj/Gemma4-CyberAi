@@ -324,6 +324,15 @@ def dpkg() -> dict[str, Any]:
 
 # -- shell ------------------------------------------------------------------------------
 
+def comm_rename() -> dict[str, Any]:
+    """A process may rename its own `comm` (prctl PR_SET_NAME = 15); `exe` doesn't change."""
+    script = ("import ctypes, os; ctypes.CDLL(None).prctl(15, b'sshd', 0, 0, 0); "
+              "print(open('/proc/self/comm').read().strip()); print(os.readlink('/proc/self/exe'))")
+    r = run(["python3", "-I", "-c", script])
+    comm, exe = (_clean(r.stdout) + ["", ""])[:2]
+    return {"comm": comm, "exe": exe}
+
+
 def shell_env_scope() -> dict[str, Any]:
     """`env VAR=... cmd` (how the proc lab starts its environ case) sets VAR for cmd only."""
     script = ("HISTFILE=/root/.bash_history; HISTSIZE=500; "
@@ -434,6 +443,8 @@ def checks_for(L: dict[str, Any]) -> dict[str, bool]:
     F = G["suid-added"]["find"]
     c["dpkg:suid-find-needs-no-mtime-filter"] = F["all"] == ["/usr/sbin/cron"] and \
         F["newer_status"] == [] and F["cnewer_status"] == ["/usr/sbin/cron"]
+    c["proc:comm-is-mutable"] = L["comm_rename"]["comm"] == "sshd" and \
+        "python3" in L["comm_rename"]["exe"]
     c["shell:env-sets-child-only"] = L["shell"]["output"] == [
         "child: /dev/null 0", "parent: /root/.bash_history 500"]
     return c
@@ -448,6 +459,7 @@ def main() -> int:
     from importlib.metadata import version as pkgv
     L: dict[str, Any] = {"proc": proc(), "cron": cron(), "tz": tz(), "wtmp": wtmp(),
                          "dkim": dkim_cases(), "dpkg": dpkg(), "shell": shell_env_scope(),
+                         "comm_rename": comm_rename(),
                          "sources": sources()}
     checks = checks_for(L)
     tools = {"kernel": version(["uname", "-r"], r"(\S+)"),

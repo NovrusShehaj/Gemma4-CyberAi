@@ -73,6 +73,7 @@
   "dpkg:suid-added": true,
   "dpkg:md5sums-rewritten": true,
   "dpkg:suid-find-needs-no-mtime-filter": true,
+  "proc:comm-is-mutable": true,
   "shell:env-sets-child-only": true
  },
  "proc": {
@@ -915,6 +916,10 @@
    "child: /dev/null 0",
    "parent: /root/.bash_history 500"
   ]
+ },
+ "comm_rename": {
+  "comm": "sshd",
+  "exe": "/usr/local/bin/python3.13"
  },
  "sources": {
   "util_linux_last_c": {

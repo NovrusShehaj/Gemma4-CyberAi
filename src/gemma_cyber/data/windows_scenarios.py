@@ -517,6 +517,9 @@ def _trustee(sid: str, L: dict[str, Any]) -> str:
         name, desc = SID_NAME.get(sid, sid), L["sid_aliases"][alias]
         extra = "" if desc.lower().split()[-1].rstrip("s") in name.lower() else f" ({desc.lower()})"
         return f"`{alias}` = {name}{extra}"
+    if sid.startswith("S-1-5-21-"):  # a domain SID: the descriptor alone can't name it
+        return (f"`{sid}` = a domain principal (RID {sid.rsplit('-', 1)[1]}, not a well-known "
+                f"SID; resolve it in the directory to name it)")
     return f"`{sid}` = {SID_NAME.get(sid, 'a domain account')}"
 
 

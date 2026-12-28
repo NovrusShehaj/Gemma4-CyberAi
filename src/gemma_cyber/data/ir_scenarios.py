@@ -145,13 +145,16 @@ PROC_WHY: dict[str, Any] = {
         f"`{d['exe']}` and its parent is PID {d['row']['ppid']}. A genuine kernel thread has no "
         f"executable at all (`readlink /proc/PID/exe` fails) and its parent is PID 2, "
         f"`{K['pid2_comm']}`. The brackets are just "
-        f"characters in argv; the `comm` column (`{d['row']['comm']}`) shows what was really "
-        "run. Hash and collect the executable, then look at what started the parent."),
+        f"characters in argv, and `comm` (`{d['row']['comm']}` here) only starts out as the "
+        "executable's name — a process can rename itself (`prctl(PR_SET_NAME)`). "
+        "`/proc/PID/exe` is what really runs: hash and collect it, then look at what started "
+        "the parent."),
     "fake-sshd": lambda d, K: (
         f"**No.** The arguments say `{d['row']['args']}`, but `comm` is "
         f"`{d['row']['comm']}` and the executable is `{d['exe']}`. argv[0] is set by whoever "
-        "starts a program and can say anything; `comm` and `/proc/PID/exe` come from the "
-        "kernel. A real sshd session process would resolve to the sshd binary (and descend "
+        "starts a program and can say anything; `comm` starts as the executable's name but "
+        "the process can change it too (`prctl(PR_SET_NAME)`); `/proc/PID/exe` is the "
+        "kernel's link to the file actually running. A real sshd session process would resolve to the sshd binary (and descend "
         "from the sshd listener)."),
     "shm-binary": lambda d, K: (
         f"**It runs from `{d['exe']}`** — a hidden directory on `/dev/shm`, a RAM-backed "
