@@ -260,12 +260,14 @@ def _sid_case(i: int, variant: str, extra: list[str], L: dict[str, Any],
         name = rng.choice(ls.WIN_SRV) if variant == "computer" else rng.choice(ls.WIN_DC)
         base = ["DOMAIN_GROUP_RID_COMPUTERS" if variant == "computer"
                 else "DOMAIN_GROUP_RID_CONTROLLERS"]
-        who = f"the computer account `{name}$`"
+        who = acct = f"the computer account `{name}$`"
     else:
         base = ["DOMAIN_GROUP_RID_USERS", "DOMAIN_ALIAS_RID_USERS"]
-        who = f"`{user}`" if variant != "local-admin" else f"`{user}` on a member server"
+        acct = f"`{user}`"
+        who = acct if variant != "local-admin" else f"`{user}` on a member server"
     groups = base + extra
-    sids = ["S-1-1-0", "S-1-5-11"] + [sid(g) for g in groups] + [f"{dom}-{rng.randint(1100, 1400)}"]
+    own_rid = rng.randint(1100, 1400)
+    sids = ["S-1-1-0", "S-1-5-11"] + [sid(g) for g in groups] + [f"{dom}-{own_rid}"]
     rng.shuffle(sids)
     prompt = (f"SIDs in the access token of {who}:\n```\n" + "\n".join(sids) + "\n```\n"
               + _pick(rng, ["Identify the well-known SIDs. Is this token privileged?",
@@ -282,8 +284,8 @@ def _sid_case(i: int, variant: str, extra: list[str], L: dict[str, Any],
             const = next((c for c in groups if R[c] == rid
                           and (s.startswith("S-1-5-32-") == (c in BUILTIN))), None)
             rows.append(f"- `{s}` — " + (f"{RID_NAME[const]} (RID {rid})" if const else
-                                         f"RID {rid}: not well-known — a group created in "
-                                         f"this domain; look it up"))
+                                         f"RID {rid}: not well-known — a principal (user, "
+                                         f"group or computer) created in this domain"))
     priv = [g for g in groups if g in PRIVILEGED]
     if variant == "dc":
         verdict = ("**This is a domain controller.** Domain Controllers (RID 516) is in the "
@@ -307,9 +309,13 @@ def _sid_case(i: int, variant: str, extra: list[str], L: dict[str, Any],
                         "account, not a privilege.")
     else:
         verdict = ("**Not privileged:** only default groups (Everyone, Authenticated Users, "
-                   "Domain Users / Domain Computers, BUILTIN\\Users) and one domain-created "
-                   "group — check what that group grants.")
-    a = "**The SIDs:**\n" + "\n".join(rows) + f"\n\n{verdict}"
+                   "Domain Users / Domain Computers, BUILTIN\\Users) plus the account's own "
+                   "SID.")
+    own = (f"\n\n**RID {own_rid}:** every access token carries the account's own SID, and "
+           f"this is the only SID here that isn't a well-known group — so it is almost "
+           f"certainly the SID of {acct} itself, not a group. Resolve it in the directory to "
+           f"be sure.")
+    a = "**The SIDs:**\n" + "\n".join(rows) + own + f"\n\n{verdict}"
     return AdCase(f"v3-ad-sid-{variant}", "sid", variant, prompt, a,
                   {"privileged": bool(priv) or variant in ("dc", "local-admin")},
                   "intermediate" if variant in ("user-plain", "user-da", "computer") else "advanced")

@@ -140,6 +140,11 @@ def main() -> int:
                 if spec.sub == "tar":
                     e["od_257"] = sh(f"od -A x -t x1z -j 256 -N 16 {name}", d).rstrip("\n")
                 ok = data[off:off + len(magic)] == magic and keyword in e["file"]
+                if spec.sub in cs.SHOW_STEP:  # the command an answer shows must work
+                    shown = subprocess.run(["bash", "-c", cs.SHOW_STEP[spec.sub][0].format(f=name)],  # noqa: S603,S607
+                                           cwd=d, capture_output=True, timeout=300, check=False)
+                    e["shown_step_rc"] = shown.returncode
+                    ok = ok and shown.returncode == 0 and bool(shown.stdout.strip())
                 if spec.sub in cs.NEXT_STEP:
                     cmd, must = cs.NEXT_STEP[spec.sub]
                     e["next_output"] = sh(cmd.format(f=name), d)

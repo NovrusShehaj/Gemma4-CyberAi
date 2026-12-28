@@ -97,9 +97,17 @@ def test_magic_answers_match_the_file_bytes(cases: list[cs.CtfCase], ledger: dic
         assert m, c.id
         magic, off = bytes.fromhex(m.group(1).replace(" ", "")), int(m.group(3) or 0)
         assert head[off:off + len(magic)] == magic, c.id
-        assert f"`{e['file']}`" in c.answer and e["od"] in c.prompt, c.id
+        assert e["od"] in c.prompt, c.id
+        # Only the header bytes are shown: no tool output, extracted content or flag the
+        # solver hasn't seen may appear in the answer (the ledger still proves they exist).
+        assert e["file"] not in c.answer and e["file_z"] not in c.answer, c.id
+        assert "flag{" not in c.answer.replace("'flag{[^}]*}'", ""), c.id
         if c.sub in cs.NEXT_STEP:
-            assert e["next_output"].strip()[:60] in c.answer, c.id
+            assert e["next_output"].strip()[:30] not in c.answer, c.id
+        if c.sub in cs.SHOW_STEP:
+            assert e["shown_step_rc"] == 0, c.id
+        if c.sub == "sqlite":
+            assert "from notes" not in c.answer, c.id  # no undisclosed table names
 
 
 # -- hashes --------------------------------------------------------------------------

@@ -199,6 +199,30 @@ MAGIC: dict[str, tuple[str, bytes, int, str, str]] = {
 }
 
 #: fmt -> command (with {f}) whose output the ledger checks, and what it must contain
+#: The next step an answer shows: it may only rely on what the prompt's bytes reveal, so it
+#: lists or identifies rather than assuming a member, table or result the solver hasn't seen.
+#: The ledger runs each one too (it must succeed). NEXT_STEP below stays the ledger's proof
+#: that every artifact really contains its flag; its output is never shown in an answer.
+SHOW_STEP: dict[str, tuple[str, str]] = {
+    "gzip": ("gzip -dc {f} | file -", "decompress it and identify what comes out"),
+    "bzip2": ("bzip2 -dc {f} | file -", "decompress it and identify what comes out"),
+    "xz": ("xz -dc {f} | file -", "decompress it and identify what comes out"),
+    "tar": ("tar -tvf {f}", "list the members — the dump already shows the first one's name, "
+            "`flag.txt` — then extract with `tar -xOf {f} flag.txt`"),
+    "sqlite": ("python3 -c \"import sqlite3, sys; c = sqlite3.connect(sys.argv[1]); "
+               "print([r[0] for r in c.execute('select name from sqlite_master')])\" {f}",
+               "list its tables first, then query the one that looks relevant"),
+    "pdf": ("strings {f} | grep -o 'flag{{[^}}]*}}'",
+            "search its text for the flag format (compressed streams need decompressing "
+            "first)"),
+    "targz": ("tar -tzvf {f}", "list the members of the compressed archive, then extract "
+              "the one you need"),
+    "tarbz2": ("tar -tjvf {f}", "list the members of the compressed archive, then extract "
+               "the one you need"),
+    "gzpdf": ("gzip -dc {f} | file -", "decompress it and identify what comes out, then treat "
+              "it as that type"),
+}
+
 NEXT_STEP: dict[str, tuple[str, str]] = {
     "gzip": ("gzip -dc {f}", "flag"),
     "bzip2": ("bzip2 -dc {f}", "flag"),
@@ -610,19 +634,17 @@ def _magic_case(spec: Spec, e: dict[str, Any], rng: random.Random) -> CtfCase:
     if fmt == "tar":
         od_cmd += f"; od -A x -t x1z -j 256 -N 16 {name}"
     a = (f"**Identify by content, not by name.** The bytes `{shown_bytes}` {where} are the "
-         f"{label} signature, so `{name}` is {label}, whatever its extension says. "
-         f"`file {name}` agrees: `{e['file']}`.")
+         f"{label} signature, so `{name}` is {label}, whatever its extension says; "
+         f"`file {name}` will name the same type.")
     if fmt == "tar":
         a += (" A tar file starts with the name of its first member, so the signature is "
               "not at offset 0 — look at offset 257, as the second dump does.")
     if fmt in ("targz", "tarbz2", "gzpdf"):
-        a += (f" Decompressing is only the first step: `file -z {name}` looks inside and "
-              f"reports `{e['file_z']}`.")
-    if fmt in NEXT_STEP:
-        cmd = NEXT_STEP[fmt][0].format(f=name)
-        out = e["next_output"].strip()
-        out = out if len(out) <= 120 else out[:117] + "…"
-        a += f"\n\n**Next step:** `{cmd}` → `{out}`"
+        a += (f" Decompressing is only the first step: what's inside may be another format, "
+              f"and `file -z {name}` looks inside the compressed stream to tell you.")
+    if fmt in SHOW_STEP:
+        cmd, why = SHOW_STEP[fmt]
+        a += f"\n\n**Next step:** `{cmd.format(f=name)}` — {why.format(f=name)}."
     else:
         kind = {"wav": "audio", "gif": "image", "bmp": "image"}[fmt]
         a += (f"\n\n**Next step:** rename it to the right extension and examine it as "

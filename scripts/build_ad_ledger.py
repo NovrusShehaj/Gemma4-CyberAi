@@ -46,6 +46,7 @@ URLS = {
     "samba_password_hash": f"{SAMBA}/source4/dsdb/samdb/ldb_modules/password_hash.c",
     "ms_security_groups": f"{RAW}/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/"
                           "identity/ad-ds/manage/understand-security-groups.md",
+    "ms_access_tokens": f"{RAW}/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/access-tokens.md",
 }
 UAC_USED = ["UF_ACCOUNTDISABLE", "UF_PASSWD_NOTREQD", "UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED",
             "UF_NORMAL_ACCOUNT", "UF_WORKSTATION_TRUST_ACCOUNT", "UF_SERVER_TRUST_ACCOUNT",
@@ -123,6 +124,10 @@ def main() -> int:
         "GROUP_TYPE_BUILTIN_LOCAL_GROUP", "GROUP_TYPE_RESOURCE_GROUP",
         "GROUP_TYPE_SECURITY_ENABLED"}
     rdu = src["ms_security_groups"].split("### Remote Desktop Users", 1)[-1].split("\n### ", 1)[0]
+    tok = src["ms_access_tokens"]
+    checks["token_holds_user_sid_and_group_sids"] = all(
+        s in tok for s in ("(SID) for the user's account",
+                           "SIDs for the groups of which the user is a member"))
     checks["rdu_is_builtin_in_cn_builtin"] = all(
         s in rdu for s in ("S-1-5-32-555", "|Type|Builtin Local|", "CN=Builtin"))
     # Samba keeps a reversible (Primary:CLEARTEXT) copy only when a password is *set* with

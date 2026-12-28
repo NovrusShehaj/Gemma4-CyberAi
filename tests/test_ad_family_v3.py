@@ -208,3 +208,12 @@ def test_reversible_flag_is_not_proof_a_reversible_password_exists(cases: list[a
     for c in flagged:
         assert "is stored with reversible encryption" not in c.answer, c.id
         assert "if it was set after the flag was enabled" in c.answer, c.id
+
+
+def test_unresolved_domain_sids_are_not_called_groups(cases: list[ad.AdCase], ledger: dict) -> None:
+    """A token carries the account's own SID: an unknown domain RID isn't a group by default."""
+    assert ledger["checks"]["token_holds_user_sid_and_group_sids"]
+    for c in (c for c in cases if c.kind == "sid" and c.sub != "rid500"):
+        assert "a group created in this domain" not in c.answer, c.id
+        assert "every access token carries the account's own SID" in c.answer, c.id
+        assert "one domain-created group" not in c.answer, c.id

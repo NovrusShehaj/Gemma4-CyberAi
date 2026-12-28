@@ -57,6 +57,10 @@
   "ms_security_groups": {
    "url": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/ad-ds/manage/understand-security-groups.md",
    "sha256": "ce4a128ab423cb6acc5369768470ae7d10a6e2914f7381400d610cabf12a3f3e"
+  },
+  "ms_access_tokens": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/access-tokens.md",
+   "sha256": "2b788a0c50a3ddc3770d708eec322e1f74fba0cd0d7b7a84d7974c6cacfcc004"
   }
  },
  "checks": {
@@ -69,6 +73,7 @@
   "world_rid": true,
   "gtype_scopes": true,
   "gtype_builtin_has_domain_local_bit": true,
+  "token_holds_user_sid_and_group_sids": true,
   "rdu_is_builtin_in_cn_builtin": true,
   "reversible_copy_made_when_password_set": true,
   "ldap_bit_and_oid": true,
