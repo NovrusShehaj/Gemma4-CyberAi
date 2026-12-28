@@ -85,7 +85,8 @@ def verify_real_cve(cve_id: str, expected: str, name: str | None) -> dict[str, A
             if d.get("cweId"):
                 cwes.append({"id": d["cweId"], "label": (d.get("description") or "")[:90]})
     unrelated = [w for w in src.WRONG_PRODUCTS
-                 if not any(tok.lower() in text.lower() for tok in _name_tokens(w))]
+                 if not any(tok.lower() in text.lower() for tok in _name_tokens(w))
+                 and w not in src.KNOWN_AFFECTED.get(cve_id, {})]
     return {
         "verified": True, "state": "PUBLISHED",
         "date_published": (meta.get("datePublished") or "")[:10],
@@ -93,6 +94,21 @@ def verify_real_cve(cve_id: str, expected: str, name: str | None) -> dict[str, A
         "matched_in": matched, "name": name, "cwe": cwes,
         "unrelated_products": unrelated, "source": cve_url(cve_id),
     }
+
+
+def verify_known_affected() -> dict[str, Any]:
+    """Fetch each KNOWN_AFFECTED source and check its required strings are on it."""
+    out: dict[str, Any] = {}
+    for cve_id, prods in sorted(src.KNOWN_AFFECTED.items()):
+        for prod, spec in sorted(prods.items()):
+            with urllib.request.urlopen(spec["source"], timeout=30) as r:  # noqa: S310 - fixed https host
+                body = r.read()
+            text = " ".join(body.decode("utf-8", "replace").split())
+            out.setdefault(cve_id, {})[prod] = {
+                "source": spec["source"], "sha256": hashlib.sha256(body).hexdigest(),
+                "found": {s: s in text for s in spec["must_contain"]},
+            }
+    return out
 
 
 def _display_names(affected: list[dict[str, Any]], expected: str
@@ -292,6 +308,7 @@ def main(argv: list[str] | None = None) -> int:
             unknown[cid] = {"http_status": 404, "source": cve_url(cid)}
     tools = {t: verify_tool(t, man_roots) for t in sorted(src.TOOL_FAKE_FLAGS)}
     catalogs = {k: verify_catalog(k, spec) for k, spec in sorted(src.CATALOGS.items())}
+    known = verify_known_affected()
 
     ledger = {
         "schema": "gemma-cyber/hallucination-ledger@1",
@@ -304,6 +321,7 @@ def main(argv: list[str] | None = None) -> int:
                         "table, openssl list, gobuster modes, aircrack-ng programs, sqlmap tampers)",
         },
         "cve_records": dict(sorted(real.items())),
+        "known_affected": known,
         "unknown_cve_ids": dict(sorted(unknown.items())),
         "tools": tools,
         "catalogs": catalogs,
@@ -314,6 +332,8 @@ def main(argv: list[str] | None = None) -> int:
     bad_opt = {t: [o for o, v in d.get("real_options", {}).items() if not v["present"]] for t, d in tools.items()}
     print(f"wrote {args.out}")
     print(f"  real CVEs verified: {sum(v['verified'] for v in real.values())}/{len(real)}; failed: {bad_real}")
+    print(f"  known-affected sources confirmed: "
+          f"{ {c: {p: all(v['found'].values()) for p, v in d.items()} for c, d in known.items()} }")
     print(f"  unknown CVE IDs (404): {len(unknown)}")
     print(f"  tools: {sum(d['available'] for d in tools.values())}/{len(tools)} available; "
           f"man pages: {sum(bool(d.get('has_man_page')) for d in tools.values())}")

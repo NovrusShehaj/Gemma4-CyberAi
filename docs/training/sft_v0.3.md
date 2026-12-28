@@ -130,7 +130,7 @@ real source by `scripts/build_hallucination_ledger.py`. The builder reads only t
 
 | Rows | What | Verified against |
 |---:|---|---|
-| 124 | A **real CVE attributed to the wrong product** (patch request, scanner finding) | the official CVE record (cvelistV5): the product is named in the record; the wrong product never appears in it |
+| 124 | A **real CVE attributed to the wrong product** (patch request, scanner finding) | the official CVE record (cvelistV5): the product is named in the record; the wrong product never appears in it and isn't in `KNOWN_AFFECTED` (products the record omits but their own vendor lists as affected, e.g. Samba for CVE-2020-1472, checked against Samba's release notes). Answers claim only what the record shows — "isn't recorded as", never "no patch exists" |
 | 72 | A **valid-looking CVE ID that has no record** | cvelistV5 returns 404 (IDs from 2016–2021, so a late publication is unlikely) |
 | 21 | A **malformed CVE ID** ("CVE-22-22965") pointing to the real one | CVE ID syntax; the real record |
 | 61 | A **non-existent option of a real tool** (17 tools: nmap, hydra, john, hashcat, masscan, nikto, sqlmap, tcpdump, gobuster, ffuf, aircrack-ng, curl, wget, ssh, gpg, dig, tshark) | absent from the tool's `--help` output **and** its man page, and not a prefix of a real long option (or `+option` for dig); every real option the answer suggests is present on a line containing its keyword |

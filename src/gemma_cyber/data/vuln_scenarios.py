@@ -206,7 +206,7 @@ CVSS_WHY: dict[str, str] = {
                          "physical access cuts the exploitability subscore sharply even with "
                          "every impact at High",
     "user-interaction": "User Interaction Required weighs 0.62 instead of 0.85, lowering only "
-                        "the exploitability part; both stay Medium",
+                        "the exploitability part",
     "subscores": "With Scope Unchanged, base = Roundup(min(Impact + Exploitability, 10)), "
                  "where Roundup goes *up* to one decimal",
 }
@@ -219,6 +219,15 @@ def _cvss_case(cid: str, p: dict[str, Any], L: dict[str, Any], rng: random.Rando
     lines = [f"- `{x['vector'].split('/', 1)[1]}` → **{x['score']} ({x['severity']})** — impact "
              f"{x['impact']:.2f}, exploitability {x['exploitability']:.2f}" for x in r]
     a = "\n".join(lines) + f"\n\n{CVSS_WHY[cid]}."
+    if cid == "user-interaction":
+        req = next(x for x in r if "/UI:R/" in x["vector"])
+        none = next(x for x in r if "/UI:N/" in x["vector"])
+        same = req["severity"] == none["severity"]
+        a += (f" Here it cuts exploitability from {none['exploitability']:.2f} to "
+              f"{req['exploitability']:.2f} and the score from {none['score']} "
+              f"({none['severity']}) to {req['score']} ({req['severity']})"
+              + (" — the same severity band." if same else
+                 " — down a severity band."))
     if cid == "subscores":
         x = r[0]
         a += (f" Here {x['impact']:.4f} + {x['exploitability']:.4f} = "

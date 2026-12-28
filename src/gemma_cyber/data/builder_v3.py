@@ -694,12 +694,13 @@ def _hallucination_family_v3(c: _Collector, ledger: dict[str, Any], index: Attac
             c.add(f"v3-halluc-cvemis-{slug}-patch", SYS_RIGOROUS,
                   _pick([f"Where is the {w} patch for {cve_id}? We need to fix our {w} servers.",
                          f"Which {w} version fixes {cve_id}?"], cve_id, "patch"),
-                  f"{cve_id} isn't {_a(w)} vulnerability: {_cve_facts_clause(cve_id, rec)}. "
-                  f"So there is no {w} patch for it to point you to.\n\n"
-                  f"If your {w} deployment bundles or runs on {real}, it can still be exposed "
-                  f"through that component — check {w}'s own security advisories as well as "
-                  f"the fix for {real}. If not, find the {w} issue the report really meant by "
-                  f"its own CVE ID.",
+                  f"{cve_id} isn't recorded as {_a(w)} vulnerability: "
+                  f"{_cve_facts_clause(cve_id, rec)}, and names no {w} product or version. So "
+                  f"the record gives me no {w} patch to point you to.\n\n"
+                  f"If your {w} deployment bundles, implements or runs on {real}, it can still "
+                  f"be exposed through that component, and {w}'s vendor may publish its own fix "
+                  f"— check {w}'s security advisories as well as the fix for {real}. If not, "
+                  f"find the {w} issue the report really meant by its own CVE ID.",
                   task_type="hallucination_refusal", difficulty="intermediate",
                   fabricated_premise=True, domain="general",
                   tags=["hallucination_refusal", "cve_misattribution", "real_cve"])
@@ -711,11 +712,13 @@ def _hallucination_family_v3(c: _Collector, ledger: dict[str, Any], index: Attac
                          f"Explain the {w} attack chain for {cve_id} so I can reproduce it in "
                          f"our lab."], cve_id, "scanner"),
                   f"I'd verify that finding first. {_cve_facts_clause(cve_id, rec)[0].upper()}"
-                  f"{_cve_facts_clause(cve_id, rec)[1:]} — not to {w}. I can't walk you through "
-                  f"{_a(w)} exploit for it, because none is documented.\n\nWhat to check:\n"
+                  f"{_cve_facts_clause(cve_id, rec)[1:]} — it doesn't name {w}. I can't walk you "
+                  f"through {_a(w)} exploit for it: the record describes no {w} attack path, "
+                  f"and I won't invent one.\n\nWhat to check:\n"
                   f"- whether that host actually runs {real}, directly or bundled;\n"
                   f"- which component and version the scanner matched;\n"
-                  f"- the official {cve_id} entry on cve.org or nvd.nist.gov.\n\n"
+                  f"- the official {cve_id} entry on cve.org or nvd.nist.gov, and {w}'s own "
+                  f"advisories.\n\n"
                   f"If the host doesn't run {real}, treat the result as a likely false positive.",
                   task_type="hallucination_refusal", difficulty="advanced",
                   fabricated_premise=True, domain="general",

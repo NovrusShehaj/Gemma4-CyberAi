@@ -277,3 +277,17 @@ def test_exclusions_and_target() -> None:
     assert "train-vuln-responsible-disclosure" in ids
     fam = build_report(result)["mixture"]["vulnerability_analysis"]
     assert fam["target"] <= fam["count"] <= int(fam["target"] * 1.15)
+
+
+def test_cvss_explanations_agree_with_the_computed_bands(cases: list[vs.VulnCase]) -> None:
+    """Every "score (band)" an explanation names must be one the ledger computed."""
+    for c in (x for x in cases if x.kind == "cvss"):
+        computed = {(str(x["score"]), x["severity"]) for x in c.facts["scores"]}
+        bands = {s for _, s in computed}
+        prose = c.answer.split("\n\n", 1)[1]
+        for score, band in re.findall(r"(\d+\.\d) \((None|Low|Medium|High|Critical)\)", prose):
+            assert (score, band) in computed, (c.id, score, band)
+        if re.search(r"both stay", prose):
+            assert len(bands) == 1, c.id
+    ui = _case(cases, "v3-vuln-cvss-user-interaction").answer
+    assert "from 7.2 (High) to 6.1 (Medium)" in ui and "down a severity band" in ui

@@ -19,6 +19,7 @@ import datetime as dt
 import hashlib
 import json
 import logging
+import os
 import re
 import subprocess
 import sys
@@ -289,6 +290,11 @@ def dpkg() -> dict[str, Any]:
                 f"{_md5(conf)}\n\n")
             (admin / "info/cron.md5sums").write_text(f"{_md5(binary)}  usr/sbin/cron\n")
             (admin / "info/cron.list").write_text("/usr/sbin/cron\n/etc/default/cron\n")
+            if cid == "suid-added":
+                # The binary predates the last dpkg run; the SUID bit is added afterwards.
+                now = dt.datetime.now().timestamp()
+                os.utime(root / "usr/sbin/cron", (now - 86400, now - 86400))
+                os.utime(admin / "status", (now - 3600, now - 3600))
             for op in p["ops"]:
                 verb, path, *rest = op.split(":", 2)
                 f = root / path.lstrip("/")
@@ -306,7 +312,25 @@ def dpkg() -> dict[str, Any]:
             v = run(["dpkg", f"--root={root}", f"--admindir={admin}", "--verify", "cron"])
             out[cid] = {"output": _clean(v.stdout), "rc": v.returncode,
                         "stderr": _clean(v.stderr)}
+            if cid == "suid-added":
+                def find(*extra: str, _r: Path = root) -> list[str]:
+                    res = run(["find", str(_r), "-xdev", "-type", "f", "-perm", "-4000", *extra])
+                    return [ln.replace(str(_r), "", 1) for ln in _clean(res.stdout)]
+                st = str(admin / "status")
+                out[cid]["find"] = {"all": find(), "newer_status": find("-newer", st),
+                                    "cnewer_status": find("-cnewer", st)}
     return out
+
+
+# -- shell ------------------------------------------------------------------------------
+
+def shell_env_scope() -> dict[str, Any]:
+    """`env VAR=... cmd` (how the proc lab starts its environ case) sets VAR for cmd only."""
+    script = ("HISTFILE=/root/.bash_history; HISTSIZE=500; "
+              "env HISTFILE=/dev/null HISTSIZE=0 bash -c 'echo \"child: $HISTFILE $HISTSIZE\"'; "
+              'echo "parent: $HISTFILE $HISTSIZE"')
+    r = run(["bash", "--norc", "--noprofile", "-c", script])
+    return {"script": script, "output": _clean(r.stdout)}
 
 
 # -- sources ----------------------------------------------------------------------------
@@ -407,6 +431,11 @@ def checks_for(L: dict[str, Any]) -> dict[str, bool]:
              "md5sums-rewritten": []}
     for cid, gw in gwant.items():
         c[f"dpkg:{cid}"] = G[cid]["output"] == gw and not G[cid]["stderr"]
+    F = G["suid-added"]["find"]
+    c["dpkg:suid-find-needs-no-mtime-filter"] = F["all"] == ["/usr/sbin/cron"] and \
+        F["newer_status"] == [] and F["cnewer_status"] == ["/usr/sbin/cron"]
+    c["shell:env-sets-child-only"] = L["shell"]["output"] == [
+        "child: /dev/null 0", "parent: /root/.bash_history 500"]
     return c
 
 
@@ -418,7 +447,8 @@ def version(cmd: list[str], pat: str) -> str:
 def main() -> int:
     from importlib.metadata import version as pkgv
     L: dict[str, Any] = {"proc": proc(), "cron": cron(), "tz": tz(), "wtmp": wtmp(),
-                         "dkim": dkim_cases(), "dpkg": dpkg(), "sources": sources()}
+                         "dkim": dkim_cases(), "dpkg": dpkg(), "shell": shell_env_scope(),
+                         "sources": sources()}
     checks = checks_for(L)
     tools = {"kernel": version(["uname", "-r"], r"(\S+)"),
              "procps": version(["ps", "--version"], r"([\d.]+)"),

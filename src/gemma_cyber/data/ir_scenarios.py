@@ -85,7 +85,7 @@ PROC_ASK = {
     "fake-sshd": "Is this an SSH daemon process?",
     "shm-binary": "What stands out, and what would you collect?",
     "listener": "Which process owns the listener, and as whom does it run?",
-    "deleted-exe": "What does `(deleted)` mean here, and can you still get the binary?",
+    "deleted-exe": "What does `(deleted)` mean here, and what do the hashes tell you?",
     "deleted-open-file": "The log file is gone from disk. Is its content gone too?",
     "orphan": "Its parent PID is 1. Was it started at boot?",
     "environ": "What does this environment tell you about how it was launched?",
@@ -108,6 +108,9 @@ def _proc_case(cid: str, L: dict[str, Any], rng: random.Random) -> IRCase:
         shown.append(f"$ readlink /proc/{p}/exe\n{d['exe']}")
     if cid == "shm-binary":
         shown.append(f"$ readlink /proc/{p}/cwd\n{d['cwd']}")
+    if cid == "deleted-exe":
+        shown.append(f"$ sha256sum /proc/{p}/exe /usr/bin/sleep\n{d['exe_hash']}  /proc/{p}/exe\n"
+                     f"{d['sleep_hash']}  /usr/bin/sleep")
     if cid == "listener":
         shown.insert(0, "$ ss -tlnp\n" + "\n".join(d["ss"]))
     if cid == "packet-socket":
@@ -140,8 +143,8 @@ PROC_WHY: dict[str, Any] = {
     "fake-kworker": lambda d, K: (
         f"**No — it is a user process wearing a kernel thread's name.** Its executable is "
         f"`{d['exe']}` and its parent is PID {d['row']['ppid']}. A genuine kernel thread has no "
-        f"executable at all (`readlink /proc/PID/exe` fails — on this host it does for "
-        f"`{K['example']}`) and its parent is PID 2, `{K['pid2_comm']}`. The brackets are just "
+        f"executable at all (`readlink /proc/PID/exe` fails) and its parent is PID 2, "
+        f"`{K['pid2_comm']}`. The brackets are just "
         f"characters in argv; the `comm` column (`{d['row']['comm']}`) shows what was really "
         "run. Hash and collect the executable, then look at what started the parent."),
     "fake-sshd": lambda d, K: (
@@ -167,29 +170,31 @@ PROC_WHY: dict[str, Any] = {
         "**The file was removed after the process started; the binary itself is still "
         "there.** The kernel keeps a deleted file's data while something uses it, and "
         f"`/proc/{d['row']['pid']}/exe` still points at it: `cp /proc/{d['row']['pid']}/exe "
-        "recovered.bin` gets the bytes back. Here they hash to "
-        f"`{d['exe_hash'][:16]}…`, the same as `/usr/bin/sleep` — a renamed copy, which only "
-        "the hash revealed. Running from `/tmp` and then deleting itself is a pattern worth "
+        "recovered.bin` gets the bytes back. The two hashes are identical, so "
+        f"`{d['exe'].split()[0]}` was a renamed copy of `/usr/bin/sleep` — which only the hash "
+        "revealed. A program running from `/tmp` whose file has since been deleted is worth "
         "chasing on its own."),
     "deleted-open-file": lambda d, K: (
         f"**No — it is still readable through the open descriptor.** File descriptor "
         f"{_fd_num(d)} of PID {d['row']['pid']} still references the deleted file, so "
-        f"`cat /proc/{d['row']['pid']}/fd/{_fd_num(d)}` returned it:\n```\n"
-        f"{d['recovered'].rstrip()}\n```\nThe directory entry is gone, but the data stays "
-        "allocated until the last descriptor closes — which is also why deleted-but-open "
-        "files keep using disk space (`df` and `du` disagree)."),
+        f"`cat /proc/{d['row']['pid']}/fd/{_fd_num(d)}` reads it back — copy it out now "
+        f"(`cp /proc/{d['row']['pid']}/fd/{_fd_num(d)} recovered.log`), before the process "
+        "exits and closes it. The directory entry is gone, but the data stays allocated until "
+        "the last descriptor closes — which is also why deleted-but-open files keep using "
+        "disk space (`df` and `du` disagree)."),
     "orphan": lambda d, K: (
         "**Not necessarily.** PPID 1 means its original parent exited and the process was "
-        "re-parented to init (or to a subreaper). This one was launched by a shell that "
-        "started it in the background and exited immediately — the usual way to detach a "
-        "process. To learn when it started, use its start time (`ps -o lstart`), not its "
-        "PPID."),
+        "re-parented to init (or to a subreaper). A shell that starts a program in the "
+        "background and then exits leaves exactly this — the usual way to detach a process. "
+        "To learn when it started, use its start time (`ps -o lstart`), not its PPID."),
     "environ": lambda d, K: (
-        f"**Its environment disables shell history:** `{d['environ'][0]}` and "
-        f"`{d['environ'][1]}`. Children inherit the environment of whoever launched them, so "
-        "the shell that started this process was set not to record commands — a deliberate "
-        "choice, not a default. Expect no `.bash_history` for that session; look for other "
-        "records (auth logs, process accounting, EDR telemetry)."),
+        f"**Whoever launched it set history-disabling variables:** `{d['environ'][0]}` and "
+        f"`{d['environ'][1]}` — deliberate choices, not defaults. The environment alone can't "
+        "say where they were set. If the launching shell itself ran with them, it recorded "
+        "nothing; if they were set only for this command (`env HISTFILE=/dev/null HISTSIZE=0 "
+        "…`), that shell's own history is untouched and may hold the very command line. Check "
+        "`.bash_history`, and other records (auth logs, process accounting, EDR telemetry) "
+        "either way."),
     "preload": lambda d, K: (
         f"**It was injected with `{d['environ'][0]}`.** The dynamic loader maps every "
         "library in LD_PRELOAD into the process before its own libraries, and `maps` shows "
@@ -205,7 +210,7 @@ PROC_WHY: dict[str, Any] = {
         "service is supposed to start shells at all, read the script, and see what the "
         "shell ran."),
     "packet-socket": lambda d, K: (
-        f"**A raw packet socket (`p_raw`), owned by `python3` PID {d['row']['pid']}.** An "
+        f"**A raw packet socket (`p_raw`), owned by `{d['row']['comm']}` PID {d['row']['pid']}.** An "
         "AF_PACKET socket receives every frame on the interface, before the firewall — "
         "it is how sniffers work. The process calls itself `netmon`, but argv[0] is "
         f"cosmetic: the executable is `{d['exe']}` running `/opt/netmon/netmon.py`. Confirm "
@@ -717,8 +722,11 @@ DPKG_WHY: dict[str, Any] = {
     "suid-added": lambda r: (
         "**No — the output is empty.** dpkg's verify only checks MD5 checksums (all those "
         "`?` columns are attributes it doesn't verify), so new permissions, a SUID bit or a "
-        "changed owner go unreported. Look for SUID files directly: "
-        "`find / -xdev -perm -4000 -newer /var/lib/dpkg/status`."),
+        "changed owner go unreported. Look for SUID files directly, with no time filter — "
+        "`find / -xdev -type f -perm -4000` — and compare the list with a known-good host. "
+        "Don't narrow it with `-newer`: that compares modification time, and `chmod` changes "
+        "only the status-change time (ctime), so a binary older than the reference file "
+        "drops out. `-cnewer` is the ctime version, if you need one."),
     "md5sums-rewritten": lambda r: (
         "**The reference checksums were rewritten too.** dpkg compares files with "
         "`/var/lib/dpkg/info/cron.md5sums` — a file on the same disk. Whoever could replace "

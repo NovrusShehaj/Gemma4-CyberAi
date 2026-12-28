@@ -1,6 +1,6 @@
 {
  "schema": "gemma-cyber/hallucination-ledger@1",
- "retrieved": "2026-12-26",
+ "retrieved": "2026-12-28",
  "sources": {
   "cve": "CVE Program records, github.com/CVEProject/cvelistV5 (raw.githubusercontent.com), used per the CVE Program Terms of Use (cve.org/Legal/TermsOfUse)",
   "tools": "installed Ubuntu 24.04 packages: --help output + the package's man page",
@@ -1160,7 +1160,6 @@
     "Elasticsearch",
     "GitLab",
     "HAProxy",
-    "Samba",
     "Grafana",
     "Atlassian Jira",
     "Oracle Database",
@@ -2875,6 +2874,18 @@
    "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/6xxx/CVE-2024-6387.json"
   }
  },
+ "known_affected": {
+  "CVE-2020-1472": {
+   "Samba": {
+    "source": "https://raw.githubusercontent.com/samba-team/samba/samba-4.12.7/WHATSNEW.txt",
+    "sha256": "f72ce88cfbf5ae31378c64d63951868a79a9fba120abc7ae029c06e7ff0a4b2b",
+    "found": {
+     "CVE-2020-1472": true,
+     "Since the bug is a protocol level flaw, and Samba implements the protocol, Samba is also vulnerable.": true
+    }
+   }
+  }
+ },
  "unknown_cve_ids": {
   "CVE-2016-43134": {
    "http_status": 404,
@@ -3541,7 +3552,7 @@
   "sqlmap": {
    "available": true,
    "package_version": "1.8.4-1",
-   "help_sha256": "94ea42e09b8824cd486bdf03f69bb0cb4e4afd283218ba48fdd9e1b4cf7bc4c4",
+   "help_sha256": "eee62bb11e4af52197558252e5584d11e18c040cf49efd4f92f62d27a9431d4a",
    "man_sha256": "a6ba0eba31e396de9522f62477207e819ef854d50948a3c95d724602b77ece06",
    "has_man_page": true,
    "fake_flags": {

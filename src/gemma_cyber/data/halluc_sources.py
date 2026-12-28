@@ -6,7 +6,8 @@ entry against a real source and writes `data/knowledge/hallucination_ledger.json
 
 * REAL_CVES — the expected product must appear in the official CVE record
   (cvelistV5: affected vendor/product, or the record's description); each
-  WRONG_PRODUCTS candidate must NOT appear there.
+  WRONG_PRODUCTS candidate must NOT appear there, and must not be listed for that
+  CVE in KNOWN_AFFECTED (absence from a record is not proof a product is unaffected).
 * Unknown CVE IDs are generated deterministically and kept only if cvelistV5 has
   no record for them.
 * TOOL_FAKE_FLAGS — each flag must be absent from the installed tool's ``--help``
@@ -89,6 +90,21 @@ REAL_CVES: list[tuple[str, str, str | None]] = [
     ("CVE-2024-3094", "xz", None),
     ("CVE-2024-1709", "ScreenConnect", None),
 ]
+
+#: Products a CVE record does not name but that their own vendor documents as affected.
+#: They are never offered as the "wrong" product for that CVE. The ledger fetches each
+#: source and records whether every `must_contain` string (whitespace-collapsed) is on it.
+KNOWN_AFFECTED: dict[str, dict[str, dict[str, Any]]] = {
+    "CVE-2020-1472": {
+        # Samba implements Netlogon; its security release notes list the fix.
+        "Samba": {
+            "source": "https://raw.githubusercontent.com/samba-team/samba/samba-4.12.7/WHATSNEW.txt",
+            "must_contain": ["CVE-2020-1472",
+                             "Since the bug is a protocol level flaw, and Samba implements the "
+                             "protocol, Samba is also vulnerable."],
+        },
+    },
+}
 
 #: Real, unrelated products to (wrongly) attribute a CVE to. Each candidate is used
 #: for a CVE only if its name does not appear anywhere in that CVE's record.

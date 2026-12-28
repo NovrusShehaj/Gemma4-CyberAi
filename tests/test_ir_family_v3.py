@@ -54,8 +54,11 @@ def test_processes(cases: list[ir.IRCase], ledger: dict) -> None:
     de = P["deleted-exe"]
     assert de["exe"].endswith(" (deleted)") and de["exe_hash"] == de["sleep_hash"]
     df = P["deleted-open-file"]
-    for line in df["recovered"].strip().splitlines():
-        assert line in _case(cases, "v3-ir-proc-deleted-open-file").answer
+    dfa = _case(cases, "v3-ir-proc-deleted-open-file")
+    assert "session opened" in df["recovered"]  # the lab really read it back through the fd
+    assert f"cat /proc/{df['row']['pid']}/fd/" in dfa.answer
+    for line in df["recovered"].strip().splitlines():  # ...but the prompt never shows it
+        assert line not in dfa.answer and line not in dfa.prompt
     assert P["orphan"]["row"]["ppid"] == 1
     assert P["preload"]["maps"][0] in P["preload"]["environ"][0]
     assert P["listener"]["row"]["user"] == "www-data"
@@ -302,3 +305,37 @@ def test_exclusions_and_target() -> None:
     assert "train-ir-tabletop-purpose" in ids
     fam = build_report(result)["mixture"]["incident_response"]
     assert fam["target"] <= fam["count"] <= int(fam["target"] * 1.15)
+
+
+# -- answers cite only evidence the prompt shows ------------------------------------------
+
+_EVIDENCE = re.compile(r"\b[0-9a-f]{12,}\b|\b(?:\d{1,3}\.){3}\d{1,3}\b|\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
+
+
+def test_answers_cite_only_evidence_in_the_prompt(cases: list[ir.IRCase]) -> None:
+    """No hash, address or timestamp may appear in an answer unless the prompt shows it."""
+    for c in cases:
+        unseen = {m for m in _EVIDENCE.findall(c.answer) if m not in c.prompt}
+        assert not unseen, (c.id, unseen)
+
+
+def test_process_answers_make_no_claims_about_unseen_history(cases: list[ir.IRCase],
+                                                            ledger: dict) -> None:
+    assert ledger["checks"]["shell:env-sets-child-only"]
+    env = _case(cases, "v3-ir-proc-environ").answer
+    assert "only for this command" in env and "the shell that started this process was" not in env
+    assert "This one was launched" not in _case(cases, "v3-ir-proc-orphan").answer
+    assert "on this host" not in _case(cases, "v3-ir-proc-fake-kworker").answer
+    pkt = _case(cases, "v3-ir-proc-packet-socket")
+    assert f"`{ledger['proc']['cases']['packet-socket']['row']['comm']}` PID" in pkt.answer
+    exe = _case(cases, "v3-ir-proc-deleted-exe")
+    d = ledger["proc"]["cases"]["deleted-exe"]
+    assert f"{d['exe_hash']}  /proc/" in exe.prompt and f"{d['sleep_hash']}  /usr/bin/sleep" in exe.prompt
+
+
+def test_suid_search_has_no_mtime_filter(cases: list[ir.IRCase], ledger: dict) -> None:
+    """`chmod` changes ctime, not mtime: `-newer` misses a SUID bit added to an old binary."""
+    assert ledger["checks"]["dpkg:suid-find-needs-no-mtime-filter"]
+    a = _case(cases, "v3-ir-dpkg-suid-added").answer
+    assert "`find / -xdev -type f -perm -4000`" in a
+    assert not re.search(r"-perm -4000 -newer", a)

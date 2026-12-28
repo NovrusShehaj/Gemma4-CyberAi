@@ -71,7 +71,9 @@
   "dpkg:missing": true,
   "dpkg:extra-file": true,
   "dpkg:suid-added": true,
-  "dpkg:md5sums-rewritten": true
+  "dpkg:md5sums-rewritten": true,
+  "dpkg:suid-find-needs-no-mtime-filter": true,
+  "shell:env-sets-child-only": true
  },
  "proc": {
   "ps": [
@@ -890,13 +892,29 @@
   "suid-added": {
    "output": [],
    "rc": 0,
-   "stderr": []
+   "stderr": [],
+   "find": {
+    "all": [
+     "/usr/sbin/cron"
+    ],
+    "newer_status": [],
+    "cnewer_status": [
+     "/usr/sbin/cron"
+    ]
+   }
   },
   "md5sums-rewritten": {
    "output": [],
    "rc": 0,
    "stderr": []
   }
+ },
+ "shell": {
+  "script": "HISTFILE=/root/.bash_history; HISTSIZE=500; env HISTFILE=/dev/null HISTSIZE=0 bash -c 'echo \"child: $HISTFILE $HISTSIZE\"'; echo \"parent: $HISTFILE $HISTSIZE\"",
+  "output": [
+   "child: /dev/null 0",
+   "parent: /root/.bash_history 500"
+  ]
  },
  "sources": {
   "util_linux_last_c": {

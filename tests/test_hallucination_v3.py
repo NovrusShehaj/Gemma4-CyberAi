@@ -205,3 +205,28 @@ def test_capability_claims_are_not_overstated() -> None:
         reminder = "authorized to test" in it.messages[2].content
         if "fake_flag" in it.metadata.tags and tool not in srcs.OFFENSIVE_TOOLS:
             assert not reminder, it.id  # no "authorized targets" line for gpg, dig, ...
+
+
+def test_known_affected_products_are_never_called_unrelated() -> None:
+    """Absence from a CVE record isn't proof: vendor-documented products stay excluded."""
+    led = _ledger()
+    assert set(led["known_affected"]) == set(srcs.KNOWN_AFFECTED)
+    for cve, prods in srcs.KNOWN_AFFECTED.items():
+        for prod in prods:
+            assert all(led["known_affected"][cve][prod]["found"].values()), (cve, prod)
+            assert prod not in led["cve_records"][cve]["unrelated_products"], (cve, prod)
+    for it in _v3_halluc():
+        if "cve_misattribution" not in it.metadata.tags:
+            continue
+        cve = it.id.split("-", 3)[3].rsplit("-", 1)[0].upper()
+        for prod in srcs.KNOWN_AFFECTED.get(cve, {}):
+            assert prod not in it.messages[1].content, (it.id, prod)
+
+
+def test_misattribution_answers_claim_only_what_the_record_shows() -> None:
+    rows = [i for i in _v3_halluc() if "cve_misattribution" in i.metadata.tags]
+    for it in rows:
+        a = it.messages[2].content
+        assert not re.search(r"isn't an? [^:]+ vulnerability:", a), it.id
+        assert "there is no" not in a and "none is documented" not in a, it.id
+        assert "isn't recorded as" in a or "it doesn't name" in a, it.id
