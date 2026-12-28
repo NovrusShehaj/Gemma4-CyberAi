@@ -1,0 +1,1198 @@
+{
+ "schema": "gemma-cyber/network-ledger@1",
+ "retrieved": "2026-12-28",
+ "tools": {
+  "kernel": "6.18.44-fc-v5796",
+  "nftables": "1.0.9",
+  "iptables": "1.8.10 (nf_tables)",
+  "tshark": "4.2.2",
+  "bind": "9.18.39",
+  "dig": "9.18.39"
+ },
+ "checks": {
+  "fw:drop": true,
+  "fw:reject-default": true,
+  "fw:reject-tcp-reset": true,
+  "fw:reject-host-unreach": true,
+  "fw:reject-admin-prohib": true,
+  "fw:closed-port": true,
+  "fw:first-match-drop": true,
+  "fw:first-match-accept": true,
+  "fw:policy-drop": true,
+  "fw:source-cidr": true,
+  "fw:output-no-state": true,
+  "fw:output-policy-drop": true,
+  "fw:output-established": true,
+  "fw:client-stateful": true,
+  "fw:client-no-state": true,
+  "fw:udp-closed": true,
+  "fw:udp-drop": true,
+  "fw:udp-open": true,
+  "fw:udp-reject": true,
+  "fw:ipt-append": true,
+  "fw:ipt-insert": true,
+  "fw:ipt-policy": true,
+  "fw:loopback-forgotten": true,
+  "fw:ping-blocked": true,
+  "fw:drop-retransmits": true,
+  "fw:dropped-syns-still-captured": true,
+  "fw:reject-sends-icmp-3-3": true,
+  "fw:tcp-reset-sends-rst": true,
+  "fw:admin-prohib-is-3-13": true,
+  "pkt:syn": true,
+  "pkt:synack": true,
+  "pkt:rstack": true,
+  "pkt:finack": true,
+  "pkt:pshack": true,
+  "pkt:icmp-port": true,
+  "pkt:icmp-admin": true,
+  "pkt:ttl-exceeded": true,
+  "pkt:fragments": true,
+  "pkt:bad-checksum": true,
+  "pkt:ipv6-syn": true,
+  "pkt:dns-query": true,
+  "pkt:ecn-syn": true,
+  "pkt:syn-flags": true,
+  "pkt:synack-flags": true,
+  "pkt:rst-flags": true,
+  "pkt:fragment-offset": true,
+  "pkt:icmp-types": true,
+  "dns:checkzone": true,
+  "dns:nxdomain": true,
+  "dns:nodata": true,
+  "dns:cname-chain": true,
+  "dns:cname-dangling": true,
+  "dns:wildcard": true,
+  "dns:wildcard-existing": true,
+  "dns:axfr-allowed": true,
+  "dns:axfr-refused": true,
+  "dns:ptr": true,
+  "dns:srv": true,
+  "dns:mx": true,
+  "dns:truncated": true,
+  "dns:refused-recursion": true
+ },
+ "firewall": {
+  "drop": {
+   "probes": [
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN"
+   ],
+   "counters": {
+    "rule2": 3
+   }
+  },
+  "reject-default": {
+   "probes": [
+    {
+     "outcome": "ECONNREFUSED",
+     "detail": "Connection refused"
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 ICMP 3/3"
+   ],
+   "counters": {
+    "rule2": 1
+   }
+  },
+  "reject-tcp-reset": {
+   "probes": [
+    {
+     "outcome": "ECONNREFUSED",
+     "detail": "Connection refused"
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP RST/ACK"
+   ],
+   "counters": {
+    "rule2": 1
+   }
+  },
+  "reject-host-unreach": {
+   "probes": [
+    {
+     "outcome": "EHOSTUNREACH",
+     "detail": "No route to host"
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 ICMP 3/1"
+   ],
+   "counters": {}
+  },
+  "reject-admin-prohib": {
+   "probes": [
+    {
+     "outcome": "EHOSTUNREACH",
+     "detail": "No route to host"
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 ICMP 3/13"
+   ],
+   "counters": {}
+  },
+  "closed-port": {
+   "probes": [
+    {
+     "outcome": "ECONNREFUSED",
+     "detail": "Connection refused"
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP RST/ACK"
+   ],
+   "counters": {}
+  },
+  "first-match-drop": {
+   "probes": [
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN"
+   ],
+   "counters": {}
+  },
+  "first-match-accept": {
+   "probes": [
+    {
+     "outcome": "connected",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP SYN/ACK"
+   ],
+   "counters": {}
+  },
+  "policy-drop": {
+   "probes": [
+    {
+     "outcome": "connected",
+     "detail": null
+    },
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP SYN/ACK"
+   ],
+   "counters": {}
+  },
+  "source-cidr": {
+   "probes": [
+    {
+     "outcome": "connected",
+     "detail": null
+    },
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP SYN/ACK",
+    "10.20.0.66 \u2192 10.20.0.1 TCP SYN"
+   ],
+   "counters": {}
+  },
+  "output-no-state": {
+   "probes": [
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN"
+   ],
+   "counters": {}
+  },
+  "output-policy-drop": {
+   "probes": [
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN"
+   ],
+   "counters": {}
+  },
+  "output-established": {
+   "probes": [
+    {
+     "outcome": "connected",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP SYN/ACK"
+   ],
+   "counters": {}
+  },
+  "client-stateful": {
+   "probes": [
+    {
+     "outcome": "connected",
+     "detail": null
+    },
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP SYN/ACK",
+    "10.20.0.1 \u2192 10.20.0.2 TCP SYN"
+   ],
+   "counters": {}
+  },
+  "client-no-state": {
+   "probes": [
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP SYN/ACK"
+   ],
+   "counters": {}
+  },
+  "udp-closed": {
+   "probes": [
+    {
+     "outcome": "ECONNREFUSED",
+     "detail": "Connection refused"
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 UDP datagram",
+    "10.20.0.1 \u2192 10.20.0.2 ICMP 3/3"
+   ],
+   "counters": {}
+  },
+  "udp-drop": {
+   "probes": [
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 UDP datagram"
+   ],
+   "counters": {}
+  },
+  "udp-open": {
+   "probes": [
+    {
+     "outcome": "reply",
+     "detail": "probe"
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 UDP datagram",
+    "10.20.0.1 \u2192 10.20.0.2 UDP datagram"
+   ],
+   "counters": {}
+  },
+  "udp-reject": {
+   "probes": [
+    {
+     "outcome": "ECONNREFUSED",
+     "detail": "Connection refused"
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 UDP datagram",
+    "10.20.0.1 \u2192 10.20.0.2 ICMP 3/3"
+   ],
+   "counters": {}
+  },
+  "ipt-append": {
+   "probes": [
+    {
+     "outcome": "connected",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP SYN/ACK"
+   ],
+   "counters": {
+    "rule2": 4,
+    "rule3": 0
+   }
+  },
+  "ipt-insert": {
+   "probes": [
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN"
+   ],
+   "counters": {
+    "rule3": 3,
+    "rule2": 0
+   }
+  },
+  "ipt-policy": {
+   "probes": [
+    {
+     "outcome": "connected",
+     "detail": null
+    },
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP SYN/ACK"
+   ],
+   "counters": {
+    "rule2": 3,
+    "rule3": 1
+   }
+  },
+  "loopback-forgotten": {
+   "probes": [
+    {
+     "outcome": "timeout",
+     "detail": null
+    }
+   ],
+   "wire": [],
+   "counters": {}
+  },
+  "ping-blocked": {
+   "probes": [
+    {
+     "outcome": "timeout",
+     "detail": null
+    },
+    {
+     "outcome": "connected",
+     "detail": null
+    }
+   ],
+   "wire": [
+    "10.20.0.2 \u2192 10.20.0.1 ICMP 8/0",
+    "10.20.0.2 \u2192 10.20.0.1 TCP SYN",
+    "10.20.0.1 \u2192 10.20.0.2 TCP SYN/ACK"
+   ],
+   "counters": {}
+  }
+ },
+ "packets": {
+  "syn": {
+   "hex": [
+    "450000341c46400040060a540a1400020a140001c55201bb8f3a21c0000000008002faf0e7ed0000020405b40402010303070101"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4",
+     "ip.hdr_len": "20",
+     "ip.len": "52",
+     "ip.id": "0x1c46",
+     "ip.flags.df": "True",
+     "ip.flags.mf": "False",
+     "ip.frag_offset": "0",
+     "ip.ttl": "64",
+     "ip.proto": "6",
+     "ip.checksum.status": "1",
+     "ip.src": "10.20.0.2",
+     "ip.dst": "10.20.0.1",
+     "tcp.srcport": "50514",
+     "tcp.dstport": "443",
+     "tcp.seq_raw": "2402951616",
+     "tcp.ack_raw": "0",
+     "tcp.hdr_len": "32",
+     "tcp.flags": "0x0002",
+     "tcp.flags.syn": "True",
+     "tcp.flags.ack": "False",
+     "tcp.flags.reset": "False",
+     "tcp.flags.fin": "False",
+     "tcp.flags.push": "False",
+     "tcp.flags.ece": "False",
+     "tcp.flags.cwr": "False",
+     "tcp.window_size_value": "64240",
+     "tcp.options.mss_val": "1460",
+     "tcp.options.wscale.shift": "7",
+     "tcp.options.sack_perm": "0402",
+     "tcp.len": "0",
+     "tcp.checksum.status": "1",
+     "_ws.col.Protocol": "TCP",
+     "_ws.col.Info": "50514 \u2192 443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM WS=128",
+     "_ws.expert": "Expert Info (Chat/Sequence): Connection establish request (SYN): server port 443"
+    }
+   ]
+  },
+  "synack": {
+   "hex": [
+    "45000034000040004006269a0a1400010a14000201bbc5522d7e0b118f3a21c18012fe88abb50000020405b40402010303070101"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4",
+     "ip.hdr_len": "20",
+     "ip.len": "52",
+     "ip.id": "0x0000",
+     "ip.flags.df": "True",
+     "ip.flags.mf": "False",
+     "ip.frag_offset": "0",
+     "ip.ttl": "64",
+     "ip.proto": "6",
+     "ip.checksum.status": "1",
+     "ip.src": "10.20.0.1",
+     "ip.dst": "10.20.0.2",
+     "tcp.srcport": "443",
+     "tcp.dstport": "50514",
+     "tcp.seq_raw": "763235089",
+     "tcp.ack_raw": "2402951617",
+     "tcp.hdr_len": "32",
+     "tcp.flags": "0x0012",
+     "tcp.flags.syn": "True",
+     "tcp.flags.ack": "True",
+     "tcp.flags.reset": "False",
+     "tcp.flags.fin": "False",
+     "tcp.flags.push": "False",
+     "tcp.flags.ece": "False",
+     "tcp.flags.cwr": "False",
+     "tcp.window_size_value": "65160",
+     "tcp.options.mss_val": "1460",
+     "tcp.options.wscale.shift": "7",
+     "tcp.options.sack_perm": "0402",
+     "tcp.len": "0",
+     "tcp.checksum.status": "1",
+     "_ws.col.Protocol": "TCP",
+     "_ws.col.Info": "443 \u2192 50514 [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460 SACK_PERM WS=128",
+     "_ws.expert": "Expert Info (Chat/Sequence): Connection establish acknowledge (SYN+ACK): server port 443"
+    }
+   ]
+  },
+  "rstack": {
+   "hex": [
+    "4500002800004000400626a60a1400010a14000220fbc55a000000008f3a21c15014000004550000"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4",
+     "ip.hdr_len": "20",
+     "ip.len": "40",
+     "ip.id": "0x0000",
+     "ip.flags.df": "True",
+     "ip.flags.mf": "False",
+     "ip.frag_offset": "0",
+     "ip.ttl": "64",
+     "ip.proto": "6",
+     "ip.checksum.status": "1",
+     "ip.src": "10.20.0.1",
+     "ip.dst": "10.20.0.2",
+     "tcp.srcport": "8443",
+     "tcp.dstport": "50522",
+     "tcp.seq_raw": "0",
+     "tcp.ack_raw": "2402951617",
+     "tcp.hdr_len": "20",
+     "tcp.flags": "0x0014",
+     "tcp.flags.syn": "False",
+     "tcp.flags.ack": "True",
+     "tcp.flags.reset": "True",
+     "tcp.flags.fin": "False",
+     "tcp.flags.push": "False",
+     "tcp.flags.ece": "False",
+     "tcp.flags.cwr": "False",
+     "tcp.window_size_value": "0",
+     "tcp.len": "0",
+     "tcp.checksum.status": "1",
+     "_ws.col.Protocol": "TCP",
+     "_ws.col.Info": "8443 \u2192 50522 [RST, ACK] Seq=1 Ack=1 Win=0 Len=0",
+     "_ws.expert": "Expert Info (Warning/Sequence): Connection reset (RST)"
+    }
+   ]
+  },
+  "finack": {
+   "hex": [
+    "450000281c52400040060a540a1400020a140001c55201bb8f3a23c12d7e1312501101f5df1a0000"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4",
+     "ip.hdr_len": "20",
+     "ip.len": "40",
+     "ip.id": "0x1c52",
+     "ip.flags.df": "True",
+     "ip.flags.mf": "False",
+     "ip.frag_offset": "0",
+     "ip.ttl": "64",
+     "ip.proto": "6",
+     "ip.checksum.status": "1",
+     "ip.src": "10.20.0.2",
+     "ip.dst": "10.20.0.1",
+     "tcp.srcport": "50514",
+     "tcp.dstport": "443",
+     "tcp.seq_raw": "2402952129",
+     "tcp.ack_raw": "763237138",
+     "tcp.hdr_len": "20",
+     "tcp.flags": "0x0011",
+     "tcp.flags.syn": "False",
+     "tcp.flags.ack": "True",
+     "tcp.flags.reset": "False",
+     "tcp.flags.fin": "True",
+     "tcp.flags.push": "False",
+     "tcp.flags.ece": "False",
+     "tcp.flags.cwr": "False",
+     "tcp.window_size_value": "501",
+     "tcp.len": "0",
+     "tcp.checksum.status": "1",
+     "_ws.col.Protocol": "TCP",
+     "_ws.col.Info": "50514 \u2192 443 [FIN, ACK] Seq=1 Ack=1 Win=501 Len=0",
+     "_ws.expert": "Expert Info (Chat/Sequence): Connection finish (FIN),Expert Info (Note/Sequence): This frame initiates the connection closing"
+    }
+   ]
+  },
+  "pshack": {
+   "hex": [
+    "4500004b1c47400040060a3c0a1400020a140001c5521f908f3a21c12d7e0b12501801f6eab60000474554202f6865616c746820485454502f312e310d0a486f73743a206170690d0a0d0a"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4",
+     "ip.hdr_len": "20",
+     "ip.len": "75",
+     "ip.id": "0x1c47",
+     "ip.flags.df": "True",
+     "ip.flags.mf": "False",
+     "ip.frag_offset": "0",
+     "ip.ttl": "64",
+     "ip.proto": "6",
+     "ip.checksum.status": "1",
+     "ip.src": "10.20.0.2",
+     "ip.dst": "10.20.0.1",
+     "tcp.srcport": "50514",
+     "tcp.dstport": "8080",
+     "tcp.seq_raw": "2402951617",
+     "tcp.ack_raw": "763235090",
+     "tcp.hdr_len": "20",
+     "tcp.flags": "0x0018",
+     "tcp.flags.syn": "False",
+     "tcp.flags.ack": "True",
+     "tcp.flags.reset": "False",
+     "tcp.flags.fin": "False",
+     "tcp.flags.push": "True",
+     "tcp.flags.ece": "False",
+     "tcp.flags.cwr": "False",
+     "tcp.window_size_value": "502",
+     "tcp.len": "35",
+     "tcp.checksum.status": "1",
+     "_ws.col.Protocol": "HTTP",
+     "_ws.col.Info": "GET /health HTTP/1.1 ",
+     "_ws.expert": "Expert Info (Chat/Sequence): GET /health HTTP/1.1\\r\\n"
+    }
+   ]
+  },
+  "icmp-port": {
+   "hex": [
+    "450000380a0b000040015c900a1400010a1400020303561b000000004500002151a240004011d4ff0a1400020a140001a03c14e9000df1ae"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4,4",
+     "ip.hdr_len": "20,20",
+     "ip.len": "56,33",
+     "ip.id": "0x0a0b,0x51a2",
+     "ip.flags.df": "False,True",
+     "ip.flags.mf": "False,False",
+     "ip.frag_offset": "0,0",
+     "ip.ttl": "64,64",
+     "ip.proto": "1,17",
+     "ip.checksum.status": "1,1",
+     "ip.src": "10.20.0.1,10.20.0.2",
+     "ip.dst": "10.20.0.2,10.20.0.1",
+     "udp.srcport": "41020",
+     "udp.dstport": "5353",
+     "udp.length": "13",
+     "udp.checksum.status": "2",
+     "icmp.type": "3",
+     "icmp.code": "3",
+     "icmp.checksum.status": "1",
+     "_ws.col.Protocol": "ICMP",
+     "_ws.col.Info": "Destination unreachable (Port unreachable)"
+    }
+   ]
+  },
+  "icmp-admin": {
+   "hex": [
+    "450000380a0c000040015c8f0a1400010a140002030d636600000000450000346b1040004006bb890a1400020a140001c56223288f3a21c7"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4,4",
+     "ip.hdr_len": "20,20",
+     "ip.len": "56,52",
+     "ip.id": "0x0a0c,0x6b10",
+     "ip.flags.df": "False,True",
+     "ip.flags.mf": "False,False",
+     "ip.frag_offset": "0,0",
+     "ip.ttl": "64,64",
+     "ip.proto": "1,6",
+     "ip.checksum.status": "1,1",
+     "ip.src": "10.20.0.1,10.20.0.2",
+     "ip.dst": "10.20.0.2,10.20.0.1",
+     "tcp.srcport": "50530",
+     "tcp.dstport": "9000",
+     "icmp.type": "3",
+     "icmp.code": "13",
+     "icmp.checksum.status": "1",
+     "_ws.col.Protocol": "ICMP",
+     "_ws.col.Info": "Destination unreachable (Communication administratively filtered)"
+    }
+   ]
+  },
+  "ttl-exceeded": {
+   "hex": [
+    "450000380d0e00004001508d0a1409010a1400020b00298200000000450000347c010000011109680a140002c63364079c41829a0020ac81"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4,4",
+     "ip.hdr_len": "20,20",
+     "ip.len": "56,52",
+     "ip.id": "0x0d0e,0x7c01",
+     "ip.flags.df": "False,False",
+     "ip.flags.mf": "False,False",
+     "ip.frag_offset": "0,0",
+     "ip.ttl": "64,1",
+     "ip.proto": "1,17",
+     "ip.checksum.status": "1,1",
+     "ip.src": "10.20.9.1,10.20.0.2",
+     "ip.dst": "10.20.0.2,198.51.100.7",
+     "udp.srcport": "40001",
+     "udp.dstport": "33434",
+     "udp.length": "32",
+     "udp.checksum.status": "2",
+     "icmp.type": "11",
+     "icmp.code": "0",
+     "icmp.checksum.status": "1",
+     "_ws.col.Protocol": "ICMP",
+     "_ws.col.Info": "Time-to-live exceeded (Time to live exceeded in transit)",
+     "_ws.expert": "Expert Info (Note/Sequence): \"Time To Live\" only 1"
+    }
+   ]
+  },
+  "fragments": {
+   "hex": [
+    "450005dc3344200040110da30a1400020a1400019e34270f08081472000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+    "45000254334400b9401130720a1400020a140001c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4",
+     "ip.hdr_len": "20",
+     "ip.len": "1500",
+     "ip.id": "0x3344",
+     "ip.flags.df": "False",
+     "ip.flags.mf": "True",
+     "ip.frag_offset": "0",
+     "ip.ttl": "64",
+     "ip.proto": "17",
+     "ip.checksum.status": "1",
+     "ip.src": "10.20.0.2",
+     "ip.dst": "10.20.0.1",
+     "ip.reassembled_in": "2",
+     "_ws.col.Protocol": "IPv4",
+     "_ws.col.Info": "Fragmented IP protocol (proto=UDP 17, off=0, ID=3344) [Reassembled in #2]"
+    },
+    {
+     "ip.version": "4",
+     "ip.hdr_len": "20",
+     "ip.len": "596",
+     "ip.id": "0x3344",
+     "ip.flags.df": "False",
+     "ip.flags.mf": "False",
+     "ip.frag_offset": "185",
+     "ip.ttl": "64",
+     "ip.proto": "17",
+     "ip.checksum.status": "1",
+     "ip.src": "10.20.0.2",
+     "ip.dst": "10.20.0.1",
+     "udp.srcport": "40500",
+     "udp.dstport": "9999",
+     "udp.length": "2056",
+     "udp.checksum.status": "1",
+     "_ws.col.Protocol": "UDP",
+     "_ws.col.Info": "40500 \u2192 9999 Len=2048"
+    }
+   ]
+  },
+  "bad-checksum": {
+   "hex": [
+    "450000341c46400040060aa40a1400020a140001c55201bb8f3a21c0000000008002faf0e7ed0000020405b40402010303070101"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4",
+     "ip.hdr_len": "20",
+     "ip.len": "52",
+     "ip.id": "0x1c46",
+     "ip.flags.df": "True",
+     "ip.flags.mf": "False",
+     "ip.frag_offset": "0",
+     "ip.ttl": "64",
+     "ip.proto": "6",
+     "ip.checksum.status": "0",
+     "ip.src": "10.20.0.2",
+     "ip.dst": "10.20.0.1",
+     "tcp.srcport": "50514",
+     "tcp.dstport": "443",
+     "tcp.seq_raw": "2402951616",
+     "tcp.ack_raw": "0",
+     "tcp.hdr_len": "32",
+     "tcp.flags": "0x0002",
+     "tcp.flags.syn": "True",
+     "tcp.flags.ack": "False",
+     "tcp.flags.reset": "False",
+     "tcp.flags.fin": "False",
+     "tcp.flags.push": "False",
+     "tcp.flags.ece": "False",
+     "tcp.flags.cwr": "False",
+     "tcp.window_size_value": "64240",
+     "tcp.options.mss_val": "1460",
+     "tcp.options.wscale.shift": "7",
+     "tcp.options.sack_perm": "0402",
+     "tcp.len": "0",
+     "tcp.checksum.status": "1",
+     "_ws.col.Protocol": "TCP",
+     "_ws.col.Info": "50514 \u2192 443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM WS=128",
+     "_ws.expert": "Expert Info (Error/Checksum): Bad checksum [should be 0x0a54],Expert Info (Chat/Sequence): Connection establish request (SYN): server port 443"
+    }
+   ]
+  },
+  "ipv6-syn": {
+   "hex": [
+    "6000000000200640fd000020000000000000000000000002fd000020000000000000000000000001c5a800168f3a21c0000000008002fd2000f30000020405b40402010303070101"
+   ],
+   "tshark": [
+    {
+     "ip.version": "6",
+     "ipv6.plen": "32",
+     "ipv6.nxt": "6",
+     "ipv6.hlim": "64",
+     "ipv6.src": "fd00:20::2",
+     "ipv6.dst": "fd00:20::1",
+     "tcp.srcport": "50600",
+     "tcp.dstport": "22",
+     "tcp.seq_raw": "2402951616",
+     "tcp.ack_raw": "0",
+     "tcp.hdr_len": "32",
+     "tcp.flags": "0x0002",
+     "tcp.flags.syn": "True",
+     "tcp.flags.ack": "False",
+     "tcp.flags.reset": "False",
+     "tcp.flags.fin": "False",
+     "tcp.flags.push": "False",
+     "tcp.flags.ece": "False",
+     "tcp.flags.cwr": "False",
+     "tcp.window_size_value": "64800",
+     "tcp.options.mss_val": "1460",
+     "tcp.options.wscale.shift": "7",
+     "tcp.options.sack_perm": "0402",
+     "tcp.len": "0",
+     "tcp.checksum.status": "1",
+     "_ws.col.Protocol": "TCP",
+     "_ws.col.Info": "50600 \u2192 22 [SYN] Seq=0 Win=64800 Len=0 MSS=1460 SACK_PERM WS=128",
+     "_ws.expert": "Expert Info (Chat/Sequence): Connection establish request (SYN): server port 22"
+    }
+   ]
+  },
+  "dns-query": {
+   "hex": [
+    "450000422f0140004011f77f0a1400020a140001cf7a0035002e122e3a7c01000001000000000000077072696e74657204636f7270076578616d706c6500001c0001"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4",
+     "ip.hdr_len": "20",
+     "ip.len": "66",
+     "ip.id": "0x2f01",
+     "ip.flags.df": "True",
+     "ip.flags.mf": "False",
+     "ip.frag_offset": "0",
+     "ip.ttl": "64",
+     "ip.proto": "17",
+     "ip.checksum.status": "1",
+     "ip.src": "10.20.0.2",
+     "ip.dst": "10.20.0.1",
+     "udp.srcport": "53114",
+     "udp.dstport": "53",
+     "udp.length": "46",
+     "udp.checksum.status": "1",
+     "dns.id": "0x3a7c",
+     "dns.flags.recdesired": "True",
+     "dns.qry.name": "printer.corp.example",
+     "dns.qry.type": "28",
+     "_ws.col.Protocol": "DNS",
+     "_ws.col.Info": "Standard query 0x3a7c AAAA printer.corp.example"
+    }
+   ]
+  },
+  "ecn-syn": {
+   "hex": [
+    "450000341c46400040060a540a1400020a140001c56c01bb8f3a22230000000080c2faf0e6b00000020405b40402010303070101"
+   ],
+   "tshark": [
+    {
+     "ip.version": "4",
+     "ip.hdr_len": "20",
+     "ip.len": "52",
+     "ip.id": "0x1c46",
+     "ip.flags.df": "True",
+     "ip.flags.mf": "False",
+     "ip.frag_offset": "0",
+     "ip.ttl": "64",
+     "ip.proto": "6",
+     "ip.checksum.status": "1",
+     "ip.src": "10.20.0.2",
+     "ip.dst": "10.20.0.1",
+     "tcp.srcport": "50540",
+     "tcp.dstport": "443",
+     "tcp.seq_raw": "2402951715",
+     "tcp.ack_raw": "0",
+     "tcp.hdr_len": "32",
+     "tcp.flags": "0x00c2",
+     "tcp.flags.syn": "True",
+     "tcp.flags.ack": "False",
+     "tcp.flags.reset": "False",
+     "tcp.flags.fin": "False",
+     "tcp.flags.push": "False",
+     "tcp.flags.ece": "True",
+     "tcp.flags.cwr": "True",
+     "tcp.window_size_value": "64240",
+     "tcp.options.mss_val": "1460",
+     "tcp.options.wscale.shift": "7",
+     "tcp.options.sack_perm": "0402",
+     "tcp.len": "0",
+     "tcp.checksum.status": "1",
+     "_ws.col.Protocol": "TCP",
+     "_ws.col.Info": "50540 \u2192 443 [SYN, ECE, CWR] Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM WS=128",
+     "_ws.expert": "Expert Info (Chat/Sequence): Connection establish request (SYN): server port 443"
+    }
+   ]
+  }
+ },
+ "dns": {
+  "_checkzone": "OK",
+  "nxdomain": {
+   "answer": [],
+   "authority": [
+    "corp.example. 300 IN SOA ns1.corp.example. hostmaster.corp.example. 2026122801 7200 900 1209600 300"
+   ],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "NXDOMAIN",
+   "flags": "qr aa rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: NXDOMAIN",
+    ";; flags: qr aa rd",
+    ";; WARNING: recursion requested but not available",
+    ";; AUTHORITY SECTION:",
+    "corp.example. 300 IN SOA ns1.corp.example. hostmaster.corp.example. 2026122801 7200 900 1209600 300"
+   ]
+  },
+  "nodata": {
+   "answer": [],
+   "authority": [
+    "corp.example. 300 IN SOA ns1.corp.example. hostmaster.corp.example. 2026122801 7200 900 1209600 300"
+   ],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "NOERROR",
+   "flags": "qr aa rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: NOERROR",
+    ";; flags: qr aa rd",
+    ";; WARNING: recursion requested but not available",
+    ";; AUTHORITY SECTION:",
+    "corp.example. 300 IN SOA ns1.corp.example. hostmaster.corp.example. 2026122801 7200 900 1209600 300"
+   ]
+  },
+  "cname-chain": {
+   "answer": [
+    "www.corp.example. 3600 IN CNAME web.corp.example.",
+    "web.corp.example. 3600 IN A 10.20.0.30"
+   ],
+   "authority": [],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "NOERROR",
+   "flags": "qr aa rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: NOERROR",
+    ";; flags: qr aa rd",
+    ";; WARNING: recursion requested but not available",
+    ";; ANSWER SECTION:",
+    "www.corp.example. 3600 IN CNAME web.corp.example.",
+    "web.corp.example. 3600 IN A 10.20.0.30"
+   ]
+  },
+  "cname-dangling": {
+   "answer": [
+    "portal.corp.example. 3600 IN CNAME portal.vendor-cloud.example."
+   ],
+   "authority": [],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "NOERROR",
+   "flags": "qr aa rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: NOERROR",
+    ";; flags: qr aa rd",
+    ";; WARNING: recursion requested but not available",
+    ";; ANSWER SECTION:",
+    "portal.corp.example. 3600 IN CNAME portal.vendor-cloud.example."
+   ]
+  },
+  "wildcard": {
+   "answer": [
+    "ci-runner-17.dev.corp.example. 3600 IN A 10.20.0.50"
+   ],
+   "authority": [],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "NOERROR",
+   "flags": "qr aa rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: NOERROR",
+    ";; flags: qr aa rd",
+    ";; WARNING: recursion requested but not available",
+    ";; ANSWER SECTION:",
+    "ci-runner-17.dev.corp.example. 3600 IN A 10.20.0.50"
+   ]
+  },
+  "wildcard-existing": {
+   "answer": [],
+   "authority": [
+    "corp.example. 300 IN SOA ns1.corp.example. hostmaster.corp.example. 2026122801 7200 900 1209600 300"
+   ],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "NOERROR",
+   "flags": "qr aa rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: NOERROR",
+    ";; flags: qr aa rd",
+    ";; WARNING: recursion requested but not available",
+    ";; AUTHORITY SECTION:",
+    "corp.example. 300 IN SOA ns1.corp.example. hostmaster.corp.example. 2026122801 7200 900 1209600 300"
+   ]
+  },
+  "axfr-allowed": {
+   "answer": [
+    "corp.example. 3600 IN SOA ns1.corp.example. hostmaster.corp.example. 2026122801 7200 900 1209600 300",
+    "corp.example. 3600 IN NS ns1.corp.example.",
+    "corp.example. 3600 IN MX 10 mail.corp.example.",
+    "corp.example. 3600 IN MX 20 mail-backup.corp.example.",
+    "_ldap._tcp.corp.example. 3600 IN SRV 0 100 389 dc1.corp.example.",
+    "dc1.corp.example. 3600 IN A 10.20.0.10",
+    "*.dev.corp.example. 3600 IN A 10.20.0.50",
+    "build.dev.corp.example. 3600 IN MX 10 mail.corp.example.",
+    "mail.corp.example. 3600 IN A 10.20.0.25",
+    "mail-backup.corp.example. 3600 IN A 10.20.0.26",
+    "ns1.corp.example. 3600 IN A 10.20.0.1",
+    "pool.corp.example. 3600 IN A 10.20.0.101",
+    "pool.corp.example. 3600 IN A 10.20.0.102",
+    "pool.corp.example. 3600 IN A 10.20.0.103",
+    "pool.corp.example. 3600 IN A 10.20.0.104",
+    "pool.corp.example. 3600 IN A 10.20.0.105",
+    "pool.corp.example. 3600 IN A 10.20.0.106",
+    "pool.corp.example. 3600 IN A 10.20.0.107",
+    "pool.corp.example. 3600 IN A 10.20.0.108",
+    "pool.corp.example. 3600 IN A 10.20.0.109",
+    "pool.corp.example. 3600 IN A 10.20.0.110",
+    "pool.corp.example. 3600 IN A 10.20.0.111",
+    "pool.corp.example. 3600 IN A 10.20.0.112",
+    "pool.corp.example. 3600 IN A 10.20.0.113",
+    "pool.corp.example. 3600 IN A 10.20.0.114",
+    "pool.corp.example. 3600 IN A 10.20.0.115",
+    "pool.corp.example. 3600 IN A 10.20.0.116",
+    "pool.corp.example. 3600 IN A 10.20.0.117",
+    "pool.corp.example. 3600 IN A 10.20.0.118",
+    "pool.corp.example. 3600 IN A 10.20.0.119",
+    "pool.corp.example. 3600 IN A 10.20.0.120",
+    "pool.corp.example. 3600 IN A 10.20.0.121",
+    "pool.corp.example. 3600 IN A 10.20.0.122",
+    "pool.corp.example. 3600 IN A 10.20.0.123",
+    "pool.corp.example. 3600 IN A 10.20.0.124",
+    "pool.corp.example. 3600 IN A 10.20.0.125",
+    "pool.corp.example. 3600 IN A 10.20.0.126",
+    "pool.corp.example. 3600 IN A 10.20.0.127",
+    "pool.corp.example. 3600 IN A 10.20.0.128",
+    "pool.corp.example. 3600 IN A 10.20.0.129",
+    "pool.corp.example. 3600 IN A 10.20.0.130",
+    "pool.corp.example. 3600 IN A 10.20.0.131",
+    "pool.corp.example. 3600 IN A 10.20.0.132",
+    "pool.corp.example. 3600 IN A 10.20.0.133",
+    "pool.corp.example. 3600 IN A 10.20.0.134",
+    "pool.corp.example. 3600 IN A 10.20.0.135",
+    "pool.corp.example. 3600 IN A 10.20.0.136",
+    "pool.corp.example. 3600 IN A 10.20.0.137",
+    "pool.corp.example. 3600 IN A 10.20.0.138",
+    "pool.corp.example. 3600 IN A 10.20.0.139",
+    "pool.corp.example. 3600 IN A 10.20.0.140",
+    "portal.corp.example. 3600 IN CNAME portal.vendor-cloud.example.",
+    "printer.corp.example. 3600 IN A 10.20.0.40",
+    "web.corp.example. 3600 IN A 10.20.0.30",
+    "www.corp.example. 3600 IN CNAME web.corp.example.",
+    "corp.example. 3600 IN SOA ns1.corp.example. hostmaster.corp.example. 2026122801 7200 900 1209600 300"
+   ],
+   "authority": [],
+   "warning": null,
+   "error": null,
+   "status": null,
+   "flags": null,
+   "axfr_records": 56,
+   "display": [
+    "corp.example. 3600 IN SOA ns1.corp.example. hostmaster.corp.example. 2026122801 7200 900 1209600 300",
+    "corp.example. 3600 IN NS ns1.corp.example.",
+    "corp.example. 3600 IN MX 10 mail.corp.example.",
+    "corp.example. 3600 IN MX 20 mail-backup.corp.example.",
+    "... (51 more records) ...",
+    "corp.example. 3600 IN SOA ns1.corp.example. hostmaster.corp.example. 2026122801 7200 900 1209600 300",
+    ";; XFR size: 56 records"
+   ]
+  },
+  "axfr-refused": {
+   "answer": [],
+   "authority": [],
+   "warning": null,
+   "error": "Transfer failed.",
+   "status": null,
+   "flags": null,
+   "axfr_records": null,
+   "display": [
+    "; Transfer failed."
+   ]
+  },
+  "ptr": {
+   "answer": [
+    "25.0.20.10.in-addr.arpa. 3600 IN PTR mail.corp.example."
+   ],
+   "authority": [],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "NOERROR",
+   "flags": "qr aa rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: NOERROR",
+    ";; flags: qr aa rd",
+    ";; WARNING: recursion requested but not available",
+    ";; ANSWER SECTION:",
+    "25.0.20.10.in-addr.arpa. 3600 IN PTR mail.corp.example."
+   ]
+  },
+  "srv": {
+   "answer": [
+    "_ldap._tcp.corp.example. 3600 IN SRV 0 100 389 dc1.corp.example."
+   ],
+   "authority": [],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "NOERROR",
+   "flags": "qr aa rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: NOERROR",
+    ";; flags: qr aa rd",
+    ";; WARNING: recursion requested but not available",
+    ";; ANSWER SECTION:",
+    "_ldap._tcp.corp.example. 3600 IN SRV 0 100 389 dc1.corp.example."
+   ]
+  },
+  "mx": {
+   "answer": [
+    "corp.example. 3600 IN MX 10 mail.corp.example.",
+    "corp.example. 3600 IN MX 20 mail-backup.corp.example."
+   ],
+   "authority": [],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "NOERROR",
+   "flags": "qr aa rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: NOERROR",
+    ";; flags: qr aa rd",
+    ";; WARNING: recursion requested but not available",
+    ";; ANSWER SECTION:",
+    "corp.example. 3600 IN MX 10 mail.corp.example.",
+    "corp.example. 3600 IN MX 20 mail-backup.corp.example."
+   ]
+  },
+  "truncated": {
+   "answer": [],
+   "authority": [],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "NOERROR",
+   "flags": "qr aa tc rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: NOERROR",
+    ";; flags: qr aa tc rd",
+    ";; WARNING: recursion requested but not available"
+   ]
+  },
+  "refused-recursion": {
+   "answer": [],
+   "authority": [],
+   "warning": "WARNING: recursion requested but not available",
+   "error": null,
+   "status": "REFUSED",
+   "flags": "qr rd",
+   "axfr_records": null,
+   "display": [
+    ";; status: REFUSED",
+    ";; flags: qr rd",
+    ";; WARNING: recursion requested but not available"
+   ]
+  }
+ }
+}

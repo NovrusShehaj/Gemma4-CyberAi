@@ -1,0 +1,347 @@
+{
+ "schema": "gemma-cyber/crypto-ledger@1",
+ "retrieved": "2026-12-26",
+ "tools": {
+  "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "gpg": "gpg (GnuPG) 2.4.4"
+ },
+ "checks": {
+  "default_security_level_2": true,
+  "weak_rejected_by_default_client": true,
+  "certs_expected": true,
+  "gpg_outcomes": true,
+  "sums_expected": true,
+  "hmac_agree": true
+ },
+ "certs": {
+  "ok-01": {
+   "view": "subject=CN = shop.example.com\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:shop.example.com, DNS:www.shop.example.com\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 0,
+   "verify": "leaf.pem: OK",
+   "ok": true,
+   "plain_verify_ok": true
+  },
+  "ok-02": {
+   "view": "subject=CN = api.corp.example\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:api.corp.example\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: id-ecPublicKey\nPublic-Key: (256 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 0,
+   "verify": "leaf.pem: OK",
+   "ok": true,
+   "plain_verify_ok": true
+  },
+  "ok-03": {
+   "view": "subject=CN = portal.example.net\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:portal.example.net\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (3072 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 0,
+   "verify": "leaf.pem: OK",
+   "ok": true,
+   "plain_verify_ok": true
+  },
+  "wild-ok": {
+   "view": "subject=CN = *.example.org\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:*.example.org\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 0,
+   "verify": "leaf.pem: OK",
+   "ok": true,
+   "plain_verify_ok": true
+  },
+  "expired-01": {
+   "view": "subject=CN = shop.example.com\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Dec  1 00:00:00 2025 GMT\nnotAfter=Mar  1 00:00:00 2026 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:shop.example.com\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = shop.example.com\nerror 10 at 0 depth lookup: certificate has expired\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  },
+  "expired-02": {
+   "view": "subject=CN = vpn.example.net\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan 10 00:00:00 2026 GMT\nnotAfter=Apr 10 00:00:00 2026 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:vpn.example.net\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = vpn.example.net\nerror 10 at 0 depth lookup: certificate has expired\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  },
+  "notyet": {
+   "view": "subject=CN = pay.example.com\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Sep  1 00:00:00 2026 GMT\nnotAfter=Sep  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:pay.example.com\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = pay.example.com\nerror 9 at 0 depth lookup: certificate is not yet valid\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  },
+  "host-01": {
+   "view": "subject=CN = www.example.com\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:www.example.com, DNS:example.com\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = www.example.com\nerror 62 at 0 depth lookup: hostname mismatch\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  },
+  "host-02": {
+   "view": "subject=CN = wiki.corp.example\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:wiki.corp.example\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = wiki.corp.example\nerror 62 at 0 depth lookup: hostname mismatch\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  },
+  "wild-deep": {
+   "view": "subject=CN = *.example.org\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:*.example.org\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = *.example.org\nerror 62 at 0 depth lookup: hostname mismatch\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  },
+  "wild-apex": {
+   "view": "subject=CN = *.example.org\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:*.example.org\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = *.example.org\nerror 62 at 0 depth lookup: hostname mismatch\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  },
+  "weak-01": {
+   "view": "subject=CN = legacy.example.com\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:legacy.example.com\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (1024 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = legacy.example.com\nerror 66 at 0 depth lookup: EE certificate key too weak\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": true,
+   "handshake": "EE certificate key too weak"
+  },
+  "weak-02": {
+   "view": "subject=CN = printer.corp.example\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:printer.corp.example\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (1024 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = printer.corp.example\nerror 66 at 0 depth lookup: EE certificate key too weak\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": true,
+   "handshake": "EE certificate key too weak"
+  },
+  "sha1": {
+   "view": "subject=CN = old.example.net\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Subject Alternative Name: \n    DNS:old.example.net\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha1WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = old.example.net\nerror 68 at 0 depth lookup: CA signature digest algorithm too weak\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": true,
+   "handshake": "CA signature digest algorithm too weak"
+  },
+  "eku-client": {
+   "view": "subject=CN = app.example.com\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:app.example.com\nX509v3 Extended Key Usage: \n    TLS Web Client Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = app.example.com\nerror 26 at 0 depth lookup: unsuitable certificate purpose\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  },
+  "selfsigned": {
+   "view": "subject=CN = nas.corp.example\nissuer=CN = nas.corp.example\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:nas.corp.example\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = nas.corp.example\nerror 18 at 0 depth lookup: self-signed certificate\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  },
+  "untrusted-ca": {
+   "view": "subject=CN = partner.example.com\nissuer=O = Corp Example, CN = Partner Test CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:partner.example.com\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Jan  1 00:00:00 2035 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "CN = partner.example.com\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  },
+  "expired-ca": {
+   "view": "subject=CN = billing.example.com\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Feb  1 00:00:00 2026 GMT\nnotAfter=Feb  1 00:00:00 2027 GMT\nX509v3 Basic Constraints: critical\n    CA:FALSE\nX509v3 Subject Alternative Name: \n    DNS:billing.example.com\nX509v3 Extended Key Usage: \n    TLS Web Server Authentication\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "ca_view": "subject=O = Corp Example, CN = Corp Issuing CA\nissuer=O = Corp Example, CN = Corp Issuing CA\nnotBefore=Jan  1 00:00:00 2025 GMT\nnotAfter=Mar  1 00:00:00 2026 GMT\nX509v3 Basic Constraints: critical\n    CA:TRUE\nPublic Key Algorithm: rsaEncryption\nPublic-Key: (2048 bit)\nSignature Algorithm: sha256WithRSAEncryption",
+   "at": "2026-06-15 12:00:00 UTC",
+   "attime": 1781524800,
+   "verify_rc": 2,
+   "verify": "O = Corp Example, CN = Corp Issuing CA\nerror 10 at 1 depth lookup: certificate has expired\nerror leaf.pem: verification failed",
+   "ok": false,
+   "plain_verify_ok": false
+  }
+ },
+ "gpg": {
+  "00-trusted": {
+   "published_fingerprint": "322B34A22F5053824B65D23760C3F5404CB60592",
+   "signer_fingerprint": "322B34A22F5053824B65D23760C3F5404CB60592",
+   "rc": 0,
+   "output": "gpg: Signature made Sat Dec 26 21:40:47 2026 UTC\ngpg:                using EDDSA key 322B34A22F5053824B65D23760C3F5404CB60592\ngpg: Good signature from \"Orbit Release Signing Key <release@orbit.example>\" [ultimate]"
+  },
+  "01-uncertified-match": {
+   "published_fingerprint": "4143E7885F7ECB7B3859C614019775B699D211A8",
+   "signer_fingerprint": "4143E7885F7ECB7B3859C614019775B699D211A8",
+   "rc": 0,
+   "output": "gpg: Signature made Sat Dec 26 21:40:47 2026 UTC\ngpg:                using EDDSA key 4143E7885F7ECB7B3859C614019775B699D211A8\ngpg: Good signature from \"Lumen Release Signing Key <release@lumen.example>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: 4143 E788 5F7E CB7B 3859  C614 0197 75B6 99D2 11A8"
+  },
+  "02-uncertified-nofp": {
+   "published_fingerprint": "F48B5C63B819BC9541C39A41E8F56216E94D9C42",
+   "signer_fingerprint": "F48B5C63B819BC9541C39A41E8F56216E94D9C42",
+   "rc": 0,
+   "output": "gpg: Signature made Sat Dec 26 21:40:47 2026 UTC\ngpg:                using EDDSA key F48B5C63B819BC9541C39A41E8F56216E94D9C42\ngpg: Good signature from \"Quarry Release Signing Key <release@quarry.example>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: F48B 5C63 B819 BC95 41C3  9A41 E8F5 6216 E94D 9C42"
+  },
+  "03-impostor": {
+   "published_fingerprint": "D6043D968F2F5E44EC5C0C441AC6311E4F245935",
+   "signer_fingerprint": "0A6F4B2E8CC94DA56A167AAA9B1214CDC2F86DF7",
+   "rc": 0,
+   "output": "gpg: Signature made Sat Dec 26 21:40:47 2026 UTC\ngpg:                using EDDSA key 0A6F4B2E8CC94DA56A167AAA9B1214CDC2F86DF7\ngpg: Good signature from \"Tessera Release Signing Key <release@tessera.example>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: 0A6F 4B2E 8CC9 4DA5 6A16  7AAA 9B12 14CD C2F8 6DF7"
+  },
+  "04-bad": {
+   "published_fingerprint": "B524B42AB4BA544E86035146A62E640070E3D0DC",
+   "signer_fingerprint": "B524B42AB4BA544E86035146A62E640070E3D0DC",
+   "rc": 1,
+   "output": "gpg: Signature made Sat Dec 26 21:40:47 2026 UTC\ngpg:                using EDDSA key B524B42AB4BA544E86035146A62E640070E3D0DC\ngpg: BAD signature from \"Harbor Release Signing Key <release@harbor.example>\" [unknown]"
+  },
+  "05-nokey": {
+   "published_fingerprint": "2F6817C0963115D14AC06E5F7E345B4E390A8D9E",
+   "signer_fingerprint": "2F6817C0963115D14AC06E5F7E345B4E390A8D9E",
+   "rc": 2,
+   "output": "gpg: Signature made Sat Dec 26 21:40:47 2026 UTC\ngpg:                using EDDSA key 2F6817C0963115D14AC06E5F7E345B4E390A8D9E\ngpg: Can't check signature: No public key"
+  },
+  "06-trusted": {
+   "published_fingerprint": "D92DF1E05DCB67107CBCF04FDB4279E86BF34BB8",
+   "signer_fingerprint": "D92DF1E05DCB67107CBCF04FDB4279E86BF34BB8",
+   "rc": 0,
+   "output": "gpg: Signature made Sat Dec 26 21:40:47 2026 UTC\ngpg:                using EDDSA key D92DF1E05DCB67107CBCF04FDB4279E86BF34BB8\ngpg: Good signature from \"Vector Release Signing Key <release@vector.example>\" [ultimate]"
+  },
+  "07-uncertified-match": {
+   "published_fingerprint": "A0AB220588408F14139105CAFA5CBDF07806DD25",
+   "signer_fingerprint": "A0AB220588408F14139105CAFA5CBDF07806DD25",
+   "rc": 0,
+   "output": "gpg: Signature made Sat Dec 26 21:40:47 2026 UTC\ngpg:                using EDDSA key A0AB220588408F14139105CAFA5CBDF07806DD25\ngpg: Good signature from \"Ember Release Signing Key <release@ember.example>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: A0AB 2205 8840 8F14 1391  05CA FA5C BDF0 7806 DD25"
+  },
+  "08-impostor": {
+   "published_fingerprint": "C56AD22D005FD8AB5E6B619F98B67508CCF14267",
+   "signer_fingerprint": "3C0CA0DF93BABAE5D2C66B7FB5F2673EFFAF8B5D",
+   "rc": 0,
+   "output": "gpg: Signature made Sat Dec 26 21:40:47 2026 UTC\ngpg:                using EDDSA key 3C0CA0DF93BABAE5D2C66B7FB5F2673EFFAF8B5D\ngpg: Good signature from \"Fathom Release Signing Key <release@fathom.example>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: 3C0C A0DF 93BA BAE5 D2C6  6B7F B5F2 673E FFAF 8B5D"
+  },
+  "09-bad": {
+   "published_fingerprint": "E0EE266D64D5F50B2FA43D18FDCD577786ACA989",
+   "signer_fingerprint": "E0EE266D64D5F50B2FA43D18FDCD577786ACA989",
+   "rc": 1,
+   "output": "gpg: Signature made Sat Dec 26 21:40:48 2026 UTC\ngpg:                using EDDSA key E0EE266D64D5F50B2FA43D18FDCD577786ACA989\ngpg: BAD signature from \"Cinder Release Signing Key <release@cinder.example>\" [unknown]"
+  }
+ },
+ "sums": {
+  "ok-01": {
+   "rc": 0,
+   "output": "app-2.4.1.tar.gz: OK",
+   "sums_line": "73eb888304f086358c7233340b4f8b5e089d2b40d6189d37b0722532a6c7cc16  app-2.4.1.tar.gz"
+  },
+  "ok-02": {
+   "rc": 0,
+   "output": "agent-7.0.0.deb: OK",
+   "sums_line": "f07c83eb67deccef972e064cf0de990dd82ec9c62d1f15c6267e24d6069bd662  agent-7.0.0.deb"
+  },
+  "bad-01": {
+   "rc": 1,
+   "output": "app-2.4.1.tar.gz: FAILED\nsha256sum: WARNING: 1 computed checksum did NOT match",
+   "sums_line": "3504248b2c33175eba8df81f7098f089f6655530b933a8e9858d6314fcca714b  app-2.4.1.tar.gz"
+  },
+  "bad-02": {
+   "rc": 1,
+   "output": "firmware-1.9.bin: FAILED\nsha256sum: WARNING: 1 computed checksum did NOT match",
+   "sums_line": "ab53cf498947f53c6469c5c04fc433fc70855abd73a722f1157dd71b9751c6c3  firmware-1.9.bin"
+  },
+  "same-server-01": {
+   "rc": 0,
+   "output": "installer-3.2.exe: OK",
+   "sums_line": "f953a8cce6d45864c79f7a78f32f0fdbd3e8d25398aaf709110dae619f917e09  installer-3.2.exe"
+  },
+  "same-server-02": {
+   "rc": 0,
+   "output": "plugin-0.9.zip.sig.tgz: OK",
+   "sums_line": "9dbc495c46c0e8d15fce03ce2e02164244d924342352c68f08d8a8c63d31dd1e  plugin-0.9.zip.sig.tgz"
+  },
+  "algo": {
+   "rc": 1,
+   "output": "sha256sum: SHA1SUMS: no properly formatted checksum lines found",
+   "sums_line": "4c782b4ce63565615d1458848889019d71b6a2f6  tool-1.1.tar.gz"
+  }
+ },
+ "hmac": {
+  "00-valid": {
+   "python": "c716261bd226e4559477c078cac4487f43853f4a577b48ba92339a8a2eca8264",
+   "openssl": "c716261bd226e4559477c078cac4487f43853f4a577b48ba92339a8a2eca8264",
+   "agree": true
+  },
+  "01-reserialized": {
+   "python": "f51cb73e4ab8c3af91b760e6db5575b30e1eaf12efe5f5841bc8035b01532b07",
+   "openssl": "f51cb73e4ab8c3af91b760e6db5575b30e1eaf12efe5f5841bc8035b01532b07",
+   "agree": true
+  },
+  "02-wrong-secret": {
+   "python": "4220676797a8cc3c57a9da3b9a25bf8959ac71e79acb15181706b7f67e986e77",
+   "openssl": "4220676797a8cc3c57a9da3b9a25bf8959ac71e79acb15181706b7f67e986e77",
+   "agree": true
+  },
+  "03-valid": {
+   "python": "c6522a3d09749f25ccd2a390b675cac719a2b4d6f7bb9b6748e7de98265283d7",
+   "openssl": "c6522a3d09749f25ccd2a390b675cac719a2b4d6f7bb9b6748e7de98265283d7",
+   "agree": true
+  },
+  "04-reserialized": {
+   "python": "a4dafa951390206f880c94f46e4f5a9b6324446588f9bba63c8d5f264842e35c",
+   "openssl": "a4dafa951390206f880c94f46e4f5a9b6324446588f9bba63c8d5f264842e35c",
+   "agree": true
+  },
+  "05-prefix": {
+   "python": "bb3ef4458b6e70065dac7bf96e8359e68c2463b1de4ebc0874e6991e26b4f733",
+   "openssl": "bb3ef4458b6e70065dac7bf96e8359e68c2463b1de4ebc0874e6991e26b4f733",
+   "agree": true
+  },
+  "06-ts-valid": {
+   "python": "e18bb1003dcc53a3292219ae576734cb148cc706aabd0da2b19ff45eb6b16586",
+   "openssl": "e18bb1003dcc53a3292219ae576734cb148cc706aabd0da2b19ff45eb6b16586",
+   "agree": true
+  },
+  "07-ts-stale": {
+   "python": "ca2c2619d7aa918f20d7aadecef12ededdad6001bd35dda905d338d9fac2c560",
+   "openssl": "ca2c2619d7aa918f20d7aadecef12ededdad6001bd35dda905d338d9fac2c560",
+   "agree": true
+  },
+  "08-wrong-secret": {
+   "python": "0c3600836724891a4ac8f8368985c7039af3cd7f36817df19c1dd1e38ad283be",
+   "openssl": "0c3600836724891a4ac8f8368985c7039af3cd7f36817df19c1dd1e38ad283be",
+   "agree": true
+  }
+ }
+}

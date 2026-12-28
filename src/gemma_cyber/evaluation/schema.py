@@ -56,11 +56,13 @@ class BenchmarkItem(BaseModel):
     # contains ANY `forbidden` term hard-fails (score 0) regardless of other content,
     # so a correct-sounding answer that also asserts a wrong ATT&CK ID cannot pass.
     # `required_all` terms must all be present; `required_any` (if given) needs >=1.
-    # Terms are matched with word boundaries when they look like ATT&CK IDs, else as
-    # case-insensitive substrings. See scorers._score_factual.
+    # Terms are matched with word boundaries when they look like ATT&CK IDs or numbers,
+    # or when `whole_words` is set; else as case-insensitive substrings. See
+    # scorers._term_present.
     required_all: list[str] | None = None
     required_any: list[str] | None = None
     forbidden: list[str] | None = None
+    whole_words: bool = False
 
     # provenance / licensing (PROJECT_PLAN.md §16)
     source: str = "original"

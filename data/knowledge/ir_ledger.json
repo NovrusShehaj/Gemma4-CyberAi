@@ -1,0 +1,947 @@
+{
+ "schema": "gemma-cyber/ir-ledger@1",
+ "retrieved": "2026-12-28",
+ "tools": {
+  "kernel": "6.18.44-fc-v5796",
+  "procps": "4.0.4",
+  "util-linux": "2.39.3",
+  "dpkg": "1.22.6",
+  "coreutils-date": "9.4",
+  "croniter": "8.0.1",
+  "dkimpy": "1.1.8",
+  "tzdata-python": "2026.6"
+ },
+ "checks": {
+  "proc:kernel-thread-facts": true,
+  "proc:fake-kworker": true,
+  "proc:fake-sshd": true,
+  "proc:shm-binary": true,
+  "proc:listener": true,
+  "proc:deleted-exe": true,
+  "proc:deleted-open-file": true,
+  "proc:orphan": true,
+  "proc:environ": true,
+  "proc:preload": true,
+  "proc:child-shell": true,
+  "proc:packet-socket": true,
+  "proc:no-host-paths": true,
+  "proc:comm-truncation": true,
+  "cron:every-7": true,
+  "cron:dom-or-dow": true,
+  "cron:every-6h": true,
+  "cron:workhours": true,
+  "cron:day-31": true,
+  "cron:offset-step": true,
+  "cron:sunday-7": true,
+  "cron:every-20-window": true,
+  "cron:leap-day": true,
+  "cron:names": true,
+  "cron:sunday-0-equals-7": true,
+  "tz:summer-winter": true,
+  "tz:spring-gap": true,
+  "tz:fall-ambiguous": true,
+  "tz:elapsed-fall": true,
+  "tz:elapsed-spring": true,
+  "tz:merge-hosts": true,
+  "tz:iso-offsets": true,
+  "tz:southern": true,
+  "tz:quarter-hour": true,
+  "tz:dst-mismatch": true,
+  "tz:elapsed": true,
+  "wtmp:session": true,
+  "wtmp:crash": true,
+  "wtmp:gone": true,
+  "wtmp:is-phantom-rules": true,
+  "wtmp:fail-then-success": true,
+  "wtmp:clean-shutdown": true,
+  "wtmp:tz-display": true,
+  "dkim:valid": true,
+  "dkim:body-edited": true,
+  "dkim:subject-edited": true,
+  "dkim:replyto-added": true,
+  "dkim:relaxed-ws": true,
+  "dkim:simple-ws": true,
+  "dkim:length-tag": true,
+  "dkim:no-key": true,
+  "dkim:other-domain": true,
+  "dkim:originals-verify": true,
+  "dkim:body-hash-reason": true,
+  "dkim:length-tag-present": true,
+  "dpkg:binary-changed": true,
+  "dpkg:conffile-changed": true,
+  "dpkg:missing": true,
+  "dpkg:extra-file": true,
+  "dpkg:suid-added": true,
+  "dpkg:md5sums-rewritten": true,
+  "dpkg:suid-find-needs-no-mtime-filter": true,
+  "proc:comm-is-mutable": true,
+  "shell:env-sets-child-only": true
+ },
+ "proc": {
+  "ps": [
+   {
+    "pid": 10,
+    "ppid": 1,
+    "user": "root",
+    "comm": "bash",
+    "args": "bash -c sleep 900 | (exec -a '[kworker/1:3-events]' cat)"
+   },
+   {
+    "pid": 11,
+    "ppid": 10,
+    "user": "root",
+    "comm": "sleep",
+    "args": "sleep 900"
+   },
+   {
+    "pid": 12,
+    "ppid": 10,
+    "user": "root",
+    "comm": "cat",
+    "args": "[kworker/1:3-events]"
+   },
+   {
+    "pid": 13,
+    "ppid": 1,
+    "user": "root",
+    "comm": "bash",
+    "args": "bash -c sleep 900 | (exec -a 'sshd: admin [priv]' cat)"
+   },
+   {
+    "pid": 14,
+    "ppid": 13,
+    "user": "root",
+    "comm": "sleep",
+    "args": "sleep 900"
+   },
+   {
+    "pid": 15,
+    "ppid": 13,
+    "user": "root",
+    "comm": "cat",
+    "args": "sshd: admin [priv]"
+   },
+   {
+    "pid": 16,
+    "ppid": 1,
+    "user": "root",
+    "comm": "updater",
+    "args": "./updater 900"
+   },
+   {
+    "pid": 17,
+    "ppid": 1,
+    "user": "www-data",
+    "comm": "socat",
+    "args": "socat TCP4-LISTEN:4444,fork,reuseaddr SYSTEM:true"
+   },
+   {
+    "pid": 18,
+    "ppid": 1,
+    "user": "root",
+    "comm": ".cache-upd",
+    "args": "/tmp/.cache-upd 900"
+   },
+   {
+    "pid": 20,
+    "ppid": 1,
+    "user": "root",
+    "comm": "sleep",
+    "args": "sleep 900"
+   },
+   {
+    "pid": 22,
+    "ppid": 1,
+    "user": "root",
+    "comm": "sleep",
+    "args": "sleep 900"
+   },
+   {
+    "pid": 23,
+    "ppid": 1,
+    "user": "root",
+    "comm": "sleep",
+    "args": "sleep 900"
+   },
+   {
+    "pid": 24,
+    "ppid": 1,
+    "user": "root",
+    "comm": "sleep",
+    "args": "sleep 900"
+   },
+   {
+    "pid": 25,
+    "ppid": 1,
+    "user": "root",
+    "comm": "python3.12",
+    "args": "backup-agent /opt/backup-agent/agent.py --daemon"
+   },
+   {
+    "pid": 26,
+    "ppid": 25,
+    "user": "root",
+    "comm": "sh",
+    "args": "sh -c sleep 900; true"
+   },
+   {
+    "pid": 27,
+    "ppid": 26,
+    "user": "root",
+    "comm": "sleep",
+    "args": "sleep 900"
+   },
+   {
+    "pid": 28,
+    "ppid": 1,
+    "user": "root",
+    "comm": "python3.12",
+    "args": "netmon /opt/netmon/netmon.py"
+   },
+   {
+    "pid": 29,
+    "ppid": 1,
+    "user": "root",
+    "comm": "systemd-journal",
+    "args": "/dev/shm/.x/systemd-journald-helper 900"
+   }
+  ],
+  "cases": {
+   "fake-kworker": {
+    "row": {
+     "pid": 12,
+     "ppid": 10,
+     "user": "root",
+     "comm": "cat",
+     "args": "[kworker/1:3-events]"
+    },
+    "exe": "/usr/bin/cat",
+    "cwd": "/"
+   },
+   "fake-sshd": {
+    "row": {
+     "pid": 15,
+     "ppid": 13,
+     "user": "root",
+     "comm": "cat",
+     "args": "sshd: admin [priv]"
+    },
+    "exe": "/usr/bin/cat",
+    "cwd": "/"
+   },
+   "shm-binary": {
+    "row": {
+     "pid": 16,
+     "ppid": 1,
+     "user": "root",
+     "comm": "updater",
+     "args": "./updater 900"
+    },
+    "exe": "/dev/shm/.x/updater",
+    "cwd": "/dev/shm/.x"
+   },
+   "listener": {
+    "row": {
+     "pid": 17,
+     "ppid": 1,
+     "user": "www-data",
+     "comm": "socat",
+     "args": "socat TCP4-LISTEN:4444,fork,reuseaddr SYSTEM:true"
+    },
+    "exe": "/usr/bin/socat1",
+    "cwd": "/",
+    "ss": [
+     "LISTEN 0      5            0.0.0.0:4444      0.0.0.0:*    users:((\"socat\",pid=17,fd=5))"
+    ]
+   },
+   "deleted-exe": {
+    "row": {
+     "pid": 18,
+     "ppid": 1,
+     "user": "root",
+     "comm": ".cache-upd",
+     "args": "/tmp/.cache-upd 900"
+    },
+    "exe": "/tmp/.cache-upd (deleted)",
+    "cwd": "/",
+    "exe_hash": "8ac215ec4c1ce4a9c23a10cd3e5898d60419bdfab1ac7444d6bdd1690701de24",
+    "sleep_hash": "8ac215ec4c1ce4a9c23a10cd3e5898d60419bdfab1ac7444d6bdd1690701de24"
+   },
+   "deleted-open-file": {
+    "row": {
+     "pid": 20,
+     "ppid": 1,
+     "user": "root",
+     "comm": "sleep",
+     "args": "sleep 900"
+    },
+    "exe": "/usr/bin/sleep",
+    "cwd": "/",
+    "fds": [
+     "9 -> /tmp/audit/session-trail.log (deleted)"
+    ],
+    "recovered": "2026-03-02T23:05:11Z deploy: session opened from 203.0.113.40\n2026-03-02T23:06:40Z deploy: sudo -i\n"
+   },
+   "orphan": {
+    "row": {
+     "pid": 22,
+     "ppid": 1,
+     "user": "root",
+     "comm": "sleep",
+     "args": "sleep 900"
+    },
+    "exe": "/usr/bin/sleep",
+    "cwd": "/"
+   },
+   "environ": {
+    "row": {
+     "pid": 23,
+     "ppid": 1,
+     "user": "root",
+     "comm": "sleep",
+     "args": "sleep 900"
+    },
+    "exe": "/usr/bin/sleep",
+    "cwd": "/",
+    "environ": [
+     "HISTFILE=/dev/null",
+     "HISTSIZE=0"
+    ]
+   },
+   "preload": {
+    "row": {
+     "pid": 24,
+     "ppid": 1,
+     "user": "root",
+     "comm": "sleep",
+     "args": "sleep 900"
+    },
+    "exe": "/usr/bin/sleep",
+    "cwd": "/",
+    "environ": [
+     "LD_PRELOAD=/dev/shm/.x/libsys.so"
+    ],
+    "maps": [
+     "/dev/shm/.x/libsys.so"
+    ]
+   },
+   "child-shell": {
+    "row": {
+     "pid": 25,
+     "ppid": 1,
+     "user": "root",
+     "comm": "python3.12",
+     "args": "backup-agent /opt/backup-agent/agent.py --daemon"
+    },
+    "exe": "/usr/bin/python3.12",
+    "cwd": "/",
+    "children": [
+     {
+      "pid": 26,
+      "ppid": 25,
+      "user": "root",
+      "comm": "sh",
+      "args": "sh -c sleep 900; true"
+     }
+    ],
+    "grandchildren": [
+     {
+      "pid": 27,
+      "ppid": 26,
+      "user": "root",
+      "comm": "sleep",
+      "args": "sleep 900"
+     }
+    ]
+   },
+   "packet-socket": {
+    "row": {
+     "pid": 28,
+     "ppid": 1,
+     "user": "root",
+     "comm": "python3.12",
+     "args": "netmon /opt/netmon/netmon.py"
+    },
+    "exe": "/usr/bin/python3.12",
+    "cwd": "/",
+    "ss": [
+     "p_raw 0      0                  *:*                *     users:((\"python3.12\",pid=28,fd=3))"
+    ]
+   },
+   "comm-truncation": {
+    "row": {
+     "pid": 29,
+     "ppid": 1,
+     "user": "root",
+     "comm": "systemd-journal",
+     "args": "/dev/shm/.x/systemd-journald-helper 900"
+    },
+    "exe": "/dev/shm/.x/systemd-journald-helper",
+    "cwd": "/"
+   }
+  },
+  "kernel_thread": {
+   "example": "kworker/R-rcu_gp",
+   "ppid": 2,
+   "readlink_rc": 1,
+   "readlink_out": "",
+   "pid2_comm": "kthreadd"
+  }
+ },
+ "cron": {
+  "every-7": {
+   "expr": "*/7 * * * *",
+   "next": [
+    "2026-03-02T14:56:00",
+    "2026-03-02T15:00:00",
+    "2026-03-02T15:07:00",
+    "2026-03-02T15:14:00",
+    "2026-03-02T15:21:00"
+   ]
+  },
+  "dom-or-dow": {
+   "expr": "0 3 1 * 5",
+   "next": [
+    "2026-03-06T03:00:00",
+    "2026-03-13T03:00:00",
+    "2026-03-20T03:00:00",
+    "2026-03-27T03:00:00",
+    "2026-04-01T03:00:00"
+   ]
+  },
+  "every-6h": {
+   "expr": "0 */6 * * *",
+   "next": [
+    "2026-03-02T12:00:00",
+    "2026-03-02T18:00:00",
+    "2026-03-03T00:00:00",
+    "2026-03-03T06:00:00"
+   ]
+  },
+  "workhours": {
+   "expr": "15 9-17 * * 1-5",
+   "next": [
+    "2026-03-09T09:15:00",
+    "2026-03-09T10:15:00",
+    "2026-03-09T11:15:00"
+   ]
+  },
+  "day-31": {
+   "expr": "0 0 31 * *",
+   "next": [
+    "2026-05-31T00:00:00",
+    "2026-07-31T00:00:00",
+    "2026-08-31T00:00:00",
+    "2026-10-31T00:00:00"
+   ]
+  },
+  "offset-step": {
+   "expr": "5-59/15 * * * *",
+   "next": [
+    "2026-03-02T10:05:00",
+    "2026-03-02T10:20:00",
+    "2026-03-02T10:35:00",
+    "2026-03-02T10:50:00",
+    "2026-03-02T11:05:00"
+   ]
+  },
+  "sunday-7": {
+   "expr": "0 4 * * 7",
+   "next": [
+    "2026-03-08T04:00:00",
+    "2026-03-15T04:00:00"
+   ],
+   "other": [
+    "2026-03-08T04:00:00",
+    "2026-03-15T04:00:00"
+   ]
+  },
+  "every-20-window": {
+   "expr": "*/20 8-10 * * *",
+   "next": [
+    "2026-03-02T08:00:00",
+    "2026-03-02T08:20:00",
+    "2026-03-02T08:40:00",
+    "2026-03-02T09:00:00",
+    "2026-03-02T09:20:00",
+    "2026-03-02T09:40:00",
+    "2026-03-02T10:00:00",
+    "2026-03-02T10:20:00",
+    "2026-03-02T10:40:00"
+   ]
+  },
+  "leap-day": {
+   "expr": "0 0 29 2 *",
+   "next": [
+    "2028-02-29T00:00:00",
+    "2032-02-29T00:00:00"
+   ]
+  },
+  "names": {
+   "expr": "30 6 * jan,jul mon",
+   "next": [
+    "2026-07-06T06:30:00",
+    "2026-07-13T06:30:00",
+    "2026-07-20T06:30:00"
+   ]
+  }
+ },
+ "tz": {
+  "summer-winter": {
+   "items": [
+    {
+     "local": "2026-01-15 09:30",
+     "zone": "America/Chicago",
+     "utc": "2026-01-15 15:30 UTC",
+     "offset": "-06:00",
+     "exists": true,
+     "fold0": "2026-01-15 15:30 UTC",
+     "fold1": "2026-01-15 15:30 UTC",
+     "gnu": "2026-01-15 15:30 UTC"
+    },
+    {
+     "local": "2026-07-15 09:30",
+     "zone": "America/Chicago",
+     "utc": "2026-07-15 14:30 UTC",
+     "offset": "-05:00",
+     "exists": true,
+     "fold0": "2026-07-15 14:30 UTC",
+     "fold1": "2026-07-15 14:30 UTC",
+     "gnu": "2026-07-15 14:30 UTC"
+    }
+   ],
+   "gnu": "2026-01-15 15:30 UTC"
+  },
+  "spring-gap": {
+   "items": [
+    {
+     "local": "2026-03-08 02:30",
+     "zone": "America/New_York",
+     "utc": "2026-03-08 07:30 UTC",
+     "offset": "-05:00",
+     "exists": false,
+     "fold0": "2026-03-08 07:30 UTC",
+     "fold1": "2026-03-08 06:30 UTC",
+     "gnu": "date: invalid date \u2018TZ=\"America/New_York\" 2026-03-08 02:30\u2019"
+    }
+   ],
+   "gnu": "date: invalid date \u2018TZ=\"America/New_York\" 2026-03-08 02:30\u2019"
+  },
+  "fall-ambiguous": {
+   "items": [
+    {
+     "local": "2026-11-01 01:30",
+     "zone": "America/New_York",
+     "utc": "2026-11-01 05:30 UTC",
+     "offset": "-04:00",
+     "exists": true,
+     "fold0": "2026-11-01 05:30 UTC",
+     "fold1": "2026-11-01 06:30 UTC",
+     "gnu": "2026-11-01 05:30 UTC"
+    }
+   ],
+   "gnu": "2026-11-01 05:30 UTC"
+  },
+  "elapsed-fall": {
+   "items": [
+    {
+     "local": "2026-11-01 00:50",
+     "zone": "America/New_York",
+     "utc": "2026-11-01 04:50 UTC",
+     "offset": "-04:00",
+     "exists": true,
+     "fold0": "2026-11-01 04:50 UTC",
+     "fold1": "2026-11-01 04:50 UTC",
+     "gnu": "2026-11-01 04:50 UTC"
+    },
+    {
+     "local": "2026-11-01 02:10",
+     "zone": "America/New_York",
+     "utc": "2026-11-01 07:10 UTC",
+     "offset": "-05:00",
+     "exists": true,
+     "fold0": "2026-11-01 07:10 UTC",
+     "fold1": "2026-11-01 07:10 UTC",
+     "gnu": "2026-11-01 07:10 UTC"
+    }
+   ],
+   "gnu": "2026-11-01 04:50 UTC",
+   "elapsed": "2 h 20 min"
+  },
+  "elapsed-spring": {
+   "items": [
+    {
+     "local": "2026-03-08 01:50",
+     "zone": "America/New_York",
+     "utc": "2026-03-08 06:50 UTC",
+     "offset": "-05:00",
+     "exists": true,
+     "fold0": "2026-03-08 06:50 UTC",
+     "fold1": "2026-03-08 06:50 UTC",
+     "gnu": "2026-03-08 06:50 UTC"
+    },
+    {
+     "local": "2026-03-08 03:10",
+     "zone": "America/New_York",
+     "utc": "2026-03-08 07:10 UTC",
+     "offset": "-04:00",
+     "exists": true,
+     "fold0": "2026-03-08 07:10 UTC",
+     "fold1": "2026-03-08 07:10 UTC",
+     "gnu": "2026-03-08 07:10 UTC"
+    }
+   ],
+   "gnu": "2026-03-08 06:50 UTC",
+   "elapsed": "20 minutes"
+  },
+  "merge-hosts": {
+   "items": [
+    {
+     "local": "2026-02-10 09:12",
+     "zone": "UTC",
+     "utc": "2026-02-10 09:12 UTC",
+     "offset": "+00:00",
+     "exists": true,
+     "fold0": "2026-02-10 09:12 UTC",
+     "fold1": "2026-02-10 09:12 UTC",
+     "gnu": "2026-02-10 09:12 UTC",
+     "label": "web proxy (UTC)"
+    },
+    {
+     "local": "2026-02-10 10:05",
+     "zone": "Europe/Berlin",
+     "utc": "2026-02-10 09:05 UTC",
+     "offset": "+01:00",
+     "exists": true,
+     "fold0": "2026-02-10 09:05 UTC",
+     "fold1": "2026-02-10 09:05 UTC",
+     "gnu": "2026-02-10 09:05 UTC",
+     "label": "file server (Berlin local)"
+    },
+    {
+     "local": "2026-02-10 14:20",
+     "zone": "Asia/Kolkata",
+     "utc": "2026-02-10 08:50 UTC",
+     "offset": "+05:30",
+     "exists": true,
+     "fold0": "2026-02-10 08:50 UTC",
+     "fold1": "2026-02-10 08:50 UTC",
+     "gnu": "2026-02-10 08:50 UTC",
+     "label": "VPN gateway (India local)"
+    }
+   ],
+   "gnu": "2026-02-10 09:12 UTC"
+  },
+  "iso-offsets": {
+   "items": [
+    {
+     "src": "2026-06-12T08:15:00-07:00",
+     "utc": "2026-06-12 15:15 UTC",
+     "gnu": "2026-06-12 15:15 UTC"
+    },
+    {
+     "src": "2026-06-12T15:20:00Z",
+     "utc": "2026-06-12 15:20 UTC",
+     "gnu": "2026-06-12 15:20 UTC"
+    },
+    {
+     "src": "2026-06-12T17:10:00+02:00",
+     "utc": "2026-06-12 15:10 UTC",
+     "gnu": "2026-06-12 15:10 UTC"
+    }
+   ]
+  },
+  "southern": {
+   "items": [
+    {
+     "local": "2026-01-20 18:00",
+     "zone": "Australia/Sydney",
+     "utc": "2026-01-20 07:00 UTC",
+     "offset": "+11:00",
+     "exists": true,
+     "fold0": "2026-01-20 07:00 UTC",
+     "fold1": "2026-01-20 07:00 UTC",
+     "gnu": "2026-01-20 07:00 UTC"
+    },
+    {
+     "local": "2026-07-20 18:00",
+     "zone": "Australia/Sydney",
+     "utc": "2026-07-20 08:00 UTC",
+     "offset": "+10:00",
+     "exists": true,
+     "fold0": "2026-07-20 08:00 UTC",
+     "fold1": "2026-07-20 08:00 UTC",
+     "gnu": "2026-07-20 08:00 UTC"
+    }
+   ],
+   "gnu": "2026-01-20 07:00 UTC"
+  },
+  "quarter-hour": {
+   "items": [
+    {
+     "local": "2026-04-02 08:00",
+     "zone": "Asia/Kathmandu",
+     "utc": "2026-04-02 02:15 UTC",
+     "offset": "+05:45",
+     "exists": true,
+     "fold0": "2026-04-02 02:15 UTC",
+     "fold1": "2026-04-02 02:15 UTC",
+     "gnu": "2026-04-02 02:15 UTC"
+    }
+   ],
+   "gnu": "2026-04-02 02:15 UTC"
+  },
+  "dst-mismatch": {
+   "items": [
+    {
+     "local": "2026-03-20 12:00",
+     "zone": "America/New_York",
+     "utc": "2026-03-20 16:00 UTC",
+     "offset": "-04:00",
+     "exists": true,
+     "fold0": "2026-03-20 16:00 UTC",
+     "fold1": "2026-03-20 16:00 UTC",
+     "gnu": "2026-03-20 16:00 UTC"
+    },
+    {
+     "local": "2026-03-20 12:00",
+     "zone": "Europe/London",
+     "utc": "2026-03-20 12:00 UTC",
+     "offset": "+00:00",
+     "exists": true,
+     "fold0": "2026-03-20 12:00 UTC",
+     "fold1": "2026-03-20 12:00 UTC",
+     "gnu": "2026-03-20 12:00 UTC"
+    }
+   ],
+   "gnu": "2026-03-20 16:00 UTC",
+   "diff": 4
+  }
+ },
+ "wtmp": {
+  "session": {
+   "last": [
+    "alice    pts/0        10.20.0.15       Mon Mar  2 08:14:02 2026 - Mon Mar  2 09:41:37 2026  (01:27)",
+    "reboot   system boot  0.0.0.0          Mon Mar  2 07:58:11 2026   still running",
+    "wtmp begins Mon Mar  2 07:58:11 2026"
+   ]
+  },
+  "crash": {
+   "last": [
+    "reboot   system boot  0.0.0.0          Tue Mar  3 03:10:44 2026   still running",
+    "deploy   pts/1        203.0.113.40     Mon Mar  2 23:02:19 2026 - crash                     (04:08)",
+    "reboot   system boot  0.0.0.0          Mon Mar  2 07:58:11 2026   still running",
+    "wtmp begins Mon Mar  2 07:58:11 2026"
+   ]
+  },
+  "gone": {
+   "last": [
+    "bob      pts/0        10.20.0.22       Tue Mar  3 08:30:00 2026   gone - no logout",
+    "reboot   system boot  0.0.0.0          Tue Mar  3 03:10:44 2026   still running",
+    "wtmp begins Tue Mar  3 03:10:44 2026"
+   ]
+  },
+  "fail-then-success": {
+   "last": [
+    "deploy   pts/2        203.0.113.77     Wed Mar  4 01:12:31 2026 - Wed Mar  4 01:19:02 2026  (00:06)",
+    "reboot   system boot  0.0.0.0          Tue Mar  3 03:10:44 2026   still running",
+    "wtmp begins Tue Mar  3 03:10:44 2026"
+   ],
+   "lastb": [
+    "deploy   ssh:notty    203.0.113.77     Wed Mar  4 01:12:15 2026 - Wed Mar  4 01:12:15 2026  (00:00)",
+    "oracle   ssh:notty    203.0.113.77     Wed Mar  4 01:12:09 2026 - Wed Mar  4 01:12:09 2026  (00:00)",
+    "admin    ssh:notty    203.0.113.77     Wed Mar  4 01:12:03 2026 - Wed Mar  4 01:12:03 2026  (00:00)",
+    "btmp begins Wed Mar  4 01:12:03 2026"
+   ]
+  },
+  "clean-shutdown": {
+   "last": [
+    "reboot   system boot  0.0.0.0          Thu Mar  5 18:31:20 2026   still running",
+    "shutdown system down  0.0.0.0          Thu Mar  5 18:30:45 2026 - Thu Mar  5 18:31:20 2026  (00:00)",
+    "reboot   system boot  0.0.0.0          Thu Mar  5 06:00:02 2026 - Thu Mar  5 18:30:45 2026  (12:30)",
+    "wtmp begins Thu Mar  5 06:00:02 2026"
+   ]
+  },
+  "tz-display": {
+   "last": [
+    "alice    pts/0        10.20.0.15       Mon Mar  2 00:14:02 2026 - Mon Mar  2 01:41:37 2026  (01:27)",
+    "reboot   system boot  0.0.0.0          Sun Mar  1 23:58:11 2026   still running",
+    "wtmp begins Sun Mar  1 23:58:11 2026"
+   ],
+   "local_login": "Mon Mar  2 00:14:02 2026",
+   "utc_login": "Mon Mar  2 08:14:02 2026"
+  }
+ },
+ "dkim": {
+  "valid": {
+   "result": "pass",
+   "original": "pass",
+   "reason": null,
+   "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
+   "d": "corp.example",
+   "s": "mx2026",
+   "h": "from : to : subject : date : message-id",
+   "l": null,
+   "c": "relaxed/relaxed"
+  },
+  "body-edited": {
+   "result": "fail",
+   "original": "pass",
+   "reason": "body hash mismatch",
+   "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
+   "d": "corp.example",
+   "s": "mx2026",
+   "h": "from : to : subject : date : message-id",
+   "l": null,
+   "c": "relaxed/relaxed"
+  },
+  "subject-edited": {
+   "result": "fail",
+   "original": "pass",
+   "reason": "signature verification failed",
+   "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
+   "d": "corp.example",
+   "s": "mx2026",
+   "h": "from : to : subject : date : message-id",
+   "l": null,
+   "c": "relaxed/relaxed"
+  },
+  "replyto-added": {
+   "result": "pass",
+   "original": "pass",
+   "reason": null,
+   "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
+   "d": "corp.example",
+   "s": "mx2026",
+   "h": "from : to : subject : date : message-id",
+   "l": null,
+   "c": "relaxed/relaxed"
+  },
+  "relaxed-ws": {
+   "result": "pass",
+   "original": "pass",
+   "reason": null,
+   "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
+   "d": "corp.example",
+   "s": "mx2026",
+   "h": "from : to : subject : date : message-id",
+   "l": null,
+   "c": "relaxed/relaxed"
+  },
+  "simple-ws": {
+   "result": "fail",
+   "original": "pass",
+   "reason": "body hash mismatch",
+   "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
+   "d": "corp.example",
+   "s": "mx2026",
+   "h": "from : to : subject : date : message-id",
+   "l": null,
+   "c": "simple/simple"
+  },
+  "length-tag": {
+   "result": "pass",
+   "original": "pass",
+   "reason": null,
+   "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=mx2026; h=from : to : subject : date : message-id; l=63; bh=<body hash>; b=<signature>",
+   "d": "corp.example",
+   "s": "mx2026",
+   "h": "from : to : subject : date : message-id",
+   "l": "63",
+   "c": "relaxed/relaxed"
+  },
+  "no-key": {
+   "result": "fail",
+   "original": "fail",
+   "reason": "missing public key: b'old2019._domainkey.corp.example.'",
+   "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=corp.example; s=old2019; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
+   "d": "corp.example",
+   "s": "old2019",
+   "h": "from : to : subject : date : message-id",
+   "l": null,
+   "c": "relaxed/relaxed"
+  },
+  "other-domain": {
+   "result": "pass",
+   "original": "pass",
+   "reason": null,
+   "sig_display": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=bulkmail.example; s=mx2026; h=from : to : subject : date : message-id; bh=<body hash>; b=<signature>",
+   "d": "bulkmail.example",
+   "s": "mx2026",
+   "h": "from : to : subject : date : message-id",
+   "l": null,
+   "c": "relaxed/relaxed"
+  }
+ },
+ "dpkg": {
+  "binary-changed": {
+   "output": [
+    "??5??????   /usr/sbin/cron"
+   ],
+   "rc": 0,
+   "stderr": []
+  },
+  "conffile-changed": {
+   "output": [
+    "??5?????? c /etc/default/cron"
+   ],
+   "rc": 0,
+   "stderr": []
+  },
+  "missing": {
+   "output": [
+    "missing     /usr/sbin/cron"
+   ],
+   "rc": 0,
+   "stderr": []
+  },
+  "extra-file": {
+   "output": [],
+   "rc": 0,
+   "stderr": []
+  },
+  "suid-added": {
+   "output": [],
+   "rc": 0,
+   "stderr": [],
+   "find": {
+    "all": [
+     "/usr/sbin/cron"
+    ],
+    "newer_status": [],
+    "cnewer_status": [
+     "/usr/sbin/cron"
+    ]
+   }
+  },
+  "md5sums-rewritten": {
+   "output": [],
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "shell": {
+  "script": "HISTFILE=/root/.bash_history; HISTSIZE=500; env HISTFILE=/dev/null HISTSIZE=0 bash -c 'echo \"child: $HISTFILE $HISTSIZE\"'; echo \"parent: $HISTFILE $HISTSIZE\"",
+  "output": [
+   "child: /dev/null 0",
+   "parent: /root/.bash_history 500"
+  ]
+ },
+ "comm_rename": {
+  "comm": "sshd",
+  "exe": "/usr/local/bin/python3.13"
+ },
+ "sources": {
+  "util_linux_last_c": {
+   "url": "https://raw.githubusercontent.com/util-linux/util-linux/v2.39.3/login-utils/last.c",
+   "sha256": "7ea6f95b3f014b9710d5f96b7462e5a23866f684f5271da70bee58286558e19a",
+   "text_checks": {
+    "older_than_boot": true,
+    "local_passwd": true,
+    "loginuid": true,
+    "tty_owner": true,
+    "gone_label": true
+   }
+  }
+ }
+}

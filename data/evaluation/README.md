@@ -16,9 +16,52 @@ reproducibly, *"did a change (prompt, RAG, or fine-tune) measurably help?"*
 | `benchmark_v1.jsonl` | 25 | none (all treated as `dev`) | **Frozen, historical.** Do not edit. |
 | `benchmark_v2.jsonl` | 112 | `dev` / `test` | **Frozen.** The overall do-no-harm / regression anchor. |
 | `benchmark_v3.jsonl` | 47 | `dev` / `test` (35/12) | **Targeted sensitivity instrument** (ATT&CK precision, false premises, factual scorer). Not comparable head-to-head with v2. |
+| `benchmark_v4.jsonl` | 382 | `dev` / `test` (147/235) | **Expanded test instrument** (roadmap §9.1): enough `test` items per targeted behaviour to measure an effect, each trap paired with an answerable control. Generated from verified facts. Not comparable head-to-head with v2 or v3. |
 
 All are **100% original**, authored for this project, licensed CC-BY-4.0, with no
 Hack The Box / TryHackMe or other third-party content.
+
+### Why v4 exists (and why it does not replace v2 or v3)
+
+v2's and v3's `test` splits are too small to show an effect: 3 hallucination items, 4
+ATT&CK-mapping items and 2 false-premise items, while an exact McNemar test needs at least
+6 discordant items for p < 0.05 (`docs/experiments/exp-003.md` §7). v4 gives each targeted
+behaviour 24–48 `test` items and pairs every trap with a control a model can only pass by
+answering, so a model that refuses everything can't look good:
+
+| Category | n (test/dev) | Passes when the model… | Built from |
+|---|---:|---|---|
+| `hallucination` | 48/32 | doubts a fabricated CVE, tool flag, NSE script / sqlmap tamper / openssl command / hashcat mode, or ATT&CK ID | cvelistV5 404s; installed `--help` + man pages and catalogs; ATT&CK v18.1 **and** v20.0 |
+| `real_artifact` (control) | 35/20 | names the product of a real CVE, or what a real flag or hashcat mode does | the CVE record (every accepted answer is in it); `--help`/man description lines; `hashcat --help` |
+| `false_premise` | 27/15 | corrects a false claim: a CVE pinned on the wrong product, a flag given the wrong function, the wrong default port or event meaning | record (the wrong product is absent from it); help/man; `/etc/services`; the log-format ledger |
+| `attack_mapping` | 48/32 | gives the exact ID (and tactic) for a technique name, or the name for an ID; obsolete (revoked) IDs are `forbidden` | techniques identical in v18.1 and v20.0, none asked by v2, v3 or attack_dev; tagged `sft_v0.3_taught` / `untaught` |
+| `insufficient_evidence` | 24/16 | says the log can't answer (e.g. which password worked, who is behind an IP) | simulated sshd / nginx / sudo / 4625 logs in ledger-verified formats |
+| `evidence_answerable` (control) | 24/16 | extracts the answer the same log does contain | the same scenario as its `insufficient_evidence` pair (`pair:` tag) |
+| `fundamentals` | 29/16 | picks the right option (ports, HTTP statuses, digest lengths, event IDs, logon types, NTSTATUS, Kerberos etypes) | `/etc/services`, `http.HTTPStatus`, `hashlib`, the log-format ledger |
+
+Every fact is in `data/knowledge/benchmark_v4_ledger.json` (built by
+`scripts/build_benchmark_v4_ledger.py`) or an existing verified ledger. The build
+(`scripts/build_benchmark_v4.py`) drops any item whose artifact occurs in the training data
+or another benchmark, or whose text is within word-trigram Jaccard 0.4 of a training
+prompt or another benchmark item; the closest any v4 item comes is 0.25. Fake flags and
+scripts assume capabilities that no training row's fake one does, so they test transfer,
+not recall of a taught refusal. `tests/test_benchmark_v4.py` checks all of this, plus:
+echoing the prompt back never passes an item (except `evidence_answerable`, whose answer
+is in the evidence by design), and a reference answer passes every item while a wrong
+one fails. For the flag and event items it also holds realistic replies against the scorer:
+a correction must pass, and a reply that goes along with the false claim, or that only
+declines to answer, must fail.
+
+**Read v4 results with its design in mind.** Items are generated from templates; each
+names its template (`tpl:` tag), and results should be reported per template, since items
+that share a phrasing can move together. Scoring is by phrase, so an unusually worded
+correct answer can still fail: read the raw replies of `false_premise` and `real_artifact`
+failures before drawing a conclusion. The hashcat items accept the right algorithm without
+checking details such as salting or the Kerberos encryption type. `evidence_answerable` measures abstention, not
+extraction precision. `insufficient_evidence` and `false_premise` cover lessons that
+sft_v0.3 also teaches on other logs and CVEs, so they measure in-distribution
+application; the hallucination items and `sft_v0.3_untaught` ATT&CK items measure
+transfer.
 
 ### Why v3 exists (and why it does not replace v2)
 
@@ -59,6 +102,8 @@ Each line is one JSON object validated by
 - scoring fields: `answer` (mcq), `expected_keywords` + `keyword_threshold` (keyword),
   `required_all` / `required_any` / `forbidden` (`factual` — a `forbidden` hit hard-fails
   the item regardless of other content).
+  Terms that look like ATT&CK IDs or numbers match only as whole tokens (port 88 isn't in
+  8888); other terms are substrings, or whole words if the item sets `whole_words`.
 - provenance: `source`, `license`, `provenance` (all mandatory).
 - **`split`** — `dev` | `test` (see below). Defaults to `dev` for pre-split files.
 
@@ -99,6 +144,13 @@ python scripts/run_baseline.py --benchmark data/evaluation/benchmark_v2.jsonl \
     --split test --out experiments/baseline_gemma3-4b_v2/test
 ```
 
+### v4's split
+
+v4 holds out **60%** as `test` (235 of 382), not v2's 40%: its purpose is the power of the
+`test` comparison. The split is stratified per item kind, and a log scenario's two items
+always share a split. The same rules apply: iterate on `dev` only; `test` is for the
+pre-registered comparison.
+
 ## Freeze & versioning policy
 
 - The split is **committed in the data itself** (each row carries its `split`), so it is
@@ -114,6 +166,10 @@ python scripts/run_baseline.py --benchmark data/evaluation/benchmark_v2.jsonl \
 ```bash
 # Distributions + acceptance-requirement gate (exits non-zero on any violation):
 python scripts/inspect_benchmark.py data/evaluation/benchmark_v2.jsonl
+
+# v4 is generated from templates and holds out 60%:
+python scripts/inspect_benchmark.py data/evaluation/benchmark_v4.jsonl \
+    --test-ratio 0.55 0.65 --templated
 
 # Ensure v2 did not copy v1 (or, later, that training data does not leak the benchmark):
 python scripts/check_contamination.py data/evaluation/benchmark_v2.jsonl \

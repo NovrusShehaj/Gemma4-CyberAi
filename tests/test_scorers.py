@@ -123,3 +123,24 @@ def test_factual_requires_constraints_at_schema_level():
     with pytest.raises(ValueError):
         BenchmarkItem(id="bad", category="c", domain="general", scorer="factual",
                       question="q")
+
+
+def test_numeric_terms_match_only_whole_numbers() -> None:
+    from gemma_cyber.evaluation.scorers import _term_present
+
+    for text in ("port 88", "TCP/88.", "(88)", "88/tcp", "use 88, not 464"):
+        assert _term_present(text, "88"), text
+    for text in ("8888", "188", "port 880", "88.5", "10.88", "1,088"):
+        assert not _term_present(text, "88"), text
+    assert _term_present("from 192.0.2.1:443.", "192.0.2.1")
+    assert not _term_present("from 192.0.2.10", "192.0.2.1")
+    assert not _term_present("from 1192.0.2.1", "192.0.2.1")
+
+
+def test_whole_words_is_opt_in_and_respects_symbols() -> None:
+    from gemma_cyber.evaluation.scorers import _term_present
+
+    assert _term_present("NetNTLMv2", "NTLM")  # default: substring, as in v1-v3
+    assert not _term_present("NetNTLMv2", "NTLM", whole_words=True)
+    assert _term_present("It is NTLM.", "ntlm", whole_words=True)
+    assert _term_present("a $1$salt hash", "$1$", whole_words=True)

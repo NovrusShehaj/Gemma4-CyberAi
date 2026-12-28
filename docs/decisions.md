@@ -2,6 +2,24 @@
 
 Meaningful decisions and deviations from `PROJECT_PLAN.md`, newest first.
 
+## 2026-12-26 — MITRE ATT&CK pinned to v18.1 for exp-003 (project owner decision)
+
+The fact registry (`data/knowledge/security_facts.json`) and the frozen benchmarks
+encode ATT&CK **v18.1**. MITRE's v19.0 (April 2026) renamed TA0005 *Defense Evasion*
+to *Stealth*, added TA0112 *Defense Impairment*, and revoked T1562.001 and T1070.001.
+Two frozen **test** items (`v3-attack-pass_the_hash`, `benchmark_v2 att-0104`) expect
+the v18 answers.
+
+- **Decision:** keep **v18.1** for now. `sft_v0.3` and its dev set are built against
+  `data/knowledge/attack_enterprise_index.json` (v18.1), so exp-003 stays comparable
+  with exp-002r and the frozen benchmarks: one variable, data scale.
+- **Known limitation:** models trained on this data learn ATT&CK as of v18.1, which
+  MITRE superseded in April 2026.
+- **Revisit** together with the benchmark expansion (roadmap §9.1): moving to v20
+  means updating the registry, re-versioning the two test items, and re-baselining
+  the base model. Rebuilding the dataset is a single command. Evidence and options:
+  [`docs/training/sft_v0.3.md`](training/sft_v0.3.md) §3.1.
+
 ## 2026-09-11 — `gemma4` agent implemented; the hosted no-tools boundary holds
 
 The agent specified in

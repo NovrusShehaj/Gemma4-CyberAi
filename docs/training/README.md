@@ -61,6 +61,12 @@ python scripts/validate_dataset.py --dataset data/training/sft_v0.2.jsonl \
 The validate step must report **0 exact / 0 fuzzy** contamination and unique IDs.
 `sft_v0.2` is 277 examples, 277/277 unique answers, 82 fabricated-premise traps.
 
+> **Correction (2026-12-26):** the validator used to fold the system prompt into the
+> compared text, which hid overlaps. With the fix (user prompt only), `sft_v0.2`
+> shows **2 fuzzy overlaps with benchmark_v3 dev items** (test split unaffected).
+> The exp-003 dataset, `sft_v0.3` (work in progress), excludes both — see
+> [`sft_v0.3.md`](sft_v0.3.md).
+
 ## 3. Train + export (cloud)
 
 Open `notebooks/colab_qlora_training.ipynb` in Colab (T4 or better) and run the

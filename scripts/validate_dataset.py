@@ -24,7 +24,11 @@ from pathlib import Path
 # Ensure src is in python path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from gemma_cyber.data.contamination import check_contamination, jaccard_similarity  # noqa: E402
+from gemma_cyber.data.contamination import (  # noqa: E402
+    check_contamination,
+    jaccard_similarity,
+    training_prompt_records,
+)
 from gemma_cyber.data.schema import TrainingItem, load_training_dataset  # noqa: E402
 from gemma_cyber.evaluation.schema import load_benchmark  # noqa: E402
 
@@ -142,20 +146,9 @@ def main() -> int:
     # Contamination check if requested
     if args.check_contamination:
         print("\nRunning Contamination Checks:")
-        # Convert training items to record dicts for contamination checker
-        train_records = [
-            {
-                "id": it.id,
-                "question": next(
-                    (m.content for m in it.messages if m.role == "user"), ""
-                ),
-                "context": next(
-                    (m.content for m in it.messages if m.role == "system"), ""
-                ),
-                "evidence": "",
-            }
-            for it in items
-        ]
+        # User prompts only: a system prompt in `context` diluted the similarity so far
+        # that a verbatim copy of a benchmark question passed as clean.
+        train_records = training_prompt_records(items)
 
         has_contamination = False
         for eval_path_str in args.check_contamination:

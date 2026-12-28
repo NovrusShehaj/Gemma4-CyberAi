@@ -1,0 +1,158 @@
+{
+ "schema": "gemma-cyber/ad-ledger@1",
+ "retrieved": "2026-12-28",
+ "sources": {
+  "samba_flags": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/libds/common/flags.h",
+   "sha256": "76e86437ac0d9aff0b24732e9d23332087cc94d1bc8a922dc76f2237d0a5b51b"
+  },
+  "wine_lmaccess": {
+   "url": "https://raw.githubusercontent.com/wine-mirror/wine/master/include/lmaccess.h",
+   "sha256": "ea2154a072b4e8568c0b658a40c6665fc05e0f856b6ab283fc0ed1b4bfc3506c"
+  },
+  "wine_winnt": {
+   "url": "https://raw.githubusercontent.com/wine-mirror/wine/master/include/winnt.h",
+   "sha256": "7ba47cf63b6e6d57e81bedc9160dfce02dfda52f3123aa49abc74e9e56b017cb"
+  },
+  "samba_security_idl": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/librpc/idl/security.idl",
+   "sha256": "7cb6ba060c0e52f5bf94fb12dd0116d2912b10e42646ca19bb76617725c2ee2e"
+  },
+  "samba_ldb_h": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/lib/ldb/include/ldb.h",
+   "sha256": "1b9f1216fd5f56e2ba81b02f88389da2484a2e2d16dc038048b408a97c3c3f87"
+  },
+  "mit_krb5_err": {
+   "url": "https://raw.githubusercontent.com/krb5/krb5/master/src/lib/krb5/error_tables/krb5_err.et",
+   "sha256": "1bb277a86b4079fc287256e04ff91977dba71167eef27ec8e4479ac9bfb06282"
+  },
+  "mit_kinit": {
+   "url": "https://raw.githubusercontent.com/krb5/krb5/master/src/clients/kinit/kinit.c",
+   "sha256": "03209f0be2458ea825348fb4a50de5a22dc0a65aed6e148e3091a1ca6e4ba9ff"
+  },
+  "mit_init_ctx": {
+   "url": "https://raw.githubusercontent.com/krb5/krb5/master/src/lib/krb5/krb/init_ctx.c",
+   "sha256": "8432bd200538da3e210374dfcbbfd6f41b2c637ba47f00a6488c9a49f0b93dcf"
+  },
+  "samba_heimdal_context": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/third_party/heimdal/lib/krb5/context.c",
+   "sha256": "3e08e2fdc38993717c91649ea710490bd8938a91cf54b7dd2a41bd08382c72fb"
+  },
+  "samba_util": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/source4/dsdb/common/util.c",
+   "sha256": "eae8d968379e92c2388cb697b664ba6f2e9e6b46b12ec40fcd242d33b28cd629"
+  },
+  "samba_operational": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/source4/dsdb/samdb/ldb_modules/operational.c",
+   "sha256": "face0dd2c41b2423cbb44aba56bc51fb4e584b8ba21d0c82fbcadff2ee602d91"
+  },
+  "samba_sam": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/source4/auth/sam.c",
+   "sha256": "73de017aa5423d655ac2b7b635c598827ff75f0542c8c3f641d3d66d7c646962"
+  },
+  "samba_password_hash": {
+   "url": "https://raw.githubusercontent.com/samba-team/samba/master/source4/dsdb/samdb/ldb_modules/password_hash.c",
+   "sha256": "9622137d0f163fa14cf724c546329bc359d30cdd8e53f46ca42d7e85ee31b535"
+  },
+  "ms_security_groups": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/ad-ds/manage/understand-security-groups.md",
+   "sha256": "ce4a128ab423cb6acc5369768470ae7d10a6e2914f7381400d610cabf12a3f3e"
+  },
+  "ms_access_tokens": {
+   "url": "https://raw.githubusercontent.com/MicrosoftDocs/win32/docs/desktop-src/SecAuthZ/access-tokens.md",
+   "sha256": "2b788a0c50a3ddc3770d708eec322e1f74fba0cd0d7b7a84d7974c6cacfcc004"
+  }
+ },
+ "checks": {
+  "uac_present": true,
+  "uac_samba_equals_wine": true,
+  "uac_cross_checked": true,
+  "group_type": true,
+  "rids": true,
+  "builtin_and_auth_rids": true,
+  "world_rid": true,
+  "gtype_scopes": true,
+  "gtype_builtin_has_domain_local_bit": true,
+  "token_holds_user_sid_and_group_sids": true,
+  "rdu_is_builtin_in_cn_builtin": true,
+  "reversible_copy_made_when_password_set": true,
+  "ldap_bit_and_oid": true,
+  "krb5_codes": true,
+  "kinit_format": true,
+  "kinit_password_incorrect": true,
+  "clockskew_300": true,
+  "account_expires_never": true,
+  "pwdlastset_zero_must_change": true,
+  "no_expiry_overrides_must_change": true,
+  "logon_sync_interval_14": true
+ },
+ "uac": {
+  "UF_ACCOUNTDISABLE": 2,
+  "UF_PASSWD_NOTREQD": 32,
+  "UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED": 128,
+  "UF_NORMAL_ACCOUNT": 512,
+  "UF_WORKSTATION_TRUST_ACCOUNT": 4096,
+  "UF_SERVER_TRUST_ACCOUNT": 8192,
+  "UF_DONT_EXPIRE_PASSWD": 65536,
+  "UF_SMARTCARD_REQUIRED": 262144,
+  "UF_TRUSTED_FOR_DELEGATION": 524288,
+  "UF_NOT_DELEGATED": 1048576,
+  "UF_USE_DES_KEY_ONLY": 2097152,
+  "UF_TRUSTED_TO_AUTHENTICATE_FOR_DELEGATION": 16777216
+ },
+ "group_type": {
+  "GROUP_TYPE_BUILTIN_LOCAL_GROUP": 1,
+  "GROUP_TYPE_ACCOUNT_GROUP": 2,
+  "GROUP_TYPE_RESOURCE_GROUP": 4,
+  "GROUP_TYPE_UNIVERSAL_GROUP": 8,
+  "GROUP_TYPE_APP_BASIC_GROUP": 16,
+  "GROUP_TYPE_APP_QUERY_GROUP": 32,
+  "GROUP_TYPE_SECURITY_ENABLED": 2147483648
+ },
+ "rids": {
+  "DOMAIN_USER_RID_ADMIN": 500,
+  "DOMAIN_USER_RID_GUEST": 501,
+  "DOMAIN_GROUP_RID_ADMINS": 512,
+  "DOMAIN_GROUP_RID_USERS": 513,
+  "DOMAIN_GROUP_RID_COMPUTERS": 515,
+  "DOMAIN_GROUP_RID_CONTROLLERS": 516,
+  "DOMAIN_GROUP_RID_SCHEMA_ADMINS": 518,
+  "DOMAIN_GROUP_RID_ENTERPRISE_ADMINS": 519,
+  "DOMAIN_ALIAS_RID_ADMINS": 544,
+  "DOMAIN_ALIAS_RID_USERS": 545,
+  "DOMAIN_ALIAS_RID_ACCOUNT_OPS": 548,
+  "DOMAIN_ALIAS_RID_SYSTEM_OPS": 549,
+  "DOMAIN_ALIAS_RID_PRINT_OPS": 550,
+  "DOMAIN_ALIAS_RID_BACKUP_OPS": 551,
+  "DOMAIN_RID_PROTECTED_USERS": 525
+ },
+ "ldap_bit_and_oid": "1.2.840.113556.1.4.803",
+ "krb5": {
+  "KRB5KDC_ERR_C_PRINCIPAL_UNKNOWN": {
+   "code": 6,
+   "message": "Client not found in Kerberos database"
+  },
+  "KRB5KDC_ERR_CLIENT_REVOKED": {
+   "code": 18,
+   "message": "Client's credentials have been revoked"
+  },
+  "KRB5KDC_ERR_KEY_EXP": {
+   "code": 23,
+   "message": "Password has expired"
+  },
+  "KRB5KDC_ERR_PREAUTH_FAILED": {
+   "code": 24,
+   "message": "Preauthentication failed"
+  },
+  "KRB5KRB_AP_ERR_SKEW": {
+   "code": 37,
+   "message": "Clock skew too great"
+  }
+ },
+ "clockskew_seconds": 300,
+ "account_expires_never": [
+  0,
+  9223372036854775807
+ ],
+ "logon_sync_interval_days": 14
+}

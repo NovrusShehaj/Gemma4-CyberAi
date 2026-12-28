@@ -1,0 +1,1642 @@
+{
+ "schema": "gemma-cyber/privesc-ledger@1",
+ "retrieved": "2026-12-28",
+ "tools": {
+  "sudo": "1.9.15p5",
+  "systemd": "255",
+  "libcap": "1:2.66-5ubuntu2.4",
+  "acl": "2.3.2",
+  "kernel": "6.18.44-fc-v5796"
+ },
+ "checks": {
+  "sudo:last-match-deny": true,
+  "sudo:last-match-allow": true,
+  "sudo:exact-args": true,
+  "sudo:empty-args": true,
+  "sudo:no-args": true,
+  "sudo:wildcard-args": true,
+  "sudo:runas": true,
+  "sudo:group-nopasswd": true,
+  "sudo:host-field": true,
+  "sudo:nopasswd-listed": true,
+  "env:reset": true,
+  "env:keep-var": true,
+  "env:keep-preload-stripped": true,
+  "src:glibc-unsecvars": true,
+  "env:ran-as-alice": true,
+  "units:order": true,
+  "units:bare-flags": true,
+  "units:nnp-cleared": true,
+  "units:fs-cleared": true,
+  "caps:decode": true,
+  "caps:file": true,
+  "caps:sets": true,
+  "acl:mask-chmod": true,
+  "acl:default": true
+ },
+ "sudo": {
+  "last-match-deny": {
+   "queries": [
+    {
+     "allowed": false,
+     "out": ""
+    },
+    {
+     "allowed": true,
+     "out": "/usr/bin/ls -la /root"
+    }
+   ]
+  },
+  "last-match-allow": {
+   "queries": [
+    {
+     "allowed": true,
+     "out": "/usr/bin/passwd bob"
+    }
+   ]
+  },
+  "exact-args": {
+   "queries": [
+    {
+     "allowed": true,
+     "out": "/usr/bin/systemctl restart nginx"
+    },
+    {
+     "allowed": false,
+     "out": ""
+    },
+    {
+     "allowed": false,
+     "out": ""
+    }
+   ]
+  },
+  "empty-args": {
+   "queries": [
+    {
+     "allowed": true,
+     "out": "/usr/bin/id"
+    },
+    {
+     "allowed": false,
+     "out": ""
+    }
+   ]
+  },
+  "no-args": {
+   "queries": [
+    {
+     "allowed": true,
+     "out": "/usr/bin/journalctl -u nginx"
+    },
+    {
+     "allowed": true,
+     "out": "/usr/bin/journalctl --vacuum-time=1s"
+    }
+   ]
+  },
+  "wildcard-args": {
+   "queries": [
+    {
+     "allowed": true,
+     "out": "/usr/bin/systemctl restart nginx"
+    },
+    {
+     "allowed": true,
+     "out": "/usr/bin/systemctl restart nginx sshd auditd"
+    }
+   ]
+  },
+  "runas": {
+   "queries": [
+    {
+     "allowed": true,
+     "out": "/usr/bin/whoami"
+    },
+    {
+     "allowed": false,
+     "out": ""
+    }
+   ]
+  },
+  "group-nopasswd": {
+   "queries": [
+    {
+     "allowed": true,
+     "out": "/usr/bin/apt-get update"
+    },
+    {
+     "allowed": false,
+     "out": ""
+    }
+   ],
+   "listing": [
+    "User bob may run the following commands on web01:",
+    "    (ALL) NOPASSWD: /usr/bin/apt-get update"
+   ]
+  },
+  "host-field": {
+   "queries": [
+    {
+     "allowed": false,
+     "out": ""
+    },
+    {
+     "allowed": true,
+     "out": "/usr/bin/id"
+    }
+   ]
+  }
+ },
+ "env": {
+  "env-reset": {
+   "env": {
+    "REPORT_MODE": null,
+    "PATH": "/usr/sbin:/usr/bin:/sbin:/bin",
+    "LD_PRELOAD": null,
+    "SUDO_USER": "alice"
+   }
+  },
+  "env-keep-var": {
+   "env": {
+    "REPORT_MODE": "full",
+    "PATH": "/usr/sbin:/usr/bin:/sbin:/bin",
+    "LD_PRELOAD": null,
+    "SUDO_USER": "alice"
+   }
+  },
+  "env-keep-preload": {
+   "env": {
+    "REPORT_MODE": null,
+    "PATH": "/usr/sbin:/usr/bin:/sbin:/bin",
+    "LD_PRELOAD": null,
+    "SUDO_USER": "alice"
+   }
+  }
+ },
+ "units": {
+  "bare": {
+   "score": 9.4,
+   "verdict": "UNSAFE",
+   "failing": [
+    {
+     "name": "RootDirectory=/RootImage=",
+     "desc": "Service runs within the host's root directory",
+     "weight": 0.1
+    },
+    {
+     "name": "User=/DynamicUser=",
+     "desc": "Service runs as root user",
+     "weight": 0.4
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_TIME",
+     "desc": "Service processes may change the system clock",
+     "weight": 0.2
+    },
+    {
+     "name": "NoNewPrivileges=",
+     "desc": "Service processes may acquire new privileges",
+     "weight": 0.2
+    },
+    {
+     "name": "PrivateDevices=",
+     "desc": "Service potentially has access to hardware devices",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectClock=",
+     "desc": "Service may write to the hardware clock or system clock",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_PACCT",
+     "desc": "Service may use acct()",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_KILL",
+     "desc": "Service may send UNIX signals to arbitrary processes",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectKernelLogs=",
+     "desc": "Service may read from or write to the kernel log ring buffer",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_WAKE_ALARM",
+     "desc": "Service may program timers that wake up the system",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_(DAC_*|FOWNER|IPC_OWNER)",
+     "desc": "Service may override UNIX file/IPC permission checks",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_BPF",
+     "desc": "Service may not load BPF programs",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectControlGroups=",
+     "desc": "Service may modify the control group file system",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_LINUX_IMMUTABLE",
+     "desc": "Service may mark files immutable",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_IPC_LOCK",
+     "desc": "Service may lock memory into RAM",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectKernelModules=",
+     "desc": "Service may load or read kernel modules",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_MODULE",
+     "desc": "Service may load kernel modules",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_TTY_CONFIG",
+     "desc": "Service may issue vhangup()",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_BOOT",
+     "desc": "Service may issue reboot()",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_CHROOT",
+     "desc": "Service may issue chroot()",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallArchitectures=",
+     "desc": "Service may execute system calls with all ABIs",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_BLOCK_SUSPEND",
+     "desc": "Service may establish wake locks",
+     "weight": 0.1
+    },
+    {
+     "name": "MemoryDenyWriteExecute=",
+     "desc": "Service may create writable executable memory mappings",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~user",
+     "desc": "Service may create user namespaces",
+     "weight": 0.3
+    },
+    {
+     "name": "RestrictNamespaces=~pid",
+     "desc": "Service may create process namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~net",
+     "desc": "Service may create network namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~uts",
+     "desc": "Service may create hostname namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~mnt",
+     "desc": "Service may create file system namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_LEASE",
+     "desc": "Service may create file leases",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_MKNOD",
+     "desc": "Service may create device nodes",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~cgroup",
+     "desc": "Service may create cgroup namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictSUIDSGID=",
+     "desc": "Service may create SUID/SGID files",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictNamespaces=~ipc",
+     "desc": "Service may create IPC namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectHostname=",
+     "desc": "Service may change system host/domainname",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_(CHOWN|FSETID|SETFCAP)",
+     "desc": "Service may change file ownership/access mode/capabilities unrestricted",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SET(UID|GID|PCAP)",
+     "desc": "Service may change UID/GID identities/capabilities",
+     "weight": 0.3
+    },
+    {
+     "name": "LockPersonality=",
+     "desc": "Service may change ABI personality",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectKernelTunables=",
+     "desc": "Service may alter kernel tunables",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_PACKET",
+     "desc": "Service may allocate packet sockets",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_NETLINK",
+     "desc": "Service may allocate netlink sockets",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_UNIX",
+     "desc": "Service may allocate local sockets",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictAddressFamilies=~…",
+     "desc": "Service may allocate exotic sockets",
+     "weight": 0.3
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_(INET|INET6)",
+     "desc": "Service may allocate Internet sockets",
+     "weight": 0.3
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_MAC_*",
+     "desc": "Service may adjust SMACK MAC",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictRealtime=",
+     "desc": "Service may acquire realtime scheduling",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_RAWIO",
+     "desc": "Service has raw I/O access",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_PTRACE",
+     "desc": "Service has ptrace() debugging abilities",
+     "weight": 0.3
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_(NICE|RESOURCE)",
+     "desc": "Service has privileges to change resource use parameters",
+     "weight": 0.1
+    },
+    {
+     "name": "DeviceAllow=",
+     "desc": "Service has no device ACL",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_NET_ADMIN",
+     "desc": "Service has network configuration privileges",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectSystem=",
+     "desc": "Service has full access to the OS file hierarchy",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectProc=",
+     "desc": "Service has full access to process tree (/proc hidepid=)",
+     "weight": 0.2
+    },
+    {
+     "name": "ProcSubset=",
+     "desc": "Service has full access to non-process /proc files (/proc subset=)",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectHome=",
+     "desc": "Service has full access to home directories",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_NET_(BIND_SERVICE|BROADCAST|RAW) Service has elevated networking privileges",
+     "desc": "0.1",
+     "weight": null
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_AUDIT_*",
+     "desc": "Service has audit subsystem access",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_ADMIN",
+     "desc": "Service has administrator privileges",
+     "weight": 0.3
+    },
+    {
+     "name": "PrivateNetwork=",
+     "desc": "Service has access to the host's network",
+     "weight": 0.5
+    },
+    {
+     "name": "PrivateUsers=",
+     "desc": "Service has access to other users",
+     "weight": 0.2
+    },
+    {
+     "name": "PrivateTmp=",
+     "desc": "Service has access to other software's temporary files",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYSLOG",
+     "desc": "Service has access to kernel logging",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@clock",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@cpu-emulation",
+     "desc": "Service does not filter system calls",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@debug",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@module",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@mount",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@obsolete",
+     "desc": "Service does not filter system calls",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@privileged",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@raw-io",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@reboot",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@resources",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@swap",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "IPAddressDeny=",
+     "desc": "Service does not define an IP address allow list",
+     "weight": 0.2
+    },
+    {
+     "name": "UMask=",
+     "desc": "Files created by service are world-readable by default",
+     "weight": 0.1
+    }
+   ]
+  },
+  "user-nnp": {
+   "score": 8.8,
+   "verdict": "EXPOSED",
+   "failing": [
+    {
+     "name": "RemoveIPC=",
+     "desc": "Service user may leave SysV IPC objects around",
+     "weight": 0.1
+    },
+    {
+     "name": "RootDirectory=/RootImage=",
+     "desc": "Service runs within the host's root directory",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_TIME",
+     "desc": "Service processes may change the system clock",
+     "weight": 0.2
+    },
+    {
+     "name": "PrivateDevices=",
+     "desc": "Service potentially has access to hardware devices",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectClock=",
+     "desc": "Service may write to the hardware clock or system clock",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_PACCT",
+     "desc": "Service may use acct()",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_KILL",
+     "desc": "Service may send UNIX signals to arbitrary processes",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectKernelLogs=",
+     "desc": "Service may read from or write to the kernel log ring buffer",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_WAKE_ALARM",
+     "desc": "Service may program timers that wake up the system",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_(DAC_*|FOWNER|IPC_OWNER)",
+     "desc": "Service may override UNIX file/IPC permission checks",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_BPF",
+     "desc": "Service may not load BPF programs",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectControlGroups=",
+     "desc": "Service may modify the control group file system",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_LINUX_IMMUTABLE",
+     "desc": "Service may mark files immutable",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_IPC_LOCK",
+     "desc": "Service may lock memory into RAM",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectKernelModules=",
+     "desc": "Service may load or read kernel modules",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_MODULE",
+     "desc": "Service may load kernel modules",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_TTY_CONFIG",
+     "desc": "Service may issue vhangup()",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_BOOT",
+     "desc": "Service may issue reboot()",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_CHROOT",
+     "desc": "Service may issue chroot()",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallArchitectures=",
+     "desc": "Service may execute system calls with all ABIs",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_BLOCK_SUSPEND",
+     "desc": "Service may establish wake locks",
+     "weight": 0.1
+    },
+    {
+     "name": "MemoryDenyWriteExecute=",
+     "desc": "Service may create writable executable memory mappings",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~user",
+     "desc": "Service may create user namespaces",
+     "weight": 0.3
+    },
+    {
+     "name": "RestrictNamespaces=~pid",
+     "desc": "Service may create process namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~net",
+     "desc": "Service may create network namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~uts",
+     "desc": "Service may create hostname namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~mnt",
+     "desc": "Service may create file system namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_LEASE",
+     "desc": "Service may create file leases",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_MKNOD",
+     "desc": "Service may create device nodes",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~cgroup",
+     "desc": "Service may create cgroup namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictSUIDSGID=",
+     "desc": "Service may create SUID/SGID files",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictNamespaces=~ipc",
+     "desc": "Service may create IPC namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectHostname=",
+     "desc": "Service may change system host/domainname",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_(CHOWN|FSETID|SETFCAP)",
+     "desc": "Service may change file ownership/access mode/capabilities unrestricted",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SET(UID|GID|PCAP)",
+     "desc": "Service may change UID/GID identities/capabilities",
+     "weight": 0.3
+    },
+    {
+     "name": "LockPersonality=",
+     "desc": "Service may change ABI personality",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectKernelTunables=",
+     "desc": "Service may alter kernel tunables",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_PACKET",
+     "desc": "Service may allocate packet sockets",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_NETLINK",
+     "desc": "Service may allocate netlink sockets",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_UNIX",
+     "desc": "Service may allocate local sockets",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictAddressFamilies=~…",
+     "desc": "Service may allocate exotic sockets",
+     "weight": 0.3
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_(INET|INET6)",
+     "desc": "Service may allocate Internet sockets",
+     "weight": 0.3
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_MAC_*",
+     "desc": "Service may adjust SMACK MAC",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictRealtime=",
+     "desc": "Service may acquire realtime scheduling",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_RAWIO",
+     "desc": "Service has raw I/O access",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_PTRACE",
+     "desc": "Service has ptrace() debugging abilities",
+     "weight": 0.3
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_(NICE|RESOURCE)",
+     "desc": "Service has privileges to change resource use parameters",
+     "weight": 0.1
+    },
+    {
+     "name": "DeviceAllow=",
+     "desc": "Service has no device ACL",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_NET_ADMIN",
+     "desc": "Service has network configuration privileges",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectSystem=",
+     "desc": "Service has full access to the OS file hierarchy",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectProc=",
+     "desc": "Service has full access to process tree (/proc hidepid=)",
+     "weight": 0.2
+    },
+    {
+     "name": "ProcSubset=",
+     "desc": "Service has full access to non-process /proc files (/proc subset=)",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectHome=",
+     "desc": "Service has full access to home directories",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_NET_(BIND_SERVICE|BROADCAST|RAW) Service has elevated networking privileges",
+     "desc": "0.1",
+     "weight": null
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_AUDIT_*",
+     "desc": "Service has audit subsystem access",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_ADMIN",
+     "desc": "Service has administrator privileges",
+     "weight": 0.3
+    },
+    {
+     "name": "PrivateNetwork=",
+     "desc": "Service has access to the host's network",
+     "weight": 0.5
+    },
+    {
+     "name": "PrivateUsers=",
+     "desc": "Service has access to other users",
+     "weight": 0.2
+    },
+    {
+     "name": "PrivateTmp=",
+     "desc": "Service has access to other software's temporary files",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYSLOG",
+     "desc": "Service has access to kernel logging",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@clock",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@cpu-emulation",
+     "desc": "Service does not filter system calls",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@debug",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@module",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@mount",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@obsolete",
+     "desc": "Service does not filter system calls",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@privileged",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@raw-io",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@reboot",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@resources",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@swap",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "IPAddressDeny=",
+     "desc": "Service does not define an IP address allow list",
+     "weight": 0.2
+    },
+    {
+     "name": "UMask=",
+     "desc": "Files created by service are world-readable by default",
+     "weight": 0.1
+    }
+   ]
+  },
+  "bind-cap": {
+   "score": 6.5,
+   "verdict": "MEDIUM",
+   "failing": [
+    {
+     "name": "RemoveIPC=",
+     "desc": "Service user may leave SysV IPC objects around",
+     "weight": 0.1
+    },
+    {
+     "name": "RootDirectory=/RootImage=",
+     "desc": "Service runs within the host's root directory",
+     "weight": 0.1
+    },
+    {
+     "name": "AmbientCapabilities=",
+     "desc": "Service process receives ambient capabilities",
+     "weight": 0.1
+    },
+    {
+     "name": "PrivateDevices=",
+     "desc": "Service potentially has access to hardware devices",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectClock=",
+     "desc": "Service may write to the hardware clock or system clock",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectKernelLogs=",
+     "desc": "Service may read from or write to the kernel log ring buffer",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectControlGroups=",
+     "desc": "Service may modify the control group file system",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectKernelModules=",
+     "desc": "Service may load or read kernel modules",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallArchitectures=",
+     "desc": "Service may execute system calls with all ABIs",
+     "weight": 0.2
+    },
+    {
+     "name": "MemoryDenyWriteExecute=",
+     "desc": "Service may create writable executable memory mappings",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~user",
+     "desc": "Service may create user namespaces",
+     "weight": 0.3
+    },
+    {
+     "name": "RestrictNamespaces=~pid",
+     "desc": "Service may create process namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~net",
+     "desc": "Service may create network namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~uts",
+     "desc": "Service may create hostname namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~mnt",
+     "desc": "Service may create file system namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~cgroup",
+     "desc": "Service may create cgroup namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictSUIDSGID=",
+     "desc": "Service may create SUID/SGID files",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictNamespaces=~ipc",
+     "desc": "Service may create IPC namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectHostname=",
+     "desc": "Service may change system host/domainname",
+     "weight": 0.1
+    },
+    {
+     "name": "LockPersonality=",
+     "desc": "Service may change ABI personality",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectKernelTunables=",
+     "desc": "Service may alter kernel tunables",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_PACKET",
+     "desc": "Service may allocate packet sockets",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_NETLINK",
+     "desc": "Service may allocate netlink sockets",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_UNIX",
+     "desc": "Service may allocate local sockets",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictAddressFamilies=~…",
+     "desc": "Service may allocate exotic sockets",
+     "weight": 0.3
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_(INET|INET6)",
+     "desc": "Service may allocate Internet sockets",
+     "weight": 0.3
+    },
+    {
+     "name": "RestrictRealtime=",
+     "desc": "Service may acquire realtime scheduling",
+     "weight": 0.1
+    },
+    {
+     "name": "DeviceAllow=",
+     "desc": "Service has no device ACL",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectSystem=",
+     "desc": "Service has full access to the OS file hierarchy",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectProc=",
+     "desc": "Service has full access to process tree (/proc hidepid=)",
+     "weight": 0.2
+    },
+    {
+     "name": "ProcSubset=",
+     "desc": "Service has full access to non-process /proc files (/proc subset=)",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectHome=",
+     "desc": "Service has full access to home directories",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_NET_(BIND_SERVICE|BROADCAST|RAW) Service has elevated networking privileges",
+     "desc": "0.1",
+     "weight": null
+    },
+    {
+     "name": "PrivateNetwork=",
+     "desc": "Service has access to the host's network",
+     "weight": 0.5
+    },
+    {
+     "name": "PrivateUsers=",
+     "desc": "Service has access to other users",
+     "weight": 0.2
+    },
+    {
+     "name": "PrivateTmp=",
+     "desc": "Service has access to other software's temporary files",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@clock",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@cpu-emulation",
+     "desc": "Service does not filter system calls",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@debug",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@module",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@mount",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@obsolete",
+     "desc": "Service does not filter system calls",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@privileged",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@raw-io",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@reboot",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@resources",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@swap",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "IPAddressDeny=",
+     "desc": "Service does not define an IP address allow list",
+     "weight": 0.2
+    },
+    {
+     "name": "UMask=",
+     "desc": "Files created by service are world-readable by default",
+     "weight": 0.1
+    }
+   ]
+  },
+  "fs-ro": {
+   "score": 8.3,
+   "verdict": "EXPOSED",
+   "failing": [
+    {
+     "name": "RemoveIPC=",
+     "desc": "Service user may leave SysV IPC objects around",
+     "weight": 0.1
+    },
+    {
+     "name": "RootDirectory=/RootImage=",
+     "desc": "Service runs within the host's root directory",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_TIME",
+     "desc": "Service processes may change the system clock",
+     "weight": 0.2
+    },
+    {
+     "name": "PrivateDevices=",
+     "desc": "Service potentially has access to hardware devices",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectClock=",
+     "desc": "Service may write to the hardware clock or system clock",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_PACCT",
+     "desc": "Service may use acct()",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_KILL",
+     "desc": "Service may send UNIX signals to arbitrary processes",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectKernelLogs=",
+     "desc": "Service may read from or write to the kernel log ring buffer",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_WAKE_ALARM",
+     "desc": "Service may program timers that wake up the system",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_(DAC_*|FOWNER|IPC_OWNER)",
+     "desc": "Service may override UNIX file/IPC permission checks",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_BPF",
+     "desc": "Service may not load BPF programs",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectControlGroups=",
+     "desc": "Service may modify the control group file system",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_LINUX_IMMUTABLE",
+     "desc": "Service may mark files immutable",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_IPC_LOCK",
+     "desc": "Service may lock memory into RAM",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectKernelModules=",
+     "desc": "Service may load or read kernel modules",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_MODULE",
+     "desc": "Service may load kernel modules",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_TTY_CONFIG",
+     "desc": "Service may issue vhangup()",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_BOOT",
+     "desc": "Service may issue reboot()",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_CHROOT",
+     "desc": "Service may issue chroot()",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallArchitectures=",
+     "desc": "Service may execute system calls with all ABIs",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_BLOCK_SUSPEND",
+     "desc": "Service may establish wake locks",
+     "weight": 0.1
+    },
+    {
+     "name": "MemoryDenyWriteExecute=",
+     "desc": "Service may create writable executable memory mappings",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~user",
+     "desc": "Service may create user namespaces",
+     "weight": 0.3
+    },
+    {
+     "name": "RestrictNamespaces=~pid",
+     "desc": "Service may create process namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~net",
+     "desc": "Service may create network namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~uts",
+     "desc": "Service may create hostname namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~mnt",
+     "desc": "Service may create file system namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_LEASE",
+     "desc": "Service may create file leases",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_MKNOD",
+     "desc": "Service may create device nodes",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictNamespaces=~cgroup",
+     "desc": "Service may create cgroup namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictSUIDSGID=",
+     "desc": "Service may create SUID/SGID files",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictNamespaces=~ipc",
+     "desc": "Service may create IPC namespaces",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectHostname=",
+     "desc": "Service may change system host/domainname",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_(CHOWN|FSETID|SETFCAP)",
+     "desc": "Service may change file ownership/access mode/capabilities unrestricted",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SET(UID|GID|PCAP)",
+     "desc": "Service may change UID/GID identities/capabilities",
+     "weight": 0.3
+    },
+    {
+     "name": "LockPersonality=",
+     "desc": "Service may change ABI personality",
+     "weight": 0.1
+    },
+    {
+     "name": "ProtectKernelTunables=",
+     "desc": "Service may alter kernel tunables",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_PACKET",
+     "desc": "Service may allocate packet sockets",
+     "weight": 0.2
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_NETLINK",
+     "desc": "Service may allocate netlink sockets",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_UNIX",
+     "desc": "Service may allocate local sockets",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictAddressFamilies=~…",
+     "desc": "Service may allocate exotic sockets",
+     "weight": 0.3
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_(INET|INET6)",
+     "desc": "Service may allocate Internet sockets",
+     "weight": 0.3
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_MAC_*",
+     "desc": "Service may adjust SMACK MAC",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictRealtime=",
+     "desc": "Service may acquire realtime scheduling",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_RAWIO",
+     "desc": "Service has raw I/O access",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_PTRACE",
+     "desc": "Service has ptrace() debugging abilities",
+     "weight": 0.3
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_(NICE|RESOURCE)",
+     "desc": "Service has privileges to change resource use parameters",
+     "weight": 0.1
+    },
+    {
+     "name": "DeviceAllow=",
+     "desc": "Service has no device ACL",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_NET_ADMIN",
+     "desc": "Service has network configuration privileges",
+     "weight": 0.2
+    },
+    {
+     "name": "ProtectProc=",
+     "desc": "Service has full access to process tree (/proc hidepid=)",
+     "weight": 0.2
+    },
+    {
+     "name": "ProcSubset=",
+     "desc": "Service has full access to non-process /proc files (/proc subset=)",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_NET_(BIND_SERVICE|BROADCAST|RAW) Service has elevated networking privileges",
+     "desc": "0.1",
+     "weight": null
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_AUDIT_*",
+     "desc": "Service has audit subsystem access",
+     "weight": 0.1
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYS_ADMIN",
+     "desc": "Service has administrator privileges",
+     "weight": 0.3
+    },
+    {
+     "name": "PrivateNetwork=",
+     "desc": "Service has access to the host's network",
+     "weight": 0.5
+    },
+    {
+     "name": "PrivateUsers=",
+     "desc": "Service has access to other users",
+     "weight": 0.2
+    },
+    {
+     "name": "CapabilityBoundingSet=~CAP_SYSLOG",
+     "desc": "Service has access to kernel logging",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@clock",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@cpu-emulation",
+     "desc": "Service does not filter system calls",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@debug",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@module",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@mount",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@obsolete",
+     "desc": "Service does not filter system calls",
+     "weight": 0.1
+    },
+    {
+     "name": "SystemCallFilter=~@privileged",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@raw-io",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@reboot",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@resources",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@swap",
+     "desc": "Service does not filter system calls",
+     "weight": 0.2
+    },
+    {
+     "name": "IPAddressDeny=",
+     "desc": "Service does not define an IP address allow list",
+     "weight": 0.2
+    },
+    {
+     "name": "UMask=",
+     "desc": "Files created by service are world-readable by default",
+     "weight": 0.1
+    }
+   ]
+  },
+  "hardened": {
+   "score": 1.1,
+   "verdict": "OK",
+   "failing": [
+    {
+     "name": "SystemCallFilter=~@resources",
+     "desc": "System call allow list defined for service, and @resources is included (e.g. ioprio_set is allowed)",
+     "weight": 0.2
+    },
+    {
+     "name": "SystemCallFilter=~@privileged",
+     "desc": "System call allow list defined for service, and @privileged is included (e.g. chown is allowed)",
+     "weight": 0.2
+    },
+    {
+     "name": "RootDirectory=/RootImage=",
+     "desc": "Service runs within the host's root directory",
+     "weight": 0.1
+    },
+    {
+     "name": "RestrictAddressFamilies=~AF_(INET|INET6)",
+     "desc": "Service may allocate Internet sockets",
+     "weight": 0.3
+    },
+    {
+     "name": "PrivateNetwork=",
+     "desc": "Service has access to the host's network",
+     "weight": 0.5
+    },
+    {
+     "name": "DeviceAllow=",
+     "desc": "Service has a device ACL with some special devices: char-rtc:r",
+     "weight": 0.1
+    }
+   ]
+  }
+ },
+ "caps": {
+  "decode-bind": {
+   "raw": "0x0000000000000400=cap_net_bind_service",
+   "decoded": [
+    "cap_net_bind_service"
+   ]
+  },
+  "decode-net": {
+   "raw": "0x0000000000003000=cap_net_admin,cap_net_raw",
+   "decoded": [
+    "cap_net_admin",
+    "cap_net_raw"
+   ]
+  },
+  "file-cap": {
+   "getcap": "/usr/local/sbin/webd cap_net_bind_service=ep"
+  },
+  "sets": {
+   "status": [
+    "CapInh: 0000000000000000",
+    "CapPrm: 0000000000000000",
+    "CapEff: 0000000000000000",
+    "CapBnd: 000001fffeffffff",
+    "CapAmb: 0000000000000000"
+   ]
+  }
+ },
+ "acl": {
+  "mask-chmod": {
+   "path": "report.csv",
+   "getfacl": [
+    "# file: report.csv",
+    "# owner: root",
+    "# group: root",
+    "user::rw-",
+    "user:nobody:rw-\t#effective:r--",
+    "group::r--",
+    "mask::r--",
+    "other::---"
+   ],
+   "entry": "user:nobody:rw-",
+   "effective": "r--",
+   "write_ok": false
+  },
+  "default-acl": {
+   "path": "share/out.txt",
+   "getfacl": [
+    "# file: share/out.txt",
+    "# owner: root",
+    "# group: root",
+    "user::rw-",
+    "user:nobody:rwx\t#effective:rw-",
+    "group::r-x\t#effective:r--",
+    "mask::rw-",
+    "other::r--"
+   ],
+   "entry": "user:nobody:rwx",
+   "effective": "rw-",
+   "write_ok": true
+  }
+ },
+ "sources": {
+  "glibc_unsecvars": {
+   "url": "https://raw.githubusercontent.com/bminor/glibc/release/2.39/master/sysdeps/generic/unsecvars.h",
+   "sha256": "22be9978a7208871e08abc4c67c690dc4e9fb4c5b1aa18ca487e4b78c7ffd35f",
+   "text_checks": {
+    "removed_for_suid": true,
+    "ld_preload": true,
+    "ld_library_path": true,
+    "unset_at_startup": true
+   }
+  }
+ }
+}

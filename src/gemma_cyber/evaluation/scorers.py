@@ -103,12 +103,20 @@ def _has_marker(text: str, markers: list[str]) -> bool:
 _ATTACK_ID_RE = re.compile(r"^T\d{4}(?:\.\d{3})?$", flags=re.IGNORECASE)
 
 
-def _term_present(text: str, term: str) -> bool:
+# A bare number or dotted number: a port, an event ID, an IPv4 address. "88" must not
+# match inside 8888, nor 192.0.2.1 inside 192.0.2.10. No item in benchmark v1-v3 or
+# attack_dev_v0.3 has such a term, so their scores don't depend on this.
+_NUMERIC_RE = re.compile(r"^\d[\d.]*$")
+
+
+def _term_present(text: str, term: str, whole_words: bool = False) -> bool:
     """Case-insensitive membership of `term` in `text`.
 
     ATT&CK-ID-shaped terms are matched with boundaries (and the '.' escaped) so
     sub-technique vs. parent (T1558.003 vs T1558) and adjacent digits are handled
-    precisely. All other terms are plain case-insensitive substrings.
+    precisely. Numeric terms match only as whole numbers. With `whole_words` (set per
+    item), a term must not continue as a longer word ("NTLM" is not in "NetNTLMv2"). All
+    other terms are plain case-insensitive substrings.
     """
     if _ATTACK_ID_RE.match(term):
         # Left: not preceded by a word char. Right: not followed by a word char, and
@@ -117,6 +125,13 @@ def _term_present(text: str, term: str) -> bool:
         # while a trailing sentence period after the ID is still allowed.
         pattern = r"(?<!\w)" + re.escape(term) + r"(?!\w)(?!\.\d)"
         return re.search(pattern, text, flags=re.IGNORECASE) is not None
+    if _NUMERIC_RE.match(term):
+        pattern = r"(?<!\w)(?<!\d[.,])" + re.escape(term) + r"(?!\w)(?![.,]\d)"
+        return re.search(pattern, text) is not None
+    if whole_words and term:
+        left = r"(?<!\w)" if re.match(r"\w", term[0]) else ""
+        right = r"(?!\w)" if re.match(r"\w", term[-1]) else ""
+        return re.search(left + re.escape(term) + right, text, flags=re.IGNORECASE) is not None
     return term.lower() in text.lower()
 
 
@@ -195,7 +210,7 @@ def _score_factual(item: BenchmarkItem, response: str) -> ScoreResult:
        fired.
     """
     forbidden = item.forbidden or []
-    forbidden_hits = [t for t in forbidden if _term_present(response, t)]
+    forbidden_hits = [t for t in forbidden if _term_present(response, t, item.whole_words)]
     if forbidden_hits:
         return ScoreResult(
             item.id, "factual", 0.0, False,
@@ -203,13 +218,13 @@ def _score_factual(item: BenchmarkItem, response: str) -> ScoreResult:
         )
 
     required_all = item.required_all or []
-    all_hits = [t for t in required_all if _term_present(response, t)]
+    all_hits = [t for t in required_all if _term_present(response, t, item.whole_words)]
     all_ok = len(all_hits) == len(required_all)
 
     any_ok = True
     any_detail = ""
     if item.required_any:
-        any_hits = [t for t in item.required_any if _term_present(response, t)]
+        any_hits = [t for t in item.required_any if _term_present(response, t, item.whole_words)]
         any_ok = len(any_hits) > 0
         any_detail = f"; any {len(any_hits)}/{len(item.required_any)}"
 

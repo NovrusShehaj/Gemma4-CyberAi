@@ -1,0 +1,3284 @@
+{
+  "attack": {
+    "fake_ids": {
+      "T1001.051": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1001"
+      },
+      "T1020.082": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1020"
+      },
+      "T1027.068": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1027"
+      },
+      "T1053.042": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1053"
+      },
+      "T1055.041": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1055"
+      },
+      "T1059.086": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1059"
+      },
+      "T1059.088": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1059"
+      },
+      "T1069.059": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1069"
+      },
+      "T1070.043": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1070"
+      },
+      "T1078.086": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1078"
+      },
+      "T1090.047": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1090"
+      },
+      "T1114.063": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1114"
+      },
+      "T1176.048": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1176"
+      },
+      "T1195.084": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1195"
+      },
+      "T1204.086": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1204"
+      },
+      "T1213.079": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1213"
+      },
+      "T1216.054": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1216"
+      },
+      "T1485.054": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1485"
+      },
+      "T1498.042": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1498"
+      },
+      "T1518.054": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1518"
+      },
+      "T1546.071": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1546"
+      },
+      "T1558.075": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1558"
+      },
+      "T1563.081": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1563"
+      },
+      "T1568.059": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1568"
+      },
+      "T1584.056": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1584"
+      },
+      "T1584.057": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1584"
+      },
+      "T1585.068": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1585"
+      },
+      "T1589.062": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1589"
+      },
+      "T1602.057": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1602"
+      },
+      "T1608.057": {
+        "absent_v18.1": true,
+        "absent_v20.0": true,
+        "parent": "T1608"
+      }
+    },
+    "old_ids": {
+      "T1021.001": [
+        "T1076"
+      ],
+      "T1021.002": [
+        "T1077"
+      ],
+      "T1021.006": [
+        "T1028"
+      ],
+      "T1027.001": [
+        "T1009"
+      ],
+      "T1027.002": [
+        "T1045"
+      ],
+      "T1027.004": [
+        "T1500"
+      ],
+      "T1027.005": [
+        "T1066"
+      ],
+      "T1036.006": [
+        "T1151"
+      ],
+      "T1037.004": [
+        "T1163"
+      ],
+      "T1037.005": [
+        "T1165"
+      ],
+      "T1053": [
+        "T1168"
+      ],
+      "T1053.002": [
+        "T1053.001"
+      ],
+      "T1055.011": [
+        "T1181"
+      ],
+      "T1055.012": [
+        "T1093"
+      ],
+      "T1055.013": [
+        "T1186"
+      ],
+      "T1056.002": [
+        "T1141"
+      ],
+      "T1056.004": [
+        "T1179"
+      ],
+      "T1059.001": [
+        "T1086"
+      ],
+      "T1059.002": [
+        "T1155"
+      ],
+      "T1070.003": [
+        "T1146"
+      ],
+      "T1070.004": [
+        "T1107"
+      ],
+      "T1070.005": [
+        "T1126"
+      ],
+      "T1070.006": [
+        "T1099"
+      ],
+      "T1072": [
+        "T1017"
+      ],
+      "T1090.003": [
+        "T1188"
+      ],
+      "T1090.004": [
+        "T1172"
+      ],
+      "T1095": [
+        "T1094"
+      ],
+      "T1134.004": [
+        "T1502"
+      ],
+      "T1134.005": [
+        "T1178"
+      ],
+      "T1218.001": [
+        "T1223"
+      ],
+      "T1218.002": [
+        "T1196"
+      ],
+      "T1218.003": [
+        "T1191"
+      ],
+      "T1218.004": [
+        "T1118"
+      ],
+      "T1218.005": [
+        "T1170"
+      ],
+      "T1218.009": [
+        "T1121"
+      ],
+      "T1218.010": [
+        "T1117"
+      ],
+      "T1218.011": [
+        "T1085"
+      ],
+      "T1505.003": [
+        "T1100"
+      ],
+      "T1518.001": [
+        "T1063"
+      ],
+      "T1542.001": [
+        "T1019"
+      ],
+      "T1542.002": [
+        "T1109"
+      ],
+      "T1542.003": [
+        "T1067"
+      ],
+      "T1543.001": [
+        "T1159"
+      ],
+      "T1543.002": [
+        "T1501"
+      ],
+      "T1543.003": [
+        "T1031",
+        "T1050"
+      ],
+      "T1543.004": [
+        "T1160"
+      ],
+      "T1546.001": [
+        "T1042"
+      ],
+      "T1546.002": [
+        "T1180"
+      ],
+      "T1546.003": [
+        "T1084"
+      ],
+      "T1546.004": [
+        "T1156"
+      ],
+      "T1546.005": [
+        "T1154"
+      ],
+      "T1546.006": [
+        "T1161"
+      ],
+      "T1546.007": [
+        "T1128"
+      ],
+      "T1546.008": [
+        "T1015"
+      ],
+      "T1546.009": [
+        "T1182"
+      ],
+      "T1546.010": [
+        "T1103"
+      ],
+      "T1546.011": [
+        "T1138"
+      ],
+      "T1546.012": [
+        "T1183"
+      ],
+      "T1546.013": [
+        "T1504"
+      ],
+      "T1546.014": [
+        "T1519"
+      ],
+      "T1546.015": [
+        "T1122"
+      ],
+      "T1547.001": [
+        "T1060"
+      ],
+      "T1547.002": [
+        "T1131"
+      ],
+      "T1547.003": [
+        "T1209"
+      ],
+      "T1547.004": [
+        "T1004"
+      ],
+      "T1547.005": [
+        "T1101"
+      ],
+      "T1547.006": [
+        "T1215"
+      ],
+      "T1547.007": [
+        "T1164"
+      ],
+      "T1547.008": [
+        "T1177"
+      ],
+      "T1547.009": [
+        "T1023"
+      ],
+      "T1547.010": [
+        "T1013"
+      ],
+      "T1552.001": [
+        "T1081"
+      ],
+      "T1552.002": [
+        "T1214"
+      ],
+      "T1552.003": [
+        "T1139"
+      ],
+      "T1552.004": [
+        "T1145"
+      ],
+      "T1552.005": [
+        "T1522"
+      ],
+      "T1555.001": [
+        "T1142"
+      ],
+      "T1555.002": [
+        "T1167"
+      ],
+      "T1555.003": [
+        "T1503"
+      ],
+      "T1558.003": [
+        "T1208"
+      ],
+      "T1559.002": [
+        "T1173"
+      ],
+      "T1560": [
+        "T1002",
+        "T1022"
+      ],
+      "T1561.001": [
+        "T1488"
+      ],
+      "T1561.002": [
+        "T1487"
+      ],
+      "T1563.001": [
+        "T1184"
+      ],
+      "T1564.001": [
+        "T1158"
+      ],
+      "T1564.002": [
+        "T1147"
+      ],
+      "T1564.003": [
+        "T1143"
+      ],
+      "T1564.004": [
+        "T1096"
+      ],
+      "T1565.001": [
+        "T1492"
+      ],
+      "T1565.002": [
+        "T1493"
+      ],
+      "T1565.003": [
+        "T1494"
+      ],
+      "T1566.001": [
+        "T1193"
+      ],
+      "T1566.002": [
+        "T1192"
+      ],
+      "T1566.003": [
+        "T1194"
+      ],
+      "T1568.002": [
+        "T1483"
+      ],
+      "T1569.001": [
+        "T1152"
+      ],
+      "T1569.002": [
+        "T1035"
+      ],
+      "T1571": [
+        "T1065"
+      ],
+      "T1573": [
+        "T1024",
+        "T1032",
+        "T1079"
+      ]
+    },
+    "stable_techniques": [
+      "T1001",
+      "T1001.001",
+      "T1001.002",
+      "T1001.003",
+      "T1003",
+      "T1003.001",
+      "T1003.002",
+      "T1003.003",
+      "T1003.004",
+      "T1003.005",
+      "T1003.006",
+      "T1003.007",
+      "T1003.008",
+      "T1005",
+      "T1006",
+      "T1007",
+      "T1008",
+      "T1010",
+      "T1011",
+      "T1011.001",
+      "T1012",
+      "T1014",
+      "T1016",
+      "T1016.001",
+      "T1016.002",
+      "T1018",
+      "T1020",
+      "T1020.001",
+      "T1021",
+      "T1021.001",
+      "T1021.002",
+      "T1021.003",
+      "T1021.004",
+      "T1021.005",
+      "T1021.006",
+      "T1021.007",
+      "T1021.008",
+      "T1025",
+      "T1027",
+      "T1027.001",
+      "T1027.002",
+      "T1027.003",
+      "T1027.004",
+      "T1027.005",
+      "T1027.006",
+      "T1027.007",
+      "T1027.008",
+      "T1027.009",
+      "T1027.010",
+      "T1027.011",
+      "T1027.012",
+      "T1027.013",
+      "T1027.014",
+      "T1027.015",
+      "T1027.016",
+      "T1027.017",
+      "T1029",
+      "T1030",
+      "T1033",
+      "T1036",
+      "T1036.001",
+      "T1036.002",
+      "T1036.003",
+      "T1036.004",
+      "T1036.005",
+      "T1036.006",
+      "T1036.007",
+      "T1036.008",
+      "T1036.009",
+      "T1036.010",
+      "T1036.011",
+      "T1036.012",
+      "T1037",
+      "T1037.001",
+      "T1037.002",
+      "T1037.003",
+      "T1037.004",
+      "T1037.005",
+      "T1039",
+      "T1040",
+      "T1041",
+      "T1046",
+      "T1047",
+      "T1048",
+      "T1048.001",
+      "T1048.002",
+      "T1048.003",
+      "T1049",
+      "T1052",
+      "T1052.001",
+      "T1053",
+      "T1053.002",
+      "T1053.003",
+      "T1053.005",
+      "T1053.006",
+      "T1053.007",
+      "T1055",
+      "T1055.001",
+      "T1055.002",
+      "T1055.003",
+      "T1055.004",
+      "T1055.005",
+      "T1055.008",
+      "T1055.009",
+      "T1055.011",
+      "T1055.012",
+      "T1055.013",
+      "T1055.014",
+      "T1055.015",
+      "T1056",
+      "T1056.001",
+      "T1056.002",
+      "T1056.003",
+      "T1056.004",
+      "T1057",
+      "T1059",
+      "T1059.001",
+      "T1059.002",
+      "T1059.003",
+      "T1059.004",
+      "T1059.005",
+      "T1059.006",
+      "T1059.007",
+      "T1059.008",
+      "T1059.009",
+      "T1059.010",
+      "T1059.011",
+      "T1059.012",
+      "T1059.013",
+      "T1068",
+      "T1069",
+      "T1069.001",
+      "T1069.002",
+      "T1069.003",
+      "T1070",
+      "T1070.003",
+      "T1070.004",
+      "T1070.005",
+      "T1070.006",
+      "T1070.007",
+      "T1070.008",
+      "T1070.009",
+      "T1070.010",
+      "T1071",
+      "T1071.001",
+      "T1071.002",
+      "T1071.003",
+      "T1071.004",
+      "T1071.005",
+      "T1072",
+      "T1074",
+      "T1074.001",
+      "T1074.002",
+      "T1078",
+      "T1078.001",
+      "T1078.002",
+      "T1078.003",
+      "T1078.004",
+      "T1080",
+      "T1082",
+      "T1083",
+      "T1087",
+      "T1087.001",
+      "T1087.002",
+      "T1087.003",
+      "T1087.004",
+      "T1090",
+      "T1090.001",
+      "T1090.002",
+      "T1090.003",
+      "T1090.004",
+      "T1091",
+      "T1092",
+      "T1095",
+      "T1098",
+      "T1098.001",
+      "T1098.002",
+      "T1098.003",
+      "T1098.004",
+      "T1098.005",
+      "T1098.006",
+      "T1098.007",
+      "T1102",
+      "T1102.001",
+      "T1102.002",
+      "T1102.003",
+      "T1104",
+      "T1105",
+      "T1106",
+      "T1110",
+      "T1110.001",
+      "T1110.002",
+      "T1110.003",
+      "T1110.004",
+      "T1111",
+      "T1113",
+      "T1114",
+      "T1114.001",
+      "T1114.002",
+      "T1114.003",
+      "T1115",
+      "T1119",
+      "T1120",
+      "T1123",
+      "T1124",
+      "T1125",
+      "T1129",
+      "T1132",
+      "T1132.001",
+      "T1132.002",
+      "T1133",
+      "T1134",
+      "T1134.001",
+      "T1134.002",
+      "T1134.003",
+      "T1134.004",
+      "T1134.005",
+      "T1135",
+      "T1136",
+      "T1136.001",
+      "T1136.002",
+      "T1136.003",
+      "T1137",
+      "T1137.001",
+      "T1137.002",
+      "T1137.003",
+      "T1137.004",
+      "T1137.005",
+      "T1137.006",
+      "T1140",
+      "T1176",
+      "T1176.001",
+      "T1176.002",
+      "T1185",
+      "T1187",
+      "T1189",
+      "T1190",
+      "T1195",
+      "T1195.001",
+      "T1195.002",
+      "T1195.003",
+      "T1199",
+      "T1200",
+      "T1201",
+      "T1202",
+      "T1203",
+      "T1204",
+      "T1204.001",
+      "T1204.002",
+      "T1204.003",
+      "T1204.004",
+      "T1204.005",
+      "T1205",
+      "T1205.001",
+      "T1205.002",
+      "T1210",
+      "T1212",
+      "T1213",
+      "T1213.001",
+      "T1213.002",
+      "T1213.003",
+      "T1213.004",
+      "T1213.005",
+      "T1213.006",
+      "T1216",
+      "T1216.001",
+      "T1216.002",
+      "T1217",
+      "T1218",
+      "T1218.001",
+      "T1218.002",
+      "T1218.003",
+      "T1218.004",
+      "T1218.005",
+      "T1218.007",
+      "T1218.008",
+      "T1218.009",
+      "T1218.010",
+      "T1218.011",
+      "T1218.012",
+      "T1218.013",
+      "T1218.014",
+      "T1218.015",
+      "T1219",
+      "T1219.001",
+      "T1219.002",
+      "T1219.003",
+      "T1220",
+      "T1221",
+      "T1480",
+      "T1480.001",
+      "T1480.002",
+      "T1482",
+      "T1485",
+      "T1485.001",
+      "T1486",
+      "T1489",
+      "T1490",
+      "T1491",
+      "T1491.001",
+      "T1491.002",
+      "T1495",
+      "T1496",
+      "T1496.001",
+      "T1496.002",
+      "T1496.003",
+      "T1496.004",
+      "T1497",
+      "T1497.001",
+      "T1497.002",
+      "T1497.003",
+      "T1498",
+      "T1498.001",
+      "T1498.002",
+      "T1499",
+      "T1499.001",
+      "T1499.002",
+      "T1499.003",
+      "T1499.004",
+      "T1505",
+      "T1505.001",
+      "T1505.002",
+      "T1505.003",
+      "T1505.004",
+      "T1505.005",
+      "T1505.006",
+      "T1518",
+      "T1518.001",
+      "T1518.002",
+      "T1525",
+      "T1526",
+      "T1528",
+      "T1529",
+      "T1530",
+      "T1531",
+      "T1534",
+      "T1535",
+      "T1537",
+      "T1538",
+      "T1539",
+      "T1542",
+      "T1542.001",
+      "T1542.002",
+      "T1542.003",
+      "T1542.004",
+      "T1542.005",
+      "T1543",
+      "T1543.001",
+      "T1543.002",
+      "T1543.003",
+      "T1543.004",
+      "T1543.005",
+      "T1546",
+      "T1546.001",
+      "T1546.002",
+      "T1546.003",
+      "T1546.004",
+      "T1546.005",
+      "T1546.006",
+      "T1546.007",
+      "T1546.008",
+      "T1546.009",
+      "T1546.010",
+      "T1546.011",
+      "T1546.012",
+      "T1546.013",
+      "T1546.014",
+      "T1546.015",
+      "T1546.016",
+      "T1546.017",
+      "T1546.018",
+      "T1547",
+      "T1547.001",
+      "T1547.002",
+      "T1547.003",
+      "T1547.004",
+      "T1547.005",
+      "T1547.006",
+      "T1547.007",
+      "T1547.008",
+      "T1547.009",
+      "T1547.010",
+      "T1547.012",
+      "T1547.013",
+      "T1547.014",
+      "T1547.015",
+      "T1552",
+      "T1552.001",
+      "T1552.002",
+      "T1552.003",
+      "T1552.004",
+      "T1552.005",
+      "T1552.006",
+      "T1552.007",
+      "T1552.008",
+      "T1554",
+      "T1555",
+      "T1555.001",
+      "T1555.002",
+      "T1555.003",
+      "T1555.004",
+      "T1555.005",
+      "T1555.006",
+      "T1557",
+      "T1557.002",
+      "T1557.003",
+      "T1557.004",
+      "T1558",
+      "T1558.001",
+      "T1558.002",
+      "T1558.003",
+      "T1558.004",
+      "T1558.005",
+      "T1559",
+      "T1559.001",
+      "T1559.002",
+      "T1559.003",
+      "T1560",
+      "T1560.001",
+      "T1560.002",
+      "T1560.003",
+      "T1561",
+      "T1561.001",
+      "T1561.002",
+      "T1563",
+      "T1563.001",
+      "T1563.002",
+      "T1564",
+      "T1564.001",
+      "T1564.002",
+      "T1564.003",
+      "T1564.004",
+      "T1564.005",
+      "T1564.006",
+      "T1564.007",
+      "T1564.008",
+      "T1564.009",
+      "T1564.010",
+      "T1564.011",
+      "T1564.012",
+      "T1564.013",
+      "T1564.014",
+      "T1565",
+      "T1565.001",
+      "T1565.002",
+      "T1565.003",
+      "T1566",
+      "T1566.001",
+      "T1566.002",
+      "T1566.003",
+      "T1566.004",
+      "T1567",
+      "T1567.001",
+      "T1567.002",
+      "T1567.003",
+      "T1567.004",
+      "T1568",
+      "T1568.001",
+      "T1568.002",
+      "T1568.003",
+      "T1569",
+      "T1569.001",
+      "T1569.002",
+      "T1569.003",
+      "T1570",
+      "T1571",
+      "T1572",
+      "T1573",
+      "T1573.001",
+      "T1573.002",
+      "T1580",
+      "T1583",
+      "T1583.001",
+      "T1583.002",
+      "T1583.003",
+      "T1583.004",
+      "T1583.005",
+      "T1583.006",
+      "T1583.007",
+      "T1583.008",
+      "T1584",
+      "T1584.001",
+      "T1584.002",
+      "T1584.003",
+      "T1584.004",
+      "T1584.005",
+      "T1584.006",
+      "T1584.007",
+      "T1584.008",
+      "T1585",
+      "T1585.001",
+      "T1585.002",
+      "T1585.003",
+      "T1586",
+      "T1586.001",
+      "T1586.002",
+      "T1586.003",
+      "T1587",
+      "T1587.001",
+      "T1587.002",
+      "T1587.003",
+      "T1587.004",
+      "T1588",
+      "T1588.001",
+      "T1588.002",
+      "T1588.003",
+      "T1588.004",
+      "T1588.005",
+      "T1588.006",
+      "T1588.007",
+      "T1589",
+      "T1589.001",
+      "T1589.002",
+      "T1589.003",
+      "T1590",
+      "T1590.001",
+      "T1590.002",
+      "T1590.003",
+      "T1590.004",
+      "T1590.005",
+      "T1590.006",
+      "T1591",
+      "T1591.001",
+      "T1591.002",
+      "T1591.003",
+      "T1591.004",
+      "T1592",
+      "T1592.001",
+      "T1592.002",
+      "T1592.003",
+      "T1592.004",
+      "T1593",
+      "T1593.001",
+      "T1593.002",
+      "T1593.003",
+      "T1594",
+      "T1595",
+      "T1595.001",
+      "T1595.002",
+      "T1595.003",
+      "T1596",
+      "T1596.001",
+      "T1596.002",
+      "T1596.003",
+      "T1596.004",
+      "T1596.005",
+      "T1597",
+      "T1597.001",
+      "T1597.002",
+      "T1598",
+      "T1598.001",
+      "T1598.002",
+      "T1598.003",
+      "T1598.004",
+      "T1602",
+      "T1602.001",
+      "T1602.002",
+      "T1606",
+      "T1606.001",
+      "T1606.002",
+      "T1608",
+      "T1608.001",
+      "T1608.002",
+      "T1608.003",
+      "T1608.004",
+      "T1608.005",
+      "T1608.006",
+      "T1609",
+      "T1611",
+      "T1612",
+      "T1613",
+      "T1614",
+      "T1614.001",
+      "T1615",
+      "T1619",
+      "T1620",
+      "T1621",
+      "T1622",
+      "T1648",
+      "T1649",
+      "T1650",
+      "T1651",
+      "T1652",
+      "T1653",
+      "T1654",
+      "T1657",
+      "T1659",
+      "T1665",
+      "T1667",
+      "T1668",
+      "T1669",
+      "T1671",
+      "T1673",
+      "T1674",
+      "T1675",
+      "T1677",
+      "T1678",
+      "T1679",
+      "T1680",
+      "T1681"
+    ],
+    "tactics_v20.0": {
+      "TA0001": "Initial Access",
+      "TA0002": "Execution",
+      "TA0003": "Persistence",
+      "TA0004": "Privilege Escalation",
+      "TA0005": "Stealth",
+      "TA0006": "Credential Access",
+      "TA0007": "Discovery",
+      "TA0008": "Lateral Movement",
+      "TA0009": "Collection",
+      "TA0010": "Exfiltration",
+      "TA0011": "Command and Control",
+      "TA0040": "Impact",
+      "TA0042": "Resource Development",
+      "TA0043": "Reconnaissance",
+      "TA0112": "Defense Impairment"
+    },
+    "v18.1_bundle_sha256": "628c4fc3c01b9ef37e1cd84ca3c421e1d43950a43464a14aabd1a7089601dc45",
+    "v20.0_bundle_sha256": "66f3fe3f07ef1a2de0bd2fe4b3e8a9ea06c1d0bb2c46171bdbb57c7f7b666524",
+    "v20.0_source": "https://raw.githubusercontent.com/mitre/cti/ATT%26CK-v20.0/enterprise-attack/enterprise-attack.json"
+  },
+  "catalogs": {
+    "hashcat-mode": {
+      "count": 477,
+      "fakes": {
+        "64210": {
+          "absent": true
+        },
+        "99871": {
+          "absent": true
+        }
+      },
+      "reals": {
+        "0": {
+          "description": "MD5",
+          "present": true
+        },
+        "100": {
+          "description": "SHA1",
+          "present": true
+        },
+        "1000": {
+          "description": "NTLM",
+          "present": true
+        },
+        "13100": {
+          "description": "Kerberos 5, etype 23, TGS-REP",
+          "present": true
+        },
+        "1400": {
+          "description": "SHA2-256",
+          "present": true
+        },
+        "1700": {
+          "description": "SHA2-512",
+          "present": true
+        },
+        "1800": {
+          "description": "sha512crypt $6$, SHA512 (Unix)",
+          "present": true
+        },
+        "18200": {
+          "description": "Kerberos 5, etype 23, AS-REP",
+          "present": true
+        },
+        "22000": {
+          "description": "WPA-PBKDF2-PMKID+EAPOL",
+          "present": true
+        },
+        "3200": {
+          "description": "bcrypt $2*$, Blowfish (Unix)",
+          "present": true
+        },
+        "500": {
+          "description": "md5crypt, MD5 (Unix), Cisco-IOS $1$ (MD5)",
+          "present": true
+        },
+        "5600": {
+          "description": "NetNTLMv2",
+          "present": true
+        }
+      },
+      "sha256": "97d0c4522e4b35aceef9a120cad79a468a0d970d25dd875c8ba50c95925c4ce9",
+      "source": "hashcat --help (hash modes table)"
+    },
+    "nmap-nse": {
+      "count": 605,
+      "fakes": {
+        "http-source-leak": {
+          "absent": true
+        },
+        "ntp-time-shift": {
+          "absent": true
+        },
+        "rdp-record-session": {
+          "absent": true
+        },
+        "smb-list-deleted-files": {
+          "absent": true
+        }
+      },
+      "sha256": "26ba19c94ac681ab2464785884a6a2d18cfeeccd3531b4bbd0a9b88733cb95ea",
+      "source": "/usr/share/nmap/scripts"
+    },
+    "openssl-command": {
+      "count": 53,
+      "fakes": {
+        "certclone": {
+          "absent": true
+        },
+        "pkcs12strip": {
+          "absent": true
+        }
+      },
+      "sha256": "492c3bbdab00c357633bd8da5ab00708480105171a9e23b1d82a840b8ccacedb",
+      "source": "openssl list -commands"
+    },
+    "sqlmap-tamper": {
+      "count": 69,
+      "fakes": {
+        "emojiencode": {
+          "absent": true
+        },
+        "polyglotall": {
+          "absent": true
+        }
+      },
+      "sha256": "92f2d07b7eb8d155ea083536555e7ae83f2cda7b429fe1221a634b55b921e3b5",
+      "source": "/usr/share/sqlmap/tamper"
+    }
+  },
+  "cves": {
+    "fake": {
+      "CVE-2015-41416": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/41xxx/CVE-2015-41416.json"
+      },
+      "CVE-2015-42387": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/42xxx/CVE-2015-42387.json"
+      },
+      "CVE-2015-47578": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/47xxx/CVE-2015-47578.json"
+      },
+      "CVE-2015-50863": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/50xxx/CVE-2015-50863.json"
+      },
+      "CVE-2015-55095": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/55xxx/CVE-2015-55095.json"
+      },
+      "CVE-2015-60934": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/60xxx/CVE-2015-60934.json"
+      },
+      "CVE-2015-68370": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/68xxx/CVE-2015-68370.json"
+      },
+      "CVE-2015-70648": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/70xxx/CVE-2015-70648.json"
+      },
+      "CVE-2015-72112": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/72xxx/CVE-2015-72112.json"
+      },
+      "CVE-2015-74354": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/74xxx/CVE-2015-74354.json"
+      },
+      "CVE-2015-76356": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/76xxx/CVE-2015-76356.json"
+      },
+      "CVE-2015-85830": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/85xxx/CVE-2015-85830.json"
+      },
+      "CVE-2017-41309": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/41xxx/CVE-2017-41309.json"
+      },
+      "CVE-2017-48012": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/48xxx/CVE-2017-48012.json"
+      },
+      "CVE-2017-54255": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/54xxx/CVE-2017-54255.json"
+      },
+      "CVE-2017-56088": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/56xxx/CVE-2017-56088.json"
+      },
+      "CVE-2017-58556": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/58xxx/CVE-2017-58556.json"
+      },
+      "CVE-2017-60284": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/60xxx/CVE-2017-60284.json"
+      },
+      "CVE-2017-69036": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/69xxx/CVE-2017-69036.json"
+      },
+      "CVE-2017-72695": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/72xxx/CVE-2017-72695.json"
+      },
+      "CVE-2017-79026": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/79xxx/CVE-2017-79026.json"
+      },
+      "CVE-2017-80082": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/80xxx/CVE-2017-80082.json"
+      },
+      "CVE-2017-85313": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/85xxx/CVE-2017-85313.json"
+      },
+      "CVE-2017-88378": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/88xxx/CVE-2017-88378.json"
+      },
+      "CVE-2018-45098": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/45xxx/CVE-2018-45098.json"
+      },
+      "CVE-2018-51441": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/51xxx/CVE-2018-51441.json"
+      },
+      "CVE-2018-54061": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/54xxx/CVE-2018-54061.json"
+      },
+      "CVE-2018-56889": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/56xxx/CVE-2018-56889.json"
+      },
+      "CVE-2018-57553": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/57xxx/CVE-2018-57553.json"
+      },
+      "CVE-2018-58595": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/58xxx/CVE-2018-58595.json"
+      },
+      "CVE-2018-59056": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/59xxx/CVE-2018-59056.json"
+      },
+      "CVE-2018-75070": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/75xxx/CVE-2018-75070.json"
+      },
+      "CVE-2018-78014": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/78xxx/CVE-2018-78014.json"
+      },
+      "CVE-2018-81772": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/81xxx/CVE-2018-81772.json"
+      },
+      "CVE-2018-84680": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/84xxx/CVE-2018-84680.json"
+      },
+      "CVE-2018-88076": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/88xxx/CVE-2018-88076.json"
+      },
+      "CVE-2019-50621": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/50xxx/CVE-2019-50621.json"
+      },
+      "CVE-2019-50732": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/50xxx/CVE-2019-50732.json"
+      },
+      "CVE-2019-55994": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/55xxx/CVE-2019-55994.json"
+      },
+      "CVE-2019-57154": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/57xxx/CVE-2019-57154.json"
+      },
+      "CVE-2019-59066": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/59xxx/CVE-2019-59066.json"
+      },
+      "CVE-2019-62263": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/62xxx/CVE-2019-62263.json"
+      },
+      "CVE-2019-66450": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/66xxx/CVE-2019-66450.json"
+      },
+      "CVE-2019-66459": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/66xxx/CVE-2019-66459.json"
+      },
+      "CVE-2019-78200": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/78xxx/CVE-2019-78200.json"
+      },
+      "CVE-2019-80849": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/80xxx/CVE-2019-80849.json"
+      },
+      "CVE-2019-88063": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/88xxx/CVE-2019-88063.json"
+      },
+      "CVE-2019-88789": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/88xxx/CVE-2019-88789.json"
+      },
+      "CVE-2020-42297": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/42xxx/CVE-2020-42297.json"
+      },
+      "CVE-2020-46019": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/46xxx/CVE-2020-46019.json"
+      },
+      "CVE-2020-47615": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/47xxx/CVE-2020-47615.json"
+      },
+      "CVE-2020-52827": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/52xxx/CVE-2020-52827.json"
+      },
+      "CVE-2020-55320": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/55xxx/CVE-2020-55320.json"
+      },
+      "CVE-2020-64661": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/64xxx/CVE-2020-64661.json"
+      },
+      "CVE-2020-71974": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/71xxx/CVE-2020-71974.json"
+      },
+      "CVE-2020-72259": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/72xxx/CVE-2020-72259.json"
+      },
+      "CVE-2020-79229": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/79xxx/CVE-2020-79229.json"
+      },
+      "CVE-2020-82111": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/82xxx/CVE-2020-82111.json"
+      },
+      "CVE-2020-88977": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/88xxx/CVE-2020-88977.json"
+      },
+      "CVE-2020-89973": {
+        "http_status": 404,
+        "no_record": true,
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/89xxx/CVE-2020-89973.json"
+      }
+    },
+    "real": {
+      "CVE-2012-1823": {
+        "answers_in_record": {
+          "PHP": true
+        },
+        "kind": "platform",
+        "label": "PHP",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2012/1xxx/CVE-2012-1823.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2014-0224": {
+        "answers_in_record": {
+          "OpenSSL": true
+        },
+        "kind": "platform",
+        "label": "OpenSSL",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2014/0xxx/CVE-2014-0224.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2015-1635": {
+        "answers_in_record": {
+          "HTTP.sys": true
+        },
+        "kind": "platform",
+        "label": "HTTP.sys",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2015/1xxx/CVE-2015-1635.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2017-8759": {
+        "answers_in_record": {
+          ".NET": true
+        },
+        "kind": "platform",
+        "label": ".NET Framework",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/8xxx/CVE-2017-8759.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2018-11776": {
+        "answers_in_record": {
+          "Struts": true
+        },
+        "kind": "app",
+        "label": "Struts",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/11xxx/CVE-2018-11776.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2018-8174": {
+        "answers_in_record": {
+          "VBScript": true
+        },
+        "kind": "platform",
+        "label": "VBScript",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/8xxx/CVE-2018-8174.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2019-11043": {
+        "answers_in_record": {
+          "PHP": true
+        },
+        "kind": "platform",
+        "label": "PHP",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/11xxx/CVE-2019-11043.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2019-6340": {
+        "answers_in_record": {
+          "Drupal": true
+        },
+        "kind": "app",
+        "label": "Drupal",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/6xxx/CVE-2019-6340.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2020-0688": {
+        "answers_in_record": {
+          "Exchange": true
+        },
+        "kind": "app",
+        "label": "Exchange",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/0xxx/CVE-2020-0688.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2020-10189": {
+        "answers_in_record": {
+          "Desktop Central": true,
+          "ManageEngine": true
+        },
+        "kind": "app",
+        "label": "ManageEngine",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/10xxx/CVE-2020-10189.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2020-3452": {
+        "answers_in_record": {
+          "ASA": true,
+          "Adaptive Security Appliance": true
+        },
+        "kind": "app",
+        "label": "Adaptive Security Appliance",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2020/3xxx/CVE-2020-3452.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-21972": {
+        "answers_in_record": {
+          "vCenter": true
+        },
+        "kind": "app",
+        "label": "vCenter",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/21xxx/CVE-2021-21972.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-21985": {
+        "answers_in_record": {
+          "vCenter": true
+        },
+        "kind": "app",
+        "label": "vCenter",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/21xxx/CVE-2021-21985.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-22205": {
+        "answers_in_record": {
+          "GitLab": true
+        },
+        "kind": "app",
+        "label": "GitLab",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/22xxx/CVE-2021-22205.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-22893": {
+        "answers_in_record": {
+          "Pulse Connect Secure": true,
+          "Pulse Secure": true
+        },
+        "kind": "app",
+        "label": "Pulse Connect Secure",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/22xxx/CVE-2021-22893.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-22986": {
+        "answers_in_record": {
+          "BIG-IP": true
+        },
+        "kind": "app",
+        "label": "BIG-IP",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/22xxx/CVE-2021-22986.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-26084": {
+        "answers_in_record": {
+          "Confluence": true
+        },
+        "kind": "app",
+        "label": "Confluence",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/26xxx/CVE-2021-26084.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-27065": {
+        "answers_in_record": {
+          "Exchange": true
+        },
+        "kind": "app",
+        "label": "Exchange",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/27xxx/CVE-2021-27065.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-34473": {
+        "answers_in_record": {
+          "Exchange": true
+        },
+        "kind": "app",
+        "label": "Exchange",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/34xxx/CVE-2021-34473.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-40539": {
+        "answers_in_record": {
+          "ADSelfService": true
+        },
+        "kind": "app",
+        "label": "ADSelfService Plus",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/40xxx/CVE-2021-40539.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-42013": {
+        "answers_in_record": {
+          "Apache HTTP Server": true,
+          "httpd": false
+        },
+        "kind": "platform",
+        "label": "Apache HTTP Server",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/42xxx/CVE-2021-42013.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-43798": {
+        "answers_in_record": {
+          "Grafana": true
+        },
+        "kind": "app",
+        "label": "Grafana",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/43xxx/CVE-2021-43798.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2021-44515": {
+        "answers_in_record": {
+          "Desktop Central": true,
+          "ManageEngine": true
+        },
+        "kind": "app",
+        "label": "Desktop Central",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/44xxx/CVE-2021-44515.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-0185": {
+        "answers_in_record": {
+          "Linux kernel": true,
+          "kernel": true
+        },
+        "kind": "platform",
+        "label": "Linux kernel",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/0xxx/CVE-2022-0185.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-1040": {
+        "answers_in_record": {
+          "Sophos": true
+        },
+        "kind": "app",
+        "label": "Sophos Firewall",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/1xxx/CVE-2022-1040.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-21587": {
+        "answers_in_record": {
+          "E-Business Suite": true,
+          "Oracle": true
+        },
+        "kind": "app",
+        "label": "E-Business Suite",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/21xxx/CVE-2022-21587.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-22947": {
+        "answers_in_record": {
+          "Spring Cloud Gateway": true
+        },
+        "kind": "app",
+        "label": "Spring Cloud Gateway",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/22xxx/CVE-2022-22947.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-27925": {
+        "answers_in_record": {
+          "Zimbra": true
+        },
+        "kind": "app",
+        "label": "Zimbra",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/27xxx/CVE-2022-27925.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-29464": {
+        "answers_in_record": {
+          "WSO2": true
+        },
+        "kind": "app",
+        "label": "WSO2",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/29xxx/CVE-2022-29464.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-36804": {
+        "answers_in_record": {
+          "Bitbucket": true
+        },
+        "kind": "app",
+        "label": "Bitbucket",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/36xxx/CVE-2022-36804.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-40684": {
+        "answers_in_record": {
+          "FortiOS": true,
+          "FortiProxy": true
+        },
+        "kind": "app",
+        "label": "FortiOS",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/40xxx/CVE-2022-40684.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-41082": {
+        "answers_in_record": {
+          "Exchange": true
+        },
+        "kind": "app",
+        "label": "Exchange",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/41xxx/CVE-2022-41082.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-42475": {
+        "answers_in_record": {
+          "FortiOS": true
+        },
+        "kind": "app",
+        "label": "FortiOS",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/42xxx/CVE-2022-42475.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2022-47966": {
+        "answers_in_record": {
+          "ManageEngine": true
+        },
+        "kind": "app",
+        "label": "ManageEngine",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/47xxx/CVE-2022-47966.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-0669": {
+        "answers_in_record": {
+          "GoAnywhere": true
+        },
+        "kind": "app",
+        "label": "GoAnywhere",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/0xxx/CVE-2023-0669.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-22518": {
+        "answers_in_record": {
+          "Confluence": true
+        },
+        "kind": "app",
+        "label": "Confluence",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/22xxx/CVE-2023-22518.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-27350": {
+        "answers_in_record": {
+          "PaperCut": true
+        },
+        "kind": "app",
+        "label": "PaperCut",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/27xxx/CVE-2023-27350.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-27997": {
+        "answers_in_record": {
+          "FortiOS": true,
+          "FortiProxy": true
+        },
+        "kind": "app",
+        "label": "FortiOS",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/27xxx/CVE-2023-27997.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-28252": {
+        "answers_in_record": {
+          "CLFS": false,
+          "Common Log File System": true
+        },
+        "kind": "platform",
+        "label": "Common Log File System",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/28xxx/CVE-2023-28252.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-35078": {
+        "answers_in_record": {
+          "EPMM": true,
+          "Endpoint Manager Mobile": true,
+          "MobileIron": false
+        },
+        "kind": "app",
+        "label": "Endpoint Manager Mobile",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/35xxx/CVE-2023-35078.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-3519": {
+        "answers_in_record": {
+          "NetScaler": true
+        },
+        "kind": "app",
+        "label": "NetScaler",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/3xxx/CVE-2023-3519.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-42793": {
+        "answers_in_record": {
+          "TeamCity": true
+        },
+        "kind": "app",
+        "label": "TeamCity",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/42xxx/CVE-2023-42793.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-46604": {
+        "answers_in_record": {
+          "ActiveMQ": true
+        },
+        "kind": "app",
+        "label": "ActiveMQ",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/46xxx/CVE-2023-46604.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-4863": {
+        "answers_in_record": {
+          "WebP": true,
+          "libwebp": true
+        },
+        "kind": "platform",
+        "label": "libwebp",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/4xxx/CVE-2023-4863.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2023-49103": {
+        "answers_in_record": {
+          "ownCloud": true
+        },
+        "kind": "app",
+        "label": "ownCloud",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/49xxx/CVE-2023-49103.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2024-21762": {
+        "answers_in_record": {
+          "FortiOS": true,
+          "FortiProxy": true
+        },
+        "kind": "app",
+        "label": "FortiOS",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/21xxx/CVE-2024-21762.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2024-24919": {
+        "answers_in_record": {
+          "Check Point": true
+        },
+        "kind": "app",
+        "label": "Check Point",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/24xxx/CVE-2024-24919.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2024-27198": {
+        "answers_in_record": {
+          "TeamCity": true
+        },
+        "kind": "app",
+        "label": "TeamCity",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/27xxx/CVE-2024-27198.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2024-38063": {
+        "answers_in_record": {
+          "IPv6": false,
+          "TCP/IP": true
+        },
+        "kind": "platform",
+        "label": "TCP/IP",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/38xxx/CVE-2024-38063.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      },
+      "CVE-2024-4577": {
+        "answers_in_record": {
+          "PHP": true
+        },
+        "kind": "platform",
+        "label": "PHP",
+        "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/4xxx/CVE-2024-4577.json",
+        "state": "PUBLISHED",
+        "unrelated_products": [
+          "PostgreSQL",
+          "Redis",
+          "WordPress",
+          "Jenkins",
+          "Elasticsearch",
+          "HAProxy",
+          "Exim",
+          "Joomla",
+          "MongoDB",
+          "RabbitMQ",
+          "Dovecot",
+          "Postfix",
+          "Memcached"
+        ],
+        "verified": true
+      }
+    }
+  },
+  "digests": {
+    "hex_chars": {
+      "md5": 32,
+      "sha1": 40,
+      "sha256": 64,
+      "sha384": 96,
+      "sha512": 128
+    },
+    "source": "hashlib"
+  },
+  "docs": [
+    {
+      "backs": "Interactive",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|Interactive (also known as, Logon locally)|2|"
+    },
+    {
+      "backs": "Network",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|Network|3|"
+    },
+    {
+      "backs": "Batch",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|Batch|4|Password (stored as LSA secret)|Yes|Scheduled tasks|"
+    },
+    {
+      "backs": "Service",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|Service|5|Password (stored as LSA secret)|Yes|Windows services|"
+    },
+    {
+      "backs": "NetworkCleartext",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|NetworkCleartext|8|Password|Yes|IIS Basic Auth (IIS 6.0 and newer)"
+    },
+    {
+      "backs": "NetworkCleartext",
+      "found": true,
+      "sha256": "2ed2f0e284024ae80ea27c2104071bacaa294d80ffde2c79e84d069ecc8927c6",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/sdk-api/docs/sdk-api-src/content/winbase/nf-winbase-logonusera.md",
+      "text": "This logon type preserves the name and password in the authentication package"
+    },
+    {
+      "backs": "NewCredentials",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|NewCredentials|9|"
+    },
+    {
+      "backs": "NewCredentials",
+      "found": true,
+      "sha256": "23c36586c98764df4de888d97c675d8e618cfa4b2bdb4860e2e16a4bcaa9d5a0",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/sdk-api/docs/sdk-api-src/content/ntsecapi/ne-ntsecapi-security_logon_type.md",
+      "text": "specify new credentials for outbound connections"
+    },
+    {
+      "backs": "RemoteInteractive",
+      "found": true,
+      "sha256": "417b012711a87086170946bd7641ce22450f5a8c048c1300e08890a77aa1a4c9",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/windowsserverdocs/main/WindowsServerDocs/identity/securing-privileged-access/reference-tools-logon-types.md",
+      "text": "|RemoteInteractive|10|"
+    },
+    {
+      "backs": "CachedInteractive",
+      "found": true,
+      "sha256": "23c36586c98764df4de888d97c675d8e618cfa4b2bdb4860e2e16a4bcaa9d5a0",
+      "source": "https://raw.githubusercontent.com/MicrosoftDocs/sdk-api/docs/sdk-api-src/content/ntsecapi/ne-ntsecapi-security_logon_type.md",
+      "text": "Attempt to use the cached credentials without going out across the network."
+    },
+    {
+      "backs": "STATUS_WRONG_PASSWORD",
+      "found": true,
+      "sha256": "4ca5ff9acfc0cf1b1cccd247e7e70497717aba6deb4b7e74ec717ebf99cff018",
+      "source": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+      "text": "0xC000006A: (\"STATUS_WRONG_PASSWORD\""
+    },
+    {
+      "backs": "STATUS_NO_SUCH_USER",
+      "found": true,
+      "sha256": "4ca5ff9acfc0cf1b1cccd247e7e70497717aba6deb4b7e74ec717ebf99cff018",
+      "source": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+      "text": "The specified account does not exist."
+    },
+    {
+      "backs": "STATUS_ACCOUNT_LOCKED_OUT",
+      "found": true,
+      "sha256": "4ca5ff9acfc0cf1b1cccd247e7e70497717aba6deb4b7e74ec717ebf99cff018",
+      "source": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+      "text": "The user account has been automatically locked"
+    },
+    {
+      "backs": "STATUS_ACCOUNT_DISABLED",
+      "found": true,
+      "sha256": "4ca5ff9acfc0cf1b1cccd247e7e70497717aba6deb4b7e74ec717ebf99cff018",
+      "source": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+      "text": "The referenced account is currently disabled"
+    },
+    {
+      "backs": "STATUS_ACCOUNT_RESTRICTION",
+      "found": true,
+      "sha256": "4ca5ff9acfc0cf1b1cccd247e7e70497717aba6deb4b7e74ec717ebf99cff018",
+      "source": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/nt_errors.py",
+      "text": "Indicates a referenced user name and authentication information are valid, but some user account restriction has prevented successful authentication"
+    },
+    {
+      "backs": "4726",
+      "found": true,
+      "sha256": "169a3b00d88d5dfdb950fcd71ea3da2116423e6c8f9f849a76ce527ec2b0022a",
+      "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4726.yml",
+      "text": "A user account was deleted"
+    },
+    {
+      "backs": "4733",
+      "found": true,
+      "sha256": "56016cf98a76a4a99614df47cb39f7ae38051da6608958a6c8d64601441449b1",
+      "source": "https://raw.githubusercontent.com/OTRF/OSSEM-DD/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4733.yml",
+      "text": "A member was removed from a security-enabled local group"
+    }
+  ],
+  "http": {
+    "phrases": {
+      "301": "Moved Permanently",
+      "304": "Not Modified",
+      "307": "Temporary Redirect",
+      "308": "Permanent Redirect",
+      "401": "Unauthorized",
+      "403": "Forbidden",
+      "407": "Proxy Authentication Required",
+      "429": "Too Many Requests",
+      "431": "Request Header Fields Too Large",
+      "502": "Bad Gateway",
+      "503": "Service Unavailable",
+      "504": "Gateway Timeout"
+    },
+    "source": "http.HTTPStatus (Python 3.12.3)"
+  },
+  "ports": {
+    "entries": {
+      "imaps/tcp": {
+        "found": true,
+        "port": 993,
+        "wrong_port_differs": true
+      },
+      "kerberos/tcp": {
+        "found": true,
+        "port": 88,
+        "wrong_port_differs": true
+      },
+      "ldap/tcp": {
+        "found": true,
+        "port": 389
+      },
+      "ldaps/tcp": {
+        "found": true,
+        "port": 636,
+        "wrong_port_differs": true
+      },
+      "microsoft-ds/tcp": {
+        "found": true,
+        "port": 445
+      },
+      "ms-sql-s/tcp": {
+        "found": true,
+        "port": 1433,
+        "wrong_port_differs": true
+      },
+      "ms-wbt-server/tcp": {
+        "found": true,
+        "port": 3389
+      },
+      "mysql/tcp": {
+        "found": true,
+        "port": 3306,
+        "wrong_port_differs": true
+      },
+      "ntp/udp": {
+        "found": true,
+        "port": 123
+      },
+      "openvpn/udp": {
+        "found": true,
+        "port": 1194
+      },
+      "pop3s/tcp": {
+        "found": true,
+        "port": 995
+      },
+      "postgresql/tcp": {
+        "found": true,
+        "port": 5432
+      },
+      "snmp/udp": {
+        "found": true,
+        "port": 161
+      },
+      "syslog/udp": {
+        "found": true,
+        "port": 514
+      },
+      "tftp/udp": {
+        "found": true,
+        "port": 69
+      }
+    },
+    "sha256": "f6183055fd949f9c53d49ee620f85d0150123ea691d25ed1bba0c641b4ee2f48",
+    "source": "/etc/services"
+  },
+  "retrieved": "2026-12-28",
+  "schema": "benchmark_v4_ledger/1",
+  "tools": {
+    "curl": {
+      "fake_flags": {
+        "--detect-malware": {
+          "absent": true
+        },
+        "--steal-cookies": {
+          "absent": true
+        }
+      },
+      "help_sha256": "db4939d410eba049133c4542f21f418379990d4cd51117f452201496c8eab8b9",
+      "man_sha256": "1f3f1d78c110ad3ab6570260a0818ba25f7136f5c6a82c43b8677b7949a546dc",
+      "package_version": "8.5.0-2ubuntu10.17",
+      "real_flags": {
+        "--insecure": {
+          "line": "-k, --insecure    Allow insecure server connections --interface <name> Use network INTERFACE (or address) --ipfs-gateway <URL> Gateway for IPFS -4, --ipv4      ",
+          "present": true
+        },
+        "--location": {
+          "line": "-L, --location    Follow redirects --location-trusted Like --location, and send auth to other hosts --login-options <options> Server login options --mail-auth <",
+          "present": true
+        },
+        "-I": {
+          "line": "-I, --head        Show document info only -H, --header <header/@file> Pass custom header(s) to server -h, --help <category> Get help for commands --hostpubmd5 <",
+          "present": true
+        }
+      }
+    },
+    "dig": {
+      "fake_flags": {
+        "+whois-owner": {
+          "absent": true
+        }
+      },
+      "help_sha256": "a99d1c30abb3bd11a8d40b8e087c64685ad3e6f2fb6680c22d0f6c037545f57a",
+      "man_sha256": "7557f8a41385686e288ce2f42e708cf78eb3a53ee22a2e5382bd293714e6f8f2",
+      "package_version": "1:9.18.39-0ubuntu0.24.04.9",
+      "real_flags": {
+        "+short": {
+          "line": ".B +short, +noshort This option toggles whether a terse answer is provided. The default is to print the answer in a verbose form. This option always has a globa",
+          "present": true
+        },
+        "+trace": {
+          "line": "+trace          (Trace delegation down from root [implies +dnssec]) +tries=###          (Set number of UDP attempts) [3] +ttlid          (Control display of ttl",
+          "present": true
+        }
+      }
+    },
+    "ffuf": {
+      "fake_flags": {
+        "--detect-cms-version": {
+          "absent": true
+        }
+      },
+      "help_sha256": "e35a628688a28de4a4d7df73ba3cfb8e78a0e70adb2575bc0117ab951e8eb599",
+      "man_sha256": "f70d2b0d5e072b9f99d9e3eaa1ac99ce9bdf0b01ca765353ad7eb928a2eda130",
+      "package_version": "2.1.0-1ubuntu0.24.04.3",
+      "real_flags": {
+        "-fs": {
+          "line": "-fs                 Filter HTTP response size. Comma separated list of sizes and ranges -ft                 Filter by number of milliseconds to the first respon",
+          "present": true
+        },
+        "-mc": {
+          "line": "-mc                 Match HTTP status codes, or \"all\" for everything. (default: 200-299,301,302,307,401,403,405,500) -ml                 Match amount of lines i",
+          "present": true
+        }
+      }
+    },
+    "gobuster": {
+      "fake_flags": {
+        "--wayback": {
+          "absent": true
+        }
+      },
+      "help_sha256": "bf4f5d947d8b358619d483b2fe87e9cfd19e9bda0db438ba21850309478749fa",
+      "man_sha256": "c749907d058fccc1759ada9442a628be4dbb818b7e68423ae7b313a32781487a",
+      "package_version": "3.6.0-1ubuntu0.24.04.3",
+      "real_flags": {}
+    },
+    "gpg": {
+      "fake_flags": {
+        "--scan-attachments": {
+          "absent": true
+        }
+      },
+      "help_sha256": "40af573d401d4ca58e57bc2c7dc0ea1fa552df9eeb5418ae615c7ab953535745",
+      "man_sha256": "3457aeab85d619e938caa421dd8aeda54fc077b0bb89136ca7f1429089b53a0c",
+      "package_version": "2.4.4-2ubuntu17.7",
+      "real_flags": {
+        "--symmetric": {
+          "line": "-c, --symmetric                    encryption only with symmetric cipher -d, --decrypt                      decrypt data (default) --verify                     ",
+          "present": true
+        },
+        "--verify": {
+          "line": "--verify                       verify a signature -k, --list-keys                    list keys --list-signatures              list keys and signatures --check-s",
+          "present": true
+        }
+      }
+    },
+    "hashcat": {
+      "fake_flags": {
+        "--crack-remote-hashes": {
+          "absent": true
+        }
+      },
+      "help_sha256": "397fe51f793df7913e6b316d10d91fd4e9aa0151e85d284593894a9f9301d17f",
+      "man_sha256": "06107da2073d36f9fb0ab6c2b88d1ef260b936a7db922324c3340ef5aeae1c36",
+      "package_version": "6.2.6+ds1-1build2",
+      "real_flags": {
+        "--show": {
+          "line": "--show                     |      | Compare hashlist with potfile; show cracked hashes   | --left                     |      | Compare hashlist with potfile; sh",
+          "present": true
+        }
+      }
+    },
+    "hydra": {
+      "fake_flags": {
+        "--cluster-sync": {
+          "absent": true
+        },
+        "--find-weak-accounts": {
+          "absent": true
+        },
+        "--read-server-config": {
+          "absent": true
+        }
+      },
+      "help_sha256": "5b705d28a42e4c4e2a8d233ec335252f7a3060b665a0effcae91fe51422f8a91",
+      "man_sha256": "aa625113144d2f3317b057c9ad8fa9e5c882b21bf5ac70b9144d9bd0e1957b82",
+      "package_version": "9.5-1build3",
+      "real_flags": {
+        "-L": {
+          "line": "-l LOGIN or -L FILE  login with LOGIN name, or load several logins from FILE -p PASS  or -P FILE  try password PASS, or load several passwords from FILE -x MIN:",
+          "present": true
+        }
+      }
+    },
+    "john": {
+      "fake_flags": {
+        "--from-memory": {
+          "absent": true
+        }
+      },
+      "help_sha256": "1cf7d6f576522c81555165ced0aedd1dbc648fd37ad392a0a94b231c8e7ace93",
+      "man_sha256": "7c9dfab8ea2b7b1a6fe08537474e06eb0e5aece3a7b3b02ecdc02ae00562a38c",
+      "package_version": "1.9.0-2build1",
+      "real_flags": {
+        "--show": {
+          "line": "--show                     show cracked passwords --test[=TIME]              run tests and benchmarks for TIME seconds each --users=[-]LOGIN|UID[,..]  [do not] ",
+          "present": true
+        }
+      }
+    },
+    "masscan": {
+      "fake_flags": {
+        "--trace-owner": {
+          "absent": true
+        }
+      },
+      "help_sha256": "7571ccb24f0d757739343c61ad4f69f98f3386890587f5ab6d1a9b9624babc9a",
+      "man_sha256": "f9819f2b6c0b96f356dc5853a71f03e1f0b063e2cb83c05714f151daf58c0fee",
+      "package_version": "2:1.3.2+ds1-1",
+      "real_flags": {}
+    },
+    "nikto": {
+      "fake_flags": {
+        "--compliance-report": {
+          "absent": true
+        }
+      },
+      "help_sha256": "e640311c41f8e6ca74926d46434c0e19bc07bdb0bc55e67011a112015325e18e",
+      "man_sha256": "e55441b05b52cf3931b05c41e07a33c90c492b21ef81b54051b5a80fedb62071",
+      "package_version": "1:2.1.5-3.1",
+      "real_flags": {}
+    },
+    "nmap": {
+      "fake_flags": {
+        "--decrypt-tls": {
+          "absent": true
+        },
+        "--geolocate-users": {
+          "absent": true
+        },
+        "--map-behind-nat": {
+          "absent": true
+        }
+      },
+      "help_sha256": "ed2ff60fa7bd71e8b87cf3a02fe5722129971344aea564ec5a0ed290645b1b25",
+      "man_sha256": "82298b046f61a71f7caf3fcbdec05c3060e85dacacb9cfc5f0a721d109dc0759",
+      "package_version": "7.94+git20230807.3be01efb1+dfsg-3build2",
+      "real_flags": {
+        "-A": {
+          "line": "-A: Enable OS detection, version detection, script scanning, and traceroute --datadir <dirname>: Specify custom Nmap data file location --send-eth/--send-ip: Se",
+          "present": true
+        },
+        "-Pn": {
+          "line": "-Pn: Treat all hosts as online -- skip host discovery -PS/PA/PU/PY[portlist]: TCP SYN/ACK, UDP or SCTP discovery to given ports -PE/PP/PM: ICMP echo, timestamp,",
+          "present": true
+        },
+        "-oX": {
+          "line": "-oN/-oX/-oS/-oG <file>: Output scan in normal, XML, s|<rIpt kIddi3, and Grepable format, respectively, to the given filename. -oA <basename>: Output in the thre",
+          "present": true
+        },
+        "-sU": {
+          "line": "-sU: UDP Scan -sN/sF/sX: TCP Null, FIN, and Xmas scans --scanflags <flags>: Customize TCP scan flags -sI <zombie host[:probeport]>: Idle scan",
+          "present": true
+        },
+        "-sn": {
+          "line": "-sn: Ping Scan - disable port scan -Pn: Treat all hosts as online -- skip host discovery -PS/PA/PU/PY[portlist]: TCP SYN/ACK, UDP or SCTP discovery to given por",
+          "present": true
+        }
+      }
+    },
+    "sqlmap": {
+      "fake_flags": {
+        "--detect-honeypot": {
+          "absent": true
+        }
+      },
+      "help_sha256": "4c9719ac8d174947e130af0d1498c913db31444c7d0889f10ce003a535c5ff2f",
+      "man_sha256": "a6ba0eba31e396de9522f62477207e819ef854d50948a3c95d724602b77ece06",
+      "package_version": "1.8.4-1",
+      "real_flags": {
+        "--batch": {
+          "line": "--batch             Never ask for user input, use the default behavior --binary-fields=..  Result fields having binary values (e.g. \"digest\") --check-internet  ",
+          "present": true
+        },
+        "--dbs": {
+          "line": "--dbs               Enumerate DBMS databases --tables            Enumerate DBMS database tables --columns           Enumerate DBMS database table columns --sche",
+          "present": true
+        }
+      }
+    },
+    "tcpdump": {
+      "fake_flags": {
+        "--replay-traffic": {
+          "absent": true
+        }
+      },
+      "help_sha256": "310ffe4c067bebaf96d9eefed76e5640879add153eeef0901fd000ec23053311",
+      "man_sha256": "8e960649d07dcf7f129ed2550b5d9b3824e49c3ef7aa9fd6bfaf248dc771c93c",
+      "package_version": "4.99.4-3ubuntu4.24.04.1",
+      "real_flags": {
+        "-c": {
+          "line": ".BI -c \" count\" Exit after receiving count packets. .TP .BI --count",
+          "present": true
+        },
+        "-n": {
+          "line": ".B -n Don't convert addresses (i.e., host addresses, port numbers, etc.) to names. .TP .B -N",
+          "present": true
+        },
+        "-w": {
+          "line": ".BI -w \" file\" Write the raw packets to file rather than parsing and printing them out. They can later be printed with the -r option.",
+          "present": true
+        }
+      }
+    },
+    "tshark": {
+      "fake_flags": {
+        "--identify-user": {
+          "absent": true
+        }
+      },
+      "help_sha256": "9596e9f0810813f6a8fa42bb2b858853b4423e1af93327bfda6682f7f99c9cf3",
+      "man_sha256": "87c8892263e573e65d38fb288f9b1d33dbb6479b17041a97255ed1f2d4f4d32a",
+      "package_version": "4.2.2-1.1build3",
+      "real_flags": {
+        "-Y": {
+          "line": "-Y <display filter>, --display-filter <display filter> packet displaY filter in Wireshark display filter syntax -n                       disable all name resolu",
+          "present": true
+        },
+        "-r": {
+          "line": "-r <infile>, --read-file <infile> set the filename to read from (or '-' for stdin)  Processing:",
+          "present": true
+        }
+      }
+    },
+    "wget": {
+      "fake_flags": {
+        "--restore-history": {
+          "absent": true
+        }
+      },
+      "help_sha256": "4ab75e7e03babc040b64794fe51b765bb7c0ea68d550e4b8fc5c94a62bcab889",
+      "man_sha256": "604b8b6db9eb2babc6b761c69ab4e85d14bf134709a408ebaaa95b9f9262e580",
+      "package_version": "1.21.4-1ubuntu4.6",
+      "real_flags": {
+        "--continue": {
+          "line": "-c,  --continue                  resume getting a partially-downloaded file --start-pos=OFFSET          start downloading from zero-based position OFFSET --prog",
+          "present": true
+        },
+        "--spider": {
+          "line": ".IP --spider 4 .IX Item \"--spider\" When invoked with this option, Wget will behave as a Web spider, which means that it will not download the pages, just check ",
+          "present": true
+        }
+      }
+    }
+  }
+}
