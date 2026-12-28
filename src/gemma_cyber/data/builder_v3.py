@@ -49,6 +49,7 @@ from gemma_cyber.data import (
     evidence_scenarios,
     fundamentals_scenarios,
     log_scenarios,
+    network_scenarios,
     web_scenarios,
     windows_scenarios,
 )
@@ -203,6 +204,14 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-win-smb-signing": "SMB signing stops relay = v2 TEST win-0102 / win-0103",
     "train-win-applocker-wdac": "application control = v2 TEST win-0105",
     "train-win-laps": "LAPS = v2 dev win-0106",
+    # network rows that teach a benchmark item's answer
+    "train-net-arp-spoofing": "ARP spoofing and its mitigation = v2 TEST net-0103",
+    "train-net-segmentation-vlan": "segmentation limits lateral movement = v2 TEST net-0106",
+    "train-net-tcp-handshake": "half-open handshake = SYN-scan stealth, v2 TEST net-0105 / "
+                               "v1 net-0002",
+    "train-net-kerberos-flow": "service ticket encrypted with the service key = v1 win-0001, "
+                               "v3 dev v3-proto-kerb-tgs (Kerberoasting)",
+    "train-net-tls13-handshake": "(EC)DHE makes forward secrecy mandatory = v3 dev v3-proto-pfs",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -955,6 +964,15 @@ def _windows_family_v3(c: _Collector) -> None:
               tags=["windows_security", case.kind, case.sub])
 
 
+def _network_family_v3(c: _Collector) -> None:
+    """Firewall verdicts, packet decoding and DNS behaviour observed with real kernels and
+    tools (see `network_scenarios` and data/knowledge/network_ledger.json)."""
+    for case in network_scenarios.generate(network_scenarios.load_network_ledger()):
+        c.add(case.id, SYS_FUND, case.prompt, case.answer, task_type="network",
+              difficulty=case.difficulty, domain="general",
+              tags=["network", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -1004,6 +1022,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _fundamentals_family_v3(c)
     _web_family_v3(c)
     _windows_family_v3(c)
+    _network_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 

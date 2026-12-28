@@ -1,11 +1,11 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,363 rows (1,225 new, 138 reused from
+> **Status: work in progress, not train-ready.** 1,408 rows (1,275 new, 133 reused from
 > v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
 > (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70), insufficient-evidence
 > (66 / 65), active-directory (62 / 60), cryptography (60 / 60), fundamentals (60 / 60),
-> web-security (54 / 54) and Windows-security (60 / 54) families are at target; every other
-> family is below target.
+> web-security (54 / 54), Windows-security (60 / 54) and network (55 / 54) families are at
+> target; every other family is below target.
 > `data/training/sft_v0.3.report.json` says
 > `"ready_for_training": false` until every family reaches its target. Do not train
 > exp-003 on this file yet.
@@ -27,7 +27,7 @@ pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucinat
        tests/test_log_family_v3.py tests/test_ctf_family_v3.py tests/test_evidence_family_v3.py \
        tests/test_ad_family_v3.py tests/test_crypto_family_v3.py \
        tests/test_fundamentals_family_v3.py tests/test_web_family_v3.py \
-       tests/test_windows_family_v3.py
+       tests/test_windows_family_v3.py tests/test_network_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -75,6 +75,10 @@ The Windows-security family reads `data/knowledge/windows_ledger.json`; rebuild 
 `python scripts/build_windows_ledger.py --pwsh PATH` (needs raw.githubusercontent.com,
 Samba's Python bindings — `apt install python3-samba` — and PowerShell 7). Rebuilding leaves
 the dataset unchanged.
+
+The network family reads `data/knowledge/network_ledger.json`; rebuild it as root with
+`python scripts/build_network_ledger.py` (iproute2, nftables, iptables, tcpdump, socat,
+tshark, BIND 9 and dig; no internet). Rebuilding leaves the dataset unchanged.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -382,6 +386,45 @@ has its own access evaluator, SDDL token table, mask decomposition and icacls sc
 requires them to agree with both the answer and the recorded evidence; eight deliberate
 corruptions — three in the Samba/PowerShell records — each make it fail.
 
+### 2.10 The network family
+
+50 new rows (`src/gemma_cyber/data/network_scenarios.py`), plus 5 v0.2 rows (recursive DNS,
+IPsec vs TLS VPNs, stateful vs stateless filtering, NAT, 802.1X); 5 v0.2 rows taught benchmark
+answers and are excluded (§3.5). The benchmark asks port-to-service recall, nmap options and
+SYN scans, DNS tunnelling, ARP spoofing, beaconing and segmentation, so the new rows teach
+**how firewalls, packets and DNS actually behave**, and a real kernel or tool decides every
+answer (`scripts/build_network_ledger.py`, 61/61 checks):
+
+* **Firewall verdicts** — the scenario's nftables or iptables rules are loaded into a Linux
+  network namespace (kernel 6.18, nftables 1.0.9, iptables 1.8.10); a client in a second
+  namespace connects across a veth pair and records exactly what `connect()`, `recv()` or an
+  ICMP echo returned. A capture on the server's interface and the rule counters show what
+  crossed the wire.
+* **Packet decoding** — packets built byte by byte (so the dataset is reproducible) and
+  dissected by Wireshark 4.2's `tshark` with checksum validation on; the answers quote
+  tshark's fields.
+* **DNS** — BIND 9.18 serving invented zones in a namespace, queried with `dig` 9.18.
+
+The lab is deterministic: rebuilding the ledger twice left the dataset byte-identical (record
+order inside an RRset, which BIND may rotate, is sorted). Building it exposed two lab bugs —
+a UDP listener that wasn't bound yet, and a readiness check that took dig's error text for
+an answer — both caught by the expectation checks before any row used the data.
+
+| Skill (rows) | Cases |
+|---|---|
+| Firewall verdicts (24) | `drop` → timeout (3 SYNs counted: the kernel's retransmissions, seen by the capture before the firewall); `reject` and `reject with tcp reset` → "connection refused", indistinguishable from a closed port; ICMP host-unreachable and admin-prohibited → "No route to host" on a host that is up; first match wins (both orders, and iptables `-A` vs `-I`); default-drop policies; source CIDRs; return traffic blocked in the output chain vs `ct state established,related`; a client's own default-drop input breaking outbound connections; the forgotten `iif lo accept`; UDP closed / dropped / open / rejected; a blocked ping on a reachable host |
+| Packet decoding (13) | SYN, SYN/ACK, RST/ACK, FIN/ACK, PSH/ACK with payload length; ICMP port-unreachable, admin-prohibited and TTL-exceeded with the quoted original header; IPv4 fragments (offset in 8-byte units, ports only in the first fragment); a bad IPv4 checksum; IPv6; a DNS query; ECN setup |
+| DNS (13) | NXDOMAIN and the negative-caching TTL (min of SOA TTL and SOA minimum); NODATA vs NXDOMAIN; CNAME chains and a CNAME pointing outside the zone; wildcards, and why they don't cover a name that exists; AXFR allowed vs refused by source address; PTR; SRV; MX preference; truncation (`tc`) and the retry over TCP; REFUSED from an authoritative-only server |
+
+**Kept clear of the benchmarks** (`RESERVED`): a test bans nmap, scanning, half-open,
+stealth, ports 445/3389, SMB, RDP, tunnelling, exfiltration, TXT, entropy, base32, ARP,
+spoofing, beaconing, segmentation, lateral movement, Kerberos and forward secrecy. Closest
+prompt to any benchmark item: Jaccard 0.02; most similar answer pair: 0.52.
+`tests/test_network_family_v3.py` carries its own netfilter + socket model, struct-level
+packet parser and authoritative-DNS model and requires each to agree with both the answer
+and the recorded behaviour; nine deliberate corruptions — three in the kernel, tshark and
+BIND records, one an edited rule without a ledger rebuild — each make it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -535,6 +578,13 @@ privileged network logon), `train-win-lsa-protection` (Credential Guard, `win-01
 `train-win-smb-signing` (`win-0102`/`win-0103`, **test**), `train-win-applocker-wdac`
 (`win-0105`, **test**) and `train-win-laps` (`win-0106`).
 
+Five reused **network** rows taught benchmark answers: `train-net-arp-spoofing` (`net-0103`,
+**test**), `train-net-segmentation-vlan` (`net-0106`, **test**), `train-net-tcp-handshake`
+(the half-open handshake behind `net-0105`, **test**, and v1 `net-0002`),
+`train-net-kerberos-flow` (the service ticket encrypted with the service's key: v1
+`win-0001`, `v3-proto-kerb-tgs`) and `train-net-tls13-handshake` ("(EC)DHE … forward
+secrecy is mandatory": `v3-proto-pfs`, the item `train-fund-pfs` was excluded for).
+
 Reused rows of the families not yet scaled have **not** had this review; do it as each is
 scaled.
 
@@ -565,7 +615,7 @@ pattern out.
 | cryptography | **60** | 60 |
 | fundamentals | **60** | 60 |
 | incident_response | 10 | 54 |
-| network | 10 | 54 |
+| network | **55** | 54 |
 | windows_security | **60** | 54 |
 | web_security | **54** | 54 |
 | detection_engineering | 8 | 43 |
@@ -576,9 +626,9 @@ pattern out.
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the other families** to their targets (+159 rows overall; network and incident
-   response need 44 each, detection engineering 35, vulnerability analysis and privilege
-   escalation 18 each).
+2. **Scale the other families** to their targets (+115 rows overall; incident response
+   needs 44, detection engineering 35, vulnerability analysis and privilege escalation 18
+   each).
    Audit each family's reused v0.2 rows against the benchmarks first, as §3.5 did for CTF
    and insufficient evidence. They are hand-authored and need the same
    verification discipline; reuse the ledger pattern wherever a claim can be checked
