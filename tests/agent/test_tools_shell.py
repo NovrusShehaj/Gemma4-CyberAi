@@ -218,6 +218,7 @@ class _EndlessPipe:
 
     def __init__(self, chunks: int) -> None:
         self.remaining = chunks
+        self.closed = False
 
     def read1(self, size: int) -> bytes:
         if self.remaining == 0:
@@ -225,15 +226,20 @@ class _EndlessPipe:
         self.remaining -= 1
         return b"y" * size
 
+    def close(self) -> None:
+        self.closed = True
+
 
 def test_drain_keeps_only_the_limit_but_counts_everything() -> None:
     from gemma_cyber.agent.tools.shell import _Capture, _drain
 
     sink = _Capture()
-    _drain(_EndlessPipe(chunks=800), 4096, sink)  # ~50 MB through the reader
+    pipe = _EndlessPipe(chunks=800)
+    _drain(pipe, 4096, sink)  # ~50 MB through the reader
     assert len(sink.data) == 4096
     assert sink.total == 800 * 65536
     assert sink.truncated
+    assert pipe.closed, "the reader owns its pipe and must close it at EOF"
 
 
 def test_huge_output_completes_and_is_reported_as_truncated(ctx) -> None:
@@ -280,3 +286,44 @@ def test_runaway_output_does_not_grow_the_agent_process(ctx) -> None:
             "import sys\nwhile True: sys.stdout.write('y' * 65536)",
         ]), ctx)
     assert peak_mib() - before < 128, "shell.exec buffered the child's output in memory"
+
+
+def test_a_descendant_that_escapes_the_kill_cannot_hang_the_tool(ctx, tmp_path) -> None:
+    """A setsid'd descendant survives the process-group kill and keeps stdout and
+    stderr open. Closing those pipes from this thread blocked on the lock the
+    reader holds inside read1(), so a 0.5 s timeout took as long as the
+    descendant lived (found in review of #4; reproduced at 8 s for an 8 s sleeper)."""
+    import signal
+
+    pid_file = tmp_path / "escaped.pid"
+    script = (
+        "import pathlib, subprocess, sys\n"
+        "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(15)'],"
+        " start_new_session=True)\n"
+        f"pathlib.Path(r'{pid_file}').write_text(str(child.pid))\n"
+    )
+    ctx.shell_timeout_s = 0.5
+    started = time.monotonic()
+    try:
+        with pytest.raises(CommandTimeout):
+            ShellExecTool().run(ShellArgs(argv=[sys.executable, "-c", script]), ctx)
+        assert time.monotonic() - started < 5, "shell.exec waited for the escaped descendant"
+    finally:
+        if pid_file.exists():
+            try:
+                os.kill(int(pid_file.read_text()), signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+
+def test_pipes_are_closed_after_every_run(ctx) -> None:
+    """The readers own and close their pipes; repeated runs must not leak fds."""
+    def open_fds() -> int:
+        return len(os.listdir("/dev/fd"))
+
+    tool = ShellExecTool()
+    tool.run(ShellArgs(argv=[sys.executable, "-c", "print('warm-up')"]), ctx)
+    before = open_fds()
+    for _ in range(20):
+        tool.run(ShellArgs(argv=[sys.executable, "-c", "print('x')"]), ctx)
+    assert open_fds() - before <= 2
