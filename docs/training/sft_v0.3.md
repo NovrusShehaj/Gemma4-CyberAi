@@ -1,15 +1,10 @@
 # sft_v0.3 — training data for exp-003
 
-> **Status: work in progress, not train-ready.** 1,508 rows (1,394 new, 114 reused from
-> v0.2) plus a 44-item held-out dev set. The ATT&CK (310 / 303), hallucination-refusal
-> (444 / 444), log-analysis (141 / 135), CTF-methodology (70 / 70), insufficient-evidence
-> (66 / 65), active-directory (62 / 60), cryptography (60 / 60), fundamentals (60 / 60),
-> web-security (54 / 54), Windows-security (60 / 54), network (55 / 54),
-> incident-response (54 / 54), detection-engineering (44 / 43) and vulnerability-analysis
-> (24 / 22) families are at target; only privilege escalation is below target.
-> `data/training/sft_v0.3.report.json` says
-> `"ready_for_training": false` until every family reaches its target. Do not train
-> exp-003 on this file yet.
+> **Status: every family is at target, and `data/training/sft_v0.3.report.json` now
+> reports `"ready_for_training": true`.** 1,528 rows (1,417 new, 111 reused from v0.2) plus
+> a 44-item held-out dev set; all fifteen families sit between their target and +15%. That
+> flag covers the *mixture* only: before training exp-003, finish the steps in §5
+> (pre-register the experiment, confirm the CVE Terms of Use).
 >
 > **ATT&CK release: pinned to v18.1** (owner decision, 2026-12-26; see §3.1 and
 > `docs/decisions.md`), the release the registry and the frozen benchmarks assume.
@@ -30,7 +25,7 @@ pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucinat
        tests/test_fundamentals_family_v3.py tests/test_web_family_v3.py \
        tests/test_windows_family_v3.py tests/test_network_family_v3.py \
        tests/test_ir_family_v3.py tests/test_detection_family_v3.py \
-       tests/test_vuln_family_v3.py
+       tests/test_vuln_family_v3.py tests/test_privesc_family_v3.py
 ```
 
 The hallucination family reads `data/knowledge/hallucination_ledger.json`. Rebuild it
@@ -96,6 +91,12 @@ The vulnerability-analysis family reads `data/knowledge/vuln_ledger.json`; rebui
 root with `python scripts/build_vuln_ledger.py --semver-dir DIR` (dpkg, gcc + binutils,
 OpenSSH `sshd`, Node.js with `npm install semver@7` in DIR, and the Python packages
 `packaging` and `cvss`; no network). Rebuilding leaves the dataset unchanged.
+
+The privilege-escalation family reads `data/knowledge/privesc_ledger.json`; rebuild it as
+root with `python scripts/build_privesc_ledger.py` (sudo + visudo, util-linux, systemd's
+`systemd-analyze`, libcap2-bin, acl; network only for glibc's source). The host's sudoers,
+passwd, group and shadow files are never modified — each scenario bind-mounts its own copies
+in a private mount namespace. Rebuilding leaves the dataset unchanged.
 
 The build is deterministic; `tests/test_builder_v3.py` fails if the committed files
 differ from what the builder produces. The builder refuses to write anything if
@@ -565,6 +566,46 @@ algorithm, a PEP 440 model, npm range expansion, the CVSS v3.1 formula with the
 specification's Roundup, a readelf interpreter and an sshd_config model; eleven deliberate
 corruptions — eight in the tool records — each make it fail.
 
+### 2.14 The privilege-escalation family
+
+23 new rows (`src/gemma_cyber/data/privesc_scenarios.py`), plus 1 v0.2 row (SeImpersonate);
+3 v0.2 rows taught benchmark answers and are excluded (§3.5). The benchmark asks about
+SUID-root binaries, sudo on programs that can start a shell, a writable script run by root's
+cron, unquoted service paths, enumeration methodology and `cap_setuid` — so the new rows
+stay on the defensive side of the boundary: **reviewing what a policy really grants, and how
+much a service is confined**, with no exploitation steps. The real implementation decides
+every verdict (`scripts/build_privesc_ledger.py`, 24/24 checks):
+
+* **sudoers** — each policy bind-mounted over `/etc/sudoers` in a private mount namespace and
+  evaluated by sudo 1.9.15 itself (`sudo -l -U user -h host [-u runas] command`);
+* **sudo and the caller's environment** — `sudo -u nobody env` actually run as `alice`;
+* **service confinement** — systemd 255's `systemd-analyze security --offline`;
+* **capabilities** — `capsh --decode`, `setcap`/`getcap`, a process's `/proc/self/status`;
+* **ACL masks** — `setfacl`/`getfacl`, confirmed by a real write as the named user.
+
+One planned answer was wrong and the expectation check caught it: I expected
+`Defaults env_keep += "LD_PRELOAD"` to pass the caller's `LD_PRELOAD` through, but it
+arrives removed — glibc's loader erases its `UNSECURE_ENVVARS` (including `LD_PRELOAD`)
+from the environment of setuid programs such as sudo before sudo runs. The row now teaches
+that, and the ledger checks the claim against glibc 2.39's own `unsecvars.h` and
+`dl-support.c`.
+
+| Skill (rows) | Cases |
+|---|---|
+| sudoers (9) | the last matching entry wins (both orders); exact arguments; `""` = no arguments; no arguments = any arguments; `*` spanning several arguments; run-as lists; `%group` with `NOPASSWD`; the host field in a shared file |
+| sudo environment (3) | `env_reset` + `secure_path`; `env_keep` of an ordinary variable; `env_keep` of `LD_PRELOAD`, which glibc strips anyway |
+| systemd confinement (5) | a bare root service (9.4 UNSAFE); a dedicated user + NoNewPrivileges (8.8); a single bounded capability for port 443; `ProtectSystem=strict`/`ProtectHome`/`PrivateTmp`; a full hardening pass (1.1 OK) |
+| capabilities (4) | decoding `CapEff` masks; a file capability `=ep`; empty permitted/effective sets vs the bounding set |
+| ACL masks (2) | `chmod g-w` lowering the mask under a named entry; a default ACL capped by the creating program's mode |
+
+**Kept clear of the benchmarks** (`RESERVED`): a test bans SUID, GTFOBins, shell escapes,
+spawning, vim, cron, writable scripts, unquoted paths, search-order/DLL hijacking,
+enumeration, LinPEAS, `cap_setuid`, root shells, kernel exploits, Potato and "exploit".
+Closest prompt to any benchmark item: Jaccard 0.04; most similar answer pair: 0.51.
+`tests/test_privesc_family_v3.py` carries its own sudoers evaluator, environment model,
+systemd-finding check, capability table and ACL mask arithmetic; eleven deliberate
+corruptions — ten in the tool records — each make it fail.
+
 ## 3. Verification findings (2026-12-26)
 
 ### 3.1 The registry matches ATT&CK v18.1, not the current release — pinned to v18.1
@@ -748,8 +789,12 @@ Three of the four reused **vulnerability-analysis** rows taught benchmark answer
 over base score, `vuln-0102`) and `train-vuln-patch-vs-mitigate` (compensating controls,
 `vuln-0106`).
 
-Reused rows of the families not yet scaled have **not** had this review; do it as each is
-scaled.
+Three of the four reused **privilege-escalation** rows taught benchmark answers:
+`train-privesc-linux-sudo-gtfobins` (`privesc-0102`), `train-privesc-linux-writable-path`
+(`privesc-0103`, **test**) and `train-privesc-dll-hijack` (planting in a writable search
+path, the idea behind `privesc-0104`).
+
+Every family's reused rows have now had this review.
 
 **Consequence for exp-002r:** its `RESULTS.md` credits the fine-tune with one
 hallucination gain, `v3-halluc-product` flipping to pass. v0.2 trained on that exact fake
@@ -782,14 +827,15 @@ pattern out.
 | windows_security | **60** | 54 |
 | web_security | **54** | 54 |
 | detection_engineering | **44** | 43 |
-| privilege_escalation | 4 | 22 |
+| privilege_escalation | **24** | 22 |
 | vulnerability_analysis | **24** | 22 |
 
 ## 5. Next steps
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
    changes the registry and benchmarks, not just data.
-2. **Scale the last family**: privilege escalation needs 18 more rows.
+2. **Done: every family is at target** (`"ready_for_training": true`). Any further rows
+   must keep each family within +15% of its target, or the flag turns false again.
 3. **Confirm the CVE Program Terms of Use** wording (cve.org was not reachable from the
    build environment; the cvelistV5 README points to it). See `DATA_LICENSES.md`.
 4. **Before training**: pre-register exp-003 in `docs/experiments/`; consider the

@@ -52,6 +52,7 @@ from gemma_cyber.data import (
     ir_scenarios,
     log_scenarios,
     network_scenarios,
+    privesc_scenarios,
     vuln_scenarios,
     web_scenarios,
     windows_scenarios,
@@ -240,6 +241,11 @@ _V2_CONCEPT_OVERLAP: dict[str, str] = {
     "train-vuln-cvss-base-vs-env": "don't patch by base score alone; context = v2 vuln-0102",
     "train-vuln-known-exploited": "exploited-in-the-wild first = v2 vuln-0102",
     "train-vuln-patch-vs-mitigate": "compensating controls = v2 vuln-0106",
+    # privilege-escalation rows that teach a benchmark item's answer
+    "train-privesc-linux-sudo-gtfobins": "sudo vim -> shell = v2 privesc-0102",
+    "train-privesc-linux-writable-path": "root cron runs a writable script = v2 TEST privesc-0103",
+    "train-privesc-dll-hijack": "planting in a writable search path = v2 privesc-0104 "
+                                "(unquoted service path)",
 }
 
 _TECH_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -1030,6 +1036,16 @@ def _vuln_family_v3(c: _Collector) -> None:
               tags=["vulnerability_analysis", case.kind, case.sub])
 
 
+def _privesc_family_v3(c: _Collector) -> None:
+    """Privilege-boundary review — sudoers, sudo's environment, systemd confinement,
+    capabilities, ACL masks — decided by the real implementations (see `privesc_scenarios`
+    and data/knowledge/privesc_ledger.json)."""
+    for case in privesc_scenarios.generate(privesc_scenarios.load_privesc_ledger()):
+        c.add(case.id, SYS_EDU, case.prompt, case.answer, task_type="privilege_escalation",
+              difficulty=case.difficulty, domain="general",
+              tags=["privilege_escalation", case.kind, case.sub])
+
+
 @dataclass
 class BuildResult:
     items: list[TrainingItem]
@@ -1083,6 +1099,7 @@ def build_sft_v3(registry: FactRegistry | None = None,
     _ir_family_v3(c)
     _detection_family_v3(c)
     _vuln_family_v3(c)
+    _privesc_family_v3(c)
     return BuildResult(items=c.items, dev=dev, skipped=skipped, release=idx.release)
 
 
