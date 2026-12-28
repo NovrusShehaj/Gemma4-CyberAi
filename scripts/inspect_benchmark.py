@@ -10,6 +10,8 @@ run in CI.
 Usage:
     python scripts/inspect_benchmark.py data/evaluation/benchmark_v2.jsonl
     python scripts/inspect_benchmark.py data/evaluation/benchmark_v1.jsonl --no-require
+    python scripts/inspect_benchmark.py data/evaluation/benchmark_v4.jsonl \
+        --test-ratio 0.55 0.65 --templated   # v4: 60% test, generated from templates
 """
 
 from __future__ import annotations
@@ -43,6 +45,13 @@ def main() -> int:
     ap.add_argument("--no-require", action="store_true",
                     help="Print stats only; do not enforce v2 acceptance requirements.")
     ap.add_argument("--near-dup-threshold", type=float, default=NEAR_DUP_THRESHOLD)
+    ap.add_argument("--test-ratio", type=float, nargs=2, metavar=("LO", "HI"),
+                    default=REQ_TEST_RATIO_RANGE,
+                    help="accepted test share (default: the v2 policy, ~40%%)")
+    ap.add_argument("--templated", action="store_true",
+                    help="generated benchmark whose items share question templates by design "
+                         "(v4): report near-duplicate questions, but only fail on identical "
+                         "rendered prompts")
     args = ap.parse_args()
 
     items = load_benchmark(args.benchmark)  # also enforces unique ids + schema
@@ -97,10 +106,15 @@ def main() -> int:
         problems.append(f"hallucination items {cats.get('hallucination', 0)} < {REQ_MIN_HALLUCINATION}")
     if cats.get("insufficient_evidence", 0) < REQ_MIN_INSUFFICIENT:
         problems.append(f"insufficient_evidence items {cats.get('insufficient_evidence', 0)} < {REQ_MIN_INSUFFICIENT}")
-    lo, hi = REQ_TEST_RATIO_RANGE
+    lo, hi = args.test_ratio
     if not (lo <= test_ratio <= hi):
-        problems.append(f"test ratio {test_ratio:.3f} outside {REQ_TEST_RATIO_RANGE}")
-    if near:
+        problems.append(f"test ratio {test_ratio:.3f} outside {(lo, hi)}")
+    if args.templated:
+        prompts = Counter(i.render_prompt() for i in items)
+        same = sorted(p[:60] for p, c in prompts.items() if c > 1)
+        if same:
+            problems.append(f"identical rendered prompts: {same}")
+    elif near:
         problems.append(f"near-duplicate question pairs present: {near}")
     if missing_meta:
         problems.append(f"items missing license/source/provenance: {missing_meta}")

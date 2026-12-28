@@ -861,13 +861,17 @@ v0.2 rows with the old wording is reused in v0.3.
 ## 5. Next steps
 
 1. **ATT&CK pin: v18.1 for now** (§3.1). Revisit v20 with the benchmark expansion; it
-   changes the registry and benchmarks, not just data.
+   changes the registry and benchmarks, not just data. benchmark_v4 uses only techniques
+   whose ID, name, status and tactics are identical in v18.1 and v20.0, so a move to v20
+   would not invalidate it; v2's and v3's two v18-specific test items are unchanged.
 2. **Done: every family is at target** (`"ready_for_training": true`). Any further rows
    must keep each family within +15% of its target, or the flag turns false again.
 3. **Confirm the CVE Program Terms of Use** wording (cve.org was not reachable from the
    build environment; the cvelistV5 README points to it). See `DATA_LICENSES.md`.
 4. **Done: exp-003 is pre-registered** (`docs/experiments/exp-003.md`, 2026-12-28), with its
    config (`configs/training/mlx_lora_gemma3_4b_v0.3.yaml`) and checkpoint selection on
-   `attack_dev_v0.3.jsonl`. Still open: the benchmark expansion (roadmap §9.1, ≥ 200 test
-   items) — exp-003 §7 explains why its current test splits can't show a significant
-   effect — which is also the natural moment for a pin change.
+   `attack_dev_v0.3.jsonl`.
+5. **Done: the benchmark expansion** (roadmap §9.1): `data/evaluation/benchmark_v4.jsonl`,
+   382 items with 235 `test`, added to exp-003 as a secondary instrument (exp-003 §10,
+   2026-12-28). See `data/evaluation/README.md`. With v4 present, sft_v0.3 rebuilds
+   byte-identical and stays clean against it (text and artifact checks).
