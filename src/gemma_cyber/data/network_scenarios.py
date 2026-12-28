@@ -424,7 +424,9 @@ TSHARK_FIELDS = ["ip.version", "ip.hdr_len", "ip.len", "ip.id", "ip.flags.df", "
                  "ip.reassembled_in", "_ws.col.Protocol", "_ws.col.Info", "_ws.expert"]
 
 
-def hexdump(b: bytes, limit: int = 64) -> str:
+def hexdump(b: bytes, limit: int = 96) -> str:
+    # Every packet whose answer decodes past its headers is shown whole (all are <= 96
+    # bytes); only the two large fragments are cut, and their answers use header fields only.
     shown = b if len(b) <= limit else b[:48]
     out = "\n".join(f"{i:04x}  " + " ".join(f"{x:02x}" for x in shown[i:i + 16])
                     for i in range(0, len(shown), 16))

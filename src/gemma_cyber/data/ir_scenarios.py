@@ -708,17 +708,18 @@ DPKG_WHY: dict[str, Any] = {
     "conffile-changed": lambda r: (
         "**Not by itself.** The `c` marks a configuration file, and conffiles are *meant* "
         "to be edited by administrators; the `5` only says the content differs from the "
-        "packaged default. Read the change (`EXTRA_OPTS` here) and decide whether it is "
-        "legitimate — that is the evidence, not the flag."),
+        "packaged default. Compare the file with the package's default copy, read what "
+        "changed and decide whether it is legitimate — that is the evidence, not the "
+        "flag."),
     "missing": lambda r: (
         "**The packaged file is gone.** dpkg expected `/usr/sbin/cron` and found nothing; "
         "a deleted daemon binary, unlike a modified one, can also be a botched upgrade. "
         "Check the package manager's logs (`/var/log/dpkg.log`) before assuming either."),
     "extra-file": lambda r: (
-        "**No.** `dpkg --verify` only checks files the package installed. "
-        "`/usr/sbin/crond-helper` was dropped next to them and isn't listed anywhere, so "
-        "dpkg never looks at it. Find unowned files separately — `dpkg -S <path>` says "
-        "\"no path found\" for a file no package owns."),
+        "**No.** `dpkg --verify` only checks files the package installed. A file planted "
+        "next to them isn't in the package's file list, so dpkg never looks at it, and an "
+        "empty result says nothing about it either way. Find unowned files separately — "
+        "`dpkg -S <path>` says \"no path found\" for a file no package owns."),
     "suid-added": lambda r: (
         "**No — the output is empty.** dpkg's verify only checks MD5 checksums (all those "
         "`?` columns are attributes it doesn't verify), so new permissions, a SUID bit or a "
@@ -728,11 +729,14 @@ DPKG_WHY: dict[str, Any] = {
         "only the status-change time (ctime), so a binary older than the reference file "
         "drops out. `-cnewer` is the ctime version, if you need one."),
     "md5sums-rewritten": lambda r: (
-        "**The reference checksums were rewritten too.** dpkg compares files with "
-        "`/var/lib/dpkg/info/cron.md5sums` — a file on the same disk. Whoever could replace "
-        "`/usr/sbin/cron` as root could also update its line in that list, and then verify "
-        "is silent. For a host you don't trust, verify against checksums from outside it: "
-        "the package downloaded again, or a known-good copy of the database."),
+        "**Most likely the reference checksums were changed to match.** dpkg compares "
+        "files with `/var/lib/dpkg/info/cron.md5sums` — a file on the same disk — so if the "
+        "binary really was replaced and verify is still silent, its line in that list "
+        "probably was rewritten too: whoever could replace `/usr/sbin/cron` as root could "
+        "do that. (A rootkit hiding the change from tools on the host would look the same.) "
+        "Either way, a host you don't trust can't vouch for itself: verify against "
+        "checksums from outside it — the package downloaded again, or a known-good copy of "
+        "the database."),
 }
 
 

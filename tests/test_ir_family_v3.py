@@ -339,3 +339,9 @@ def test_suid_search_has_no_mtime_filter(cases: list[ir.IRCase], ledger: dict) -
     a = _case(cases, "v3-ir-dpkg-suid-added").answer
     assert "`find / -xdev -type f -perm -4000`" in a
     assert not re.search(r"-perm -4000 -newer", a)
+
+
+def test_dpkg_answers_name_no_unseen_modification(cases: list[ir.IRCase]) -> None:
+    for c in (c for c in cases if c.id.startswith("v3-ir-dpkg-")):
+        for hidden in ("crond-helper", "EXTRA_OPTS", "were rewritten too"):
+            assert hidden not in c.answer or hidden in c.prompt, (c.id, hidden)

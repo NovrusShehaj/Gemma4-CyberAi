@@ -310,3 +310,31 @@ def test_lab_cleanup_only_touches_its_own_namespaces(monkeypatch: pytest.MonkeyP
     mod.lab_down()
     touched = {c[3] for c in calls if c[:2] == ["ip", "netns"]}
     assert touched == {mod.NS_NAME["srv"]} and not mod.OWNED
+
+
+def _shown_bytes(prompt: str) -> list[bytes]:
+    out, cur = [], b""
+    for line in prompt.splitlines():
+        m = re.match(r"^[0-9a-f]{4}  ((?:[0-9a-f]{2} ?)+)$", line)
+        if m:
+            cur += bytes.fromhex(m.group(1).replace(" ", ""))
+        elif cur and (line.startswith("...") or not line.strip() or line.startswith("```")):
+            out.append(cur)
+            cur = b""
+    return out + ([cur] if cur else [])
+
+
+def test_packet_answers_decode_only_bytes_the_prompt_shows(cases: list[ns.NetCase]) -> None:
+    """Rebuild the bytes from each prompt's hex dump: a cut packet is allowed only where the
+    answer uses header fields alone (the two large fragments)."""
+    built = ns.packets()
+    for cid, pkts in built.items():
+        c = _case(cases, f"v3-net-pkt-{cid}")
+        shown = _shown_bytes(c.prompt)
+        assert len(shown) == len(pkts), cid
+        for s, full in zip(shown, pkts, strict=True):
+            assert full.startswith(s), cid
+            if cid == "fragments":
+                assert len(s) >= 28, cid  # IP header + UDP header of the first fragment
+            else:
+                assert s == full, (cid, len(s), len(full))
