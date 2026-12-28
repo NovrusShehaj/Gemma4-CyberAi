@@ -425,7 +425,7 @@ REGEX_PLAN: dict[str, dict[str, Any]] = {
 
 REGEX_WHY: dict[str, str] = {
     "unescaped-dot": "An unescaped `.` matches any character, so `update-vendor.example` and "
-                     "`updatexvendor.example` — domains anyone can register — match too. Escape "
+                     "`updatexvendor.example` — look-alike names an attacker could use — match too. Escape "
                      "the dots: `update\\.vendor\\.example`, and anchor it",
     "suffix-anchor": "`$` anchors only the end: `evilvendor.example` ends with "
                      "`vendor.example` as well. The pattern needs a label boundary before "

@@ -491,7 +491,8 @@ def _cookie_case(cid: str, p: dict[str, Any], e: dict[str, Any], rng: random.Ran
                         "both are sent to `/admin/...`, the more specific path first — servers "
                         "that read only the first value can be confused",
            "expired": "an `Expires` date in the past means \"delete\", so it is never stored",
-           "delete": "`Max-Age=0` deletes the existing cookie"}[cid]
+           "delete": "`Max-Age=0` deletes the existing cookie — the `document.cookie` read "
+                     "above was taken on `/login`, before the logout"}[cid]
     a = (f"**Stored:** {', '.join(stored) or 'nothing'}. **Sent:** {rows}. **Visible to "
          f"scripts** (`document.cookie` on `/login`): " + (f"`{doc}`" if doc else "nothing")
          + f".\n\n{why[0].upper() + why[1:]}.")

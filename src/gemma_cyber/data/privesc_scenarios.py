@@ -264,9 +264,11 @@ UNIT_WHY: dict[str, str] = {
     "bind-cap": "Granting only `CAP_NET_BIND_SERVICE` lets a non-root service bind port 443; "
                 "the bounding set removes every other capability, which is worth more than "
                 "the ambient grant costs",
-    "fs-ro": "`ProtectSystem=strict` mounts the whole file system read-only for the service "
-             "except the paths in `ReadWritePaths=`; `ProtectHome` hides home directories and "
-             "`PrivateTmp` gives it its own /tmp",
+    "fs-ro": "`ProtectSystem=strict` mounts the file system read-only for the service except "
+             "the paths in `ReadWritePaths=` and the API file systems `/dev`, `/proc` and "
+             "`/sys` (those need `PrivateDevices=`, `ProtectKernelTunables=` and "
+             "`ProtectControlGroups=`); `ProtectHome` hides home directories and `PrivateTmp` "
+             "gives it its own /tmp",
     "hardened": "Each directive closes one area the assessment checks; together they leave "
                 "very little a compromised service could reach",
 }
@@ -336,7 +338,8 @@ def _cap_case(cid: str, p: dict[str, Any], L: dict[str, Any], rng: random.Random
         prompt = "```\n" + "\n".join(r["status"]) + "\n```\n" + p["ask"]
         a = ("**None.** `CapPrm` and `CapEff` are all zeros: the process holds no capabilities "
              "and can use none. `CapBnd` is only the *bounding* set — the ceiling of what it "
-             "could ever gain through an `execve` of a file with capabilities — not a grant. "
+             "could ever gain through an `execve` (of a file with capabilities, or a set-user-ID-root "
+             "program such as `sudo`) — not a grant. "
              "Read `CapEff` for what it can do now.")
     return PrivCase(f"v3-privesc-cap-{cid}", "capability", cid, prompt, a, {"r": r},
                     "advanced" if cid == "sets" else "intermediate")

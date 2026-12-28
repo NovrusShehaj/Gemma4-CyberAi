@@ -182,8 +182,10 @@ def _perm_case(cid: str, spec: dict[str, Any], e: dict[str, Any], rng: random.Ra
         bits = _bits(fmode, cls)
         need = {"read": 4, "write": 2, "exec": 1}[op]
         name = {4: "read (r)", 2: "write (w)", 1: "execute (x)"}[need]
-        why = (f"`{user}` is the file's {cls}" if cls != "other" else f"`{user}` is neither the "
-               f"owner nor in group {GROUPS[fgroup]}, so the *other* bits apply")
+        why = (f"`{user}` is the file's owner" if cls == "owner" else
+               f"`{user}` is in the file's group ({GROUPS[fgroup]})" if cls == "group" else
+               f"`{user}` is neither the owner nor in group {GROUPS[fgroup]}, so the *other* "
+               f"bits apply")
         a = (f"{verdict} {why}: `{_mode_str(fmode, False)[1 + {'owner': 0, 'group': 3, 'other': 6}[cls]:][:3]}` "
              f"— {name} is {'granted' if bits & need else 'not granted'}.")
         if cid == "owner-less":
@@ -305,10 +307,13 @@ def _net_case(cid: str, kind: str, net: str, addr: str | None, rng: random.Rando
     ip = ipaddress.ip_address(addr)
     prompt = f"An alert shows traffic from `{addr}`. Is that a public internet address?"
     if ip in ipaddress.ip_network("100.64.0.0/10"):
-        a = ("**No — it's shared address space (100.64.0.0/10), used for carrier-grade NAT.** "
+        a = ("**No — it's shared address space (100.64.0.0/10), meant for carrier-grade NAT.** "
              "It isn't globally routable (`is_global` is false) but isn't a private RFC 1918 "
-             "range either: it typically means traffic from behind an ISP's or cloud "
-             "provider's NAT, so the real source is the public address on the far side.")
+             "range either. Traffic that leaves a carrier-grade NAT carries the NAT's public "
+             "address, so seeing a 100.64.0.0/10 *source* means the traffic comes from inside a "
+             "network that uses the range: the customer side of a provider's NAT, or an internal "
+             "overlay, VPN or cloud network that reuses it. Treat it as internal and find which "
+             "of your networks uses that range.")
     else:
         a = ("**No — 169.254.0.0/16 is link-local.** A host assigns itself such an address "
              "when it gets no DHCP lease; it is only valid on the local link and never "

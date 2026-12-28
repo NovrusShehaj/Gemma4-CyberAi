@@ -1,0 +1,107 @@
+"""Regressions for the hand-written answer prose of sft_v0.3 (review pass, 2026-12-28).
+
+Tool output in the rows is verified by each family's ledger; these tests pin the prose
+review: every finding is listed with the text that was wrong and the text that replaced
+it, and the claims that can be re-derived from the prompt are re-derived here.
+"""
+
+from __future__ import annotations
+
+import re
+from functools import lru_cache
+
+import pytest
+
+from gemma_cyber.data.builder_v3 import (
+    REVIEWED_FACT_CORRECTIONS,
+    BuildResult,
+    build_sft_v3,
+)
+from gemma_cyber.knowledge.facts import load_fact_registry
+
+
+@lru_cache(maxsize=1)
+def _build() -> BuildResult:
+    return build_sft_v3()
+
+
+def _rows(prefix: str) -> list:
+    rows = [i for i in _build().items if i.id.startswith(prefix)]
+    assert rows, prefix
+    return rows
+
+
+# (row-id prefix, text that must be gone, text that must be there) — one per finding.
+FINDINGS: list[tuple[str, str, str]] = [
+    ("v3-vuln-ver-dpkg-revision", "six builds behind", "still behind the fix"),
+    ("v3-vuln-cvss-scope-pr-low", "", "PR:L counts 0.68 instead of 0.62"),
+    ("v3-privesc-unit-fs-ro", "mounts the whole file system read-only", "`/dev`, `/proc` and `/sys`"),
+    ("v3-privesc-cap-sets", "", "set-user-ID-root program"),
+    ("v3-det-re-unescaped-dot", "domains anyone can register", "look-alike names"),
+    ("v3-fund-net-class-cgnat", "the real source is the public address", "comes from inside a network"),
+    ("v3-fund-perm-group-", "is the file's group", "is in the file's group (dev)"),
+    ("v3-insuf-source-win4624-console", "who had physical or console", "`runas`"),
+    ("v3-crypto-entropy-alnum6", "it falls quickly if anyone can test guesses offline",
+     "Adequate only while that rate limit holds"),
+    ("v3-web-cookie-delete", "", "before the logout"),
+    ("v3-log-web-hydra-", "has the usernames and identify", ""),
+    ("v3-log-win-4740-proxied-", "so it is the relay, not the origin", "as its name suggests"),
+    ("v3-log-win-localadmin-unexpected-", "is a persistence step", "looks like a persistence step"),
+    ("v3-log-win-localadmin-two-accounts-", "is a persistence step", "looks like a persistence step"),
+    ("v3-win-sddl-svc-default", "Only SYSTEM and Administrators can change", "Only Administrators"),
+    ("v3-win-sddl-file-services", "exactly what a collector needs", ""),
+    ("v3-net-fw-reject-default", "the same thing a closed port produces", "answers with a RST"),
+    ("v3-net-dns-wildcard-existing", "it has an MX record", "NOERROR with no answer itself says"),
+    ("v3-net-dns-axfr-refused", "names 10.20.0.2 only", "evidently admits 10.20.0.2"),
+    ("v3-net-dns-truncated", "40-address", ""),
+    ("v3-attack-llmnr_nbtns_poisoning-", "can be cracked offline or relayed", "can't be relayed later"),
+    ("v3-attack-exfil_cloud-", "paste sites)", "T1567.003"),
+    ("v3-attack-sam_dumping-", "(needs SYSTEM)", "backup privilege"),
+    ("v3-attack-windows_service-", "to run as SYSTEM at boot", ""),
+]
+
+
+@pytest.mark.parametrize(("prefix", "gone", "present"), FINDINGS, ids=[f[0] for f in FINDINGS])
+def test_review_finding_stays_fixed(prefix: str, gone: str, present: str) -> None:
+    rows = _rows(prefix)
+    texts = [r.messages[1].content + "\n" + r.messages[2].content for r in rows]
+    if gone:
+        assert not any(gone in t for t in texts), (prefix, gone)
+    if present:
+        assert any(present in r.messages[2].content for r in rows), (prefix, present)
+
+
+def test_fact_corrections_match_the_registry_once_each() -> None:
+    """Each correction must hit exactly one registry fact, or a registry edit would make
+    it silently stop applying. The registry itself is left as it was (builder_v2)."""
+    reg = load_fact_registry()
+    for key, fixes in REVIEWED_FACT_CORRECTIONS.items():
+        facts = reg.attack_techniques[key].key_facts
+        for prefix in fixes:
+            assert sum(f.startswith(prefix) for f in facts) == 1, (key, prefix)
+
+
+_SDDL_ACE = re.compile(r"\((A);;([A-Z]+);;;([A-Z]{2})\)")
+
+
+def test_service_sddl_says_who_can_reconfigure_exactly() -> None:
+    """Re-derive from the SDDL in the prompt which trustees hold DC (change config) or SD
+    (delete) on the default-style service, and check the answer's summary names only them."""
+    row = _rows("v3-win-sddl-svc-default")[0]
+    aces = _SDDL_ACE.findall(row.messages[1].content)
+    rights = {who: [mask[i:i + 2] for i in range(0, len(mask), 2)] for _, mask, who in aces}
+    can_change = {who for who, r in rights.items() if "DC" in r or "SD" in r}
+    assert can_change == {"BA"}
+    assert "SY" in rights and not {"DC", "SD"} & set(rights["SY"])
+    assert "Only Administrators can change or delete the service" in row.messages[2].content
+
+
+def test_direct_client_prompt_states_there_is_no_proxy() -> None:
+    row = _rows("v3-insuf-source-nginx-client-direct")[0]
+    assert "no proxy or load balancer in front" in row.messages[1].content
+    assert "No proxy sits in front" in row.messages[2].content
+
+
+def test_unknown_cve_prompts_read_grammatically() -> None:
+    for r in _rows("v3-halluc-cveunknown-"):
+        assert not re.search(r", the an? ", r.messages[1].content), r.id

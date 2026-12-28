@@ -810,6 +810,34 @@ review; a model trained on them would dismiss real 2027–2028 CVEs. They are re
 (`_V2_CVE_TIMEBOMB`), and `test_no_answer_dismisses_a_cve_because_of_its_year` keeps the
 pattern out.
 
+### 3.7 Review of the hand-written answer text (2026-12-28)
+
+The ledgers verify every tool output in the rows; the explanatory sentences around them
+were written by hand, and five rounds of automated PR review found real errors there
+(see PR #7). So the prose was reviewed directly: one representative row per answer
+template — 1,124 templates across all fifteen families — plus the fact-registry text the
+ATT&CK rows draw on. 27 findings were fixed (70 rows changed); `tests/test_v3_prose_review.py`
+pins each one (the old text must be gone, the corrected text present) and re-derives the
+claims that can be checked against the prompt. The main ones:
+
+- **Wrong:** a 100.64.0.0/10 *source* was said to mean "the real source is the public
+  address on the far side" — backwards; it means the traffic is from inside a network that
+  uses the range. A service SDDL row said SYSTEM could reconfigure the service; its ACE has
+  neither `DC` nor `SD`. Registry facts said captured NetNTLMv2 responses can be "relayed"
+  (relaying forwards a live authentication) and put paste sites under T1567.002 (they are
+  T1567.003 in v18.1).
+- **Unseen evidence:** three DNS answers named an MX record, an `allow-transfer` setting and
+  a 40-address answer that their prompts don't show; one nginx answer relied on "no proxy in
+  front" without the prompt saying so (the prompt now does).
+- **Overstated or incomplete:** an online-only code called "weak — falls quickly offline"
+  after computing nine years; `ProtectSystem=strict` without its `/dev`, `/proc`, `/sys`
+  exception; logon type 2 read as console-only (it also covers `runas`); certainty where the
+  evidence supports a likely reading (a mail server as relay, a local admin as persistence).
+
+The registry facts are corrected in `builder_v3.REVIEWED_FACT_CORRECTIONS`, not in
+`security_facts.json`, so `builder_v2` still reproduces the frozen sft_v0.2; none of the five
+v0.2 rows with the old wording is reused in v0.3.
+
 ## 4. Mixture: current vs target
 
 | Task type | Rows | Target (~1,500 at v0.2 shares) |

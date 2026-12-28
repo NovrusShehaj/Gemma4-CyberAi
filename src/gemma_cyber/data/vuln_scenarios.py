@@ -111,7 +111,7 @@ VERSION_WHY: dict[str, str] = {
                   "string, so a `~rc2` release candidate comes before the final `2.4.1-1` — "
                   "the release that contains the fix",
     "dpkg-revision": "dpkg compares the numeric parts as numbers, not text: `3.10` is later "
-                     "than `3.4`, so the host is six builds behind the fix",
+                     "than `3.4`, so the host is still behind the fix",
     "dpkg-epoch": "The epoch outranks everything after it. Compared literally, `1:2.10-3` is "
                   "newer than `2.12-1` — but the report just omitted the epoch; the real fixed "
                   "version is `1:2.12-1`, and against that the host is older. Always compare "
@@ -197,7 +197,9 @@ CVSS_WHY: dict[str, str] = {
     "scope-pr-low": "Scope Changed means the impact reaches beyond the vulnerable component's "
                     "own security authority. It switches the impact formula to a steeper one "
                     "and multiplies the sum by 1.08 (capped at 10) — so the same C/I/A scores "
-                    "higher. Agree on Scope before comparing scores",
+                    "higher. Privileges Required is re-weighted too: PR:L counts 0.68 instead "
+                    "of 0.62 when scope changes, so the exploitability part rises as well. "
+                    "Agree on Scope before comparing scores",
     "scope-pr-high": "Besides the steeper impact formula, Privileges Required is weighted "
                      "differently when scope changes: PR:H is worth 0.27 with Scope Unchanged "
                      "but 0.50 with Scope Changed (PR:L: 0.62 vs 0.68). So the exploitability "

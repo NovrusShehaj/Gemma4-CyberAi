@@ -785,7 +785,8 @@ def web_hydra(i: int, rng: random.Random, R: Render, P: Pools, X: AttackIndex) -
     a = (f"**Tool:** {tool}\n\n"
          f"**Outcome:** {out}\n\n"
          f"**What the log does not show:** {hidden}"
-         + (" and identify the account that logged in at that second." if success else ".")
+         + (". Use it to identify the account that logged in at that second." if success
+            else ".")
          + f"\n\n**ATT&CK:** {_tech(X, 'T1110')}; the sub-technique depends on the usernames, "
          f"which this log doesn't show.\n\n"
          f"**Next steps:** block {ip}; "
@@ -1018,9 +1019,9 @@ def win_lockout_source(i: int, rng: random.Random, R: Render, P: Pools,
               f"update or remove it; if {user} has no reason to use {callers[0]}, treat it "
               f"as credential misuse and investigate that machine.")
     elif variant == "proxied":
-        a += (f"**Source:** always `{callers[0]}` — a server that authenticates on behalf of "
-              f"clients. The failed passwords arrived through it, so it is the relay, not the "
-              f"origin.\n\n"
+        a += (f"**Source:** always `{callers[0]}`. If, as its name suggests, it is a mail "
+              f"server that authenticates on behalf of clients (webmail, phone sync), the "
+              f"failed passwords most likely arrived through it — a relay, not the origin.\n\n"
               f"**ATT&CK:** none established from these events.\n\n"
               f"**Next steps:** read {callers[0]}'s own logs for the client addresses behind "
               f"these failures. One client address usually means "
@@ -1088,9 +1089,10 @@ def win_new_local_admin(i: int, rng: random.Random, R: Render, P: Pools,
                f"local account `{new}` for {purposes[new]} and add it to Administrators.")
     else:
         a = (core + f"\n\n**Assessment:** a service account (`{creator}`) creating a local "
-             f"administrator at {t:%H:%M}, with no change scheduled, is a persistence step: a "
-             f"privileged local account that survives domain password resets. `{creator}` "
-             f"is probably compromised.\n\n"
+             f"administrator at {t:%H:%M}, with no change scheduled, looks like a persistence "
+             f"step — a privileged local account that survives domain password resets — until "
+             f"a change record or the account's owner explains it. `{creator}` is probably "
+             f"compromised.\n\n"
              f"**ATT&CK:** {_tech(X, 'T1136.001', 'T1098.007')}.\n\n"
              f"**Next steps:** disable `{new}`"
              + (f" and `{names[1]}` (keep them" if variant == "two-accounts"

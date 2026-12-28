@@ -427,6 +427,14 @@ def _entropy_case(i: int, item: tuple[str, str, int | None, int, float, str],
             years = half / (86400 * 365)
             t = f"about 10^{math.log10(years):.0f} years" if years > 1e6 else f"{years:,.0f} years"
         verdict = ("**Weak**" if bits < 50 else "**Adequate**" if bits < 100 else "**Strong**")
+        if setting == "online" and bits < 50:
+            # The verdict follows the computed time for the attack the question describes.
+            a = (f"{head} At {rate:,.0f} guesses per second, half the space takes {t} on "
+                 f"average. **Adequate only while that rate limit holds** — against one source "
+                 f"at that rate it lasts; but the space is small, so if guesses can be spread "
+                 f"over many sources, or a code can be tested offline, it falls quickly.")
+            return CryptoCase(f"v3-crypto-entropy-{cid}", "entropy", cid, q, a,
+                              {"bits": round(bits, 1)}, "intermediate")
         a = (f"{head} At {rate:,.0f} guesses per second, half the space takes {t} on average. "
              f"{verdict} for this use — "
              + ("it falls quickly if anyone can test guesses offline." if bits < 50 else

@@ -576,7 +576,8 @@ def _sddl_case(cid: str, spec: tuple[str, str, str], L: dict[str, Any],
                          f"{'; flags ' + ''.join(fls) if [x for x in fls if x not in ('SA', 'FA')] else ''}"
                          f" → applies to {_join(where) or 'this ' + otype}{inh}.")
     lesson = {
-        "svc-default": "Only SYSTEM and Administrators can change or delete the service; "
+        "svc-default": "Only Administrators can change or delete the service — SYSTEM's ACE "
+                       "has neither `DC` nor `SD`, only start, stop and query rights; "
                        "interactive users and services may query it but not even start or "
                        "stop it. Note `RP`/`WP` mean SERVICE_START/SERVICE_STOP here — SDDL "
                        "tokens are bit names whose meaning depends on the object type",
@@ -601,8 +602,8 @@ def _sddl_case(cid: str, spec: tuple[str, str, str], L: dict[str, Any],
                           "change access, edit the parent folder (or break inheritance)",
         "file-np": "`NP` stops propagation after one level: Users' Modify reaches the folder's "
                    "direct children but not anything deeper",
-        "file-services": "The service accounts get exactly what a collector needs: Local "
-                         "Service can modify, Network Service can only read and execute",
+        "file-services": "The two service accounts get different rights: Local Service can "
+                         "modify, Network Service can only read and execute",
         "sacl-audit": "This is a SACL (`S:`), not a DACL: it grants nothing, it decides what "
                       "is logged. Reading or changing it requires SeSecurityPrivilege",
     }[cid]

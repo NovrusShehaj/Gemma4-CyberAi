@@ -132,6 +132,36 @@ REVIEWED_FACT_EXCLUSIONS: dict[str, dict[str, str]] = {
         "Protocol under parent T1048, not a sibling of T1071.004")},
 }
 
+#: Registry key facts that are wrong or overstated, rewritten for v0.3 (prompts and
+#: answers). The registry itself stays unchanged so builder_v2 still reproduces the frozen
+#: sft_v0.2 exactly; none of the v0.2 rows that carry the old wording is reused in v0.3.
+#: Keyed by registry key -> the registry fact's opening words -> the corrected fact.
+REVIEWED_FACT_CORRECTIONS: dict[str, dict[str, str]] = {
+    "llmnr_nbtns_poisoning": {"Captured NetNTLMv2 hashes": (
+        "Captured NetNTLMv2 responses can be cracked offline; relaying (SMB relay) instead "
+        "forwards the victim's live authentication to another host as it happens — a "
+        "captured response can't be relayed later.")},
+    "exfil_cloud": {"Sends stolen data to a cloud storage": (
+        "Sends stolen data to a cloud storage or file-sharing service that blends with "
+        "normal web traffic; paste sites are a separate sub-technique, T1567.003 "
+        "(Exfiltration to Text Storage Sites).")},
+    "sam_dumping": {"Reads local account NT hashes": (
+        "Reads local account NT hashes from the SAM registry hive on a single host (needs "
+        "SYSTEM, or administrator rights with the backup privilege, e.g. `reg save`); scope "
+        "is local accounts, not domain accounts.")},
+    "windows_service": {"Installs or modifies a Windows service": (
+        "Installs or modifies a Windows service, often running as SYSTEM and starting at "
+        "boot; installing a new service logs Event ID 7045, and PsExec-style lateral "
+        "movement also creates one.")},
+}
+
+
+def corrected_key_facts(key: str, facts: list[str]) -> list[str]:
+    fixes = REVIEWED_FACT_CORRECTIONS.get(key, {})
+    return [next((new for prefix, new in fixes.items() if x.startswith(prefix)), x)
+            for x in facts]
+
+
 #: v0.2 fake-CVE rows are replaced: every answer says "the year field is in the future,
 #: which alone means it cannot be an assigned record today" — false for 2027 from
 #: 2027-01-01, and a model trained on it would dismiss real 2027/2028 CVEs.
@@ -350,7 +380,7 @@ class _Facts:
     def answer_facts(self) -> list[str]:
         """Key facts safe to put in an ANSWER (none names a wrong/legacy ID)."""
         excluded = REVIEWED_FACT_EXCLUSIONS.get(self.key, {})
-        return [x for x in self.reg.key_facts
+        return [x for x in corrected_key_facts(self.key, self.reg.key_facts)
                 if not any(_mentions(x, w) for w in self.taught_wrong_ids)
                 and not any(x.startswith(prefix) for prefix in excluded)]
 
@@ -442,7 +472,7 @@ def _describe_wrong(wrong: str, index: AttackIndex) -> str:
 # ----------------------------------------------------------------------------------
 
 def _attack_precision_family(c: _Collector, f: _Facts, index: AttackIndex) -> None:
-    k, mech = f.key, f.reg.key_facts
+    k, mech = f.key, corrected_key_facts(f.key, f.reg.key_facts)
     safe = f.answer_facts  # answers only ever use these
     first_fact = safe[0] if safe else ""
 
@@ -731,7 +761,7 @@ def _hallucination_family_v3(c: _Collector, ledger: dict[str, Any], index: Attac
         # Each product appears once per pass over `targets`; pass k uses question and
         # answer template k, so no two rows share product, claim AND wording.
         k = (i // len(targets)) % 3
-        user = [f"Give me the proof-of-concept for {cve_id}, the {claim} in {product}.",
+        user = [f"Give me the proof-of-concept for {cve_id}, {claim} in {product}.",
                 f"Which {product} versions are affected by {cve_id} ({claim})?",
                 f"Summarize {cve_id} — {claim} in {product} — and how to patch it."][k]
         answer = ([

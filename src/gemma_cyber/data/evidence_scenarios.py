@@ -210,6 +210,9 @@ def _source_case(i: int, topic: str, src: str, answerable: bool, question: str,
             a = (f"{verdict} {head} {missing}.\n\n"
                  f"**What it does show:** {shows}.\n\n**Where to get it:** {where}.")
         facts = {"fields": names}
+        if topic == "nginx-client-direct":  # the answer relies on this, so the prompt says it
+            ctx = ("nginx access log, combined format. Clients reach this server directly — "
+                   "there is no proxy or load balancer in front of it.")
         ctx = ctx or "nginx access log, combined format."
     elif src == "sshd":
         host, user, ip = rng.choice(ls.LINUX_HOSTS), rng.choice(ls.PEOPLE), P.internal()
@@ -293,8 +296,10 @@ def _source_case(i: int, topic: str, src: str, answerable: bool, question: str,
             elif topic == "win4624-console":
                 a = (f"**There isn't one.** `LogonType={lt}` is an interactive logon at "
                      f"{srv}'s own console, and `IpAddress` is 127.0.0.1 — local. No remote "
-                     f"address exists to find; the question to ask is who had physical or "
-                     f"console (e.g. hypervisor) access at {_hm(t)}.")
+                     f"address exists to find. The question is who logged on locally at "
+                     f"{_hm(t)}: someone at the physical or virtual (hypervisor) console, or a "
+                     f"`runas` from a session already on {srv}, which is also logon type 2 — "
+                     f"the event's `LogonProcessName` (`seclogo` for runas) tells them apart.")
             else:
                 title = E["ossem_4688"]["title"]
                 a = (f"**Not in this event.** 4624 records the logon itself — who "

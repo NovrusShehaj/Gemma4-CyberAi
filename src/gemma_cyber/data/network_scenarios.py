@@ -234,8 +234,9 @@ FW_WHY: dict[str, str] = {
             "until the application gives up. A timeout is what a silently filtered port looks "
             "like.",
     "reject-default": "`reject` answers the SYN with an ICMP port-unreachable, which the "
-                      "client's TCP turns into \"connection refused\" at once — the same thing "
-                      "a closed port produces.",
+                      "client's TCP turns into \"connection refused\" at once — the same "
+                      "error a closed port gives, although a closed TCP port answers with a RST "
+                      "instead: the difference shows on the wire, not in the application.",
     "reject-tcp-reset": "`reject with tcp reset` answers with a TCP RST, exactly what the "
                         "kernel sends for a closed port; the client can't tell the two apart.",
     "reject-host-unreach": "The ICMP host-unreachable makes the client report \"No route to "
@@ -674,8 +675,10 @@ DNS_WHY: dict[str, Any] = {
                            "doesn't exist itself. Wildcards make every typo resolve — and "
                            "make inventories from DNS unreliable."),
     "wildcard-existing": lambda r: (f"**NODATA (status {r['status']}, no answer):** "
-                                    "`build.dev.corp.example` exists — it has an MX record — "
-                                    "and a wildcard only applies to names that don't exist. "
+                                    "the NOERROR with no answer itself says "
+                                    "`build.dev.corp.example` exists (with records of some "
+                                    "other type), and a wildcard only applies to names that "
+                                    "don't exist. "
                                     "So the A query gets no answer even though `*.dev` has an "
                                     "A record."),
     "axfr-allowed": lambda r: (f"**The whole zone — {r['axfr_records']} records**, from the "
@@ -683,7 +686,8 @@ DNS_WHY: dict[str, Any] = {
                                "with the SOA). This client is allowed by `allow-transfer`. A "
                                "zone transfer hands out a complete map of names and "
                                "addresses, so only secondary servers should be allowed."),
-    "axfr-refused": lambda r: ("**`allow-transfer` names 10.20.0.2 only.** From 10.20.0.66 "
+    "axfr-refused": lambda r: ("**BIND's transfer ACL (`allow-transfer`) evidently admits "
+                               "10.20.0.2 but not 10.20.0.66.** From 10.20.0.66 "
                                "BIND refuses the transfer and dig prints `"
                                + (r.get("error") or "Transfer failed.") + "`. Same query, "
                                "different source address — exactly how transfer ACLs should "
@@ -701,7 +705,7 @@ DNS_WHY: dict[str, Any] = {
         f"`{x.split()[5]}` (preference {x.split()[4]})" for x in
         sorted(r["answer"], key=lambda x: int(x.split()[4]))) + "** — the lowest preference "
         "number is tried first; the other is the fallback."),
-    "truncated": lambda r: (f"**`tc` = truncated** (flags `{r['flags']}`): the 40-address "
+    "truncated": lambda r: (f"**`tc` = truncated** (flags `{r['flags']}`): the full "
                             "answer doesn't fit in the 512-byte UDP response this query "
                             "allowed, so the server sent a partial reply and set TC. A client "
                             "must retry over TCP — dig does that by default (`+ignore` stopped "
