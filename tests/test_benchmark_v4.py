@@ -324,6 +324,19 @@ def test_controls_and_traps_never_share_an_artifact() -> None:
     assert not flags("real_flag") & flags("wrong_function")
 
 
+def test_a_question_repeats_only_over_different_evidence() -> None:
+    """Twin log items share a question by design; anywhere else a repeated question
+    would be a duplicate item."""
+    by_q: dict[str, list[BenchmarkItem]] = defaultdict(list)
+    for it in _items():
+        by_q[it.question].append(it)
+    repeated = {q: g for q, g in by_q.items() if len(g) > 1}
+    assert repeated, "expected the log templates to repeat questions"
+    for q, group in repeated.items():
+        assert all(it.evidence for it in group), q
+        assert len({it.evidence for it in group}) == len(group), q
+
+
 def test_every_item_names_its_template() -> None:
     for it in _items():
         assert sum(t.startswith("tpl:") for t in it.tags) == (0 if it.scorer == "mcq" else 1), it.id

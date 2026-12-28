@@ -114,6 +114,16 @@ def main() -> int:
         same = sorted(p[:60] for p, c in prompts.items() if c > 1)
         if same:
             problems.append(f"identical rendered prompts: {same}")
+        # A question may repeat only over different evidence (a log's twin items).
+        by_q: dict[str, list] = {}
+        for i in items:
+            by_q.setdefault(i.question, []).append(i)
+        repeated = {q: g for q, g in by_q.items() if len(g) > 1}
+        print(f"\nRepeated question strings: {len(repeated)} "
+              f"({sum(len(g) for g in repeated.values())} items)")
+        for q, g in repeated.items():
+            if any(not i.evidence for i in g) or len({i.evidence for i in g}) < len(g):
+                problems.append(f"question repeated without distinct evidence: {q[:60]!r}")
     elif near:
         problems.append(f"near-duplicate question pairs present: {near}")
     if missing_meta:

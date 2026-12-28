@@ -50,6 +50,15 @@ def alias_conflicts(reg: FactRegistry, index: AttackIndex) -> dict[str, list[str
     return out
 
 
+#: Errors reviewed and kept on purpose, as (key, check). MITRE renamed both techniques;
+#: the registry keeps the old names so `builder_v2` still reproduces the frozen sft_v0.2,
+#: and sft_v0.3 answers use the current names (docs/training/sft_v0.3.md §3.1). The CLI
+#: reports these as reviewed and exits 0; tests/test_attack_index.py requires the
+#: registry's errors to be exactly this set, so a new error or a fixed one shows up.
+REVIEWED_FINDINGS: frozenset[tuple[str, str]] = frozenset(
+    {("masquerading", "name"), ("remote_access_software", "name")})
+
+
 @dataclass(frozen=True)
 class Finding:
     key: str

@@ -1243,9 +1243,9 @@ def export(result: BuildResult, out_dir: str | Path = "data") -> dict[str, Any]:
     dev_text = "".join(json.dumps(d, ensure_ascii=False) + "\n" for d in result.dev)
     dev_path.write_text(dev_text, encoding="utf-8")
     report = build_report(result)
-    report["sha256"] = {
-        str(train_path): hashlib.sha256(train_text.encode("utf-8")).hexdigest(),
-        str(dev_path): hashlib.sha256(dev_text.encode("utf-8")).hexdigest(),
+    report["sha256"] = {  # POSIX keys, so the report is the same file on every OS
+        train_path.as_posix(): hashlib.sha256(train_text.encode("utf-8")).hexdigest(),
+        dev_path.as_posix(): hashlib.sha256(dev_text.encode("utf-8")).hexdigest(),
     }
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report

@@ -3,8 +3,9 @@
 > **Status: every family is at target, and `data/training/sft_v0.3.report.json` now
 > reports `"ready_for_training": true`.** 1,528 rows (1,417 new, 111 reused from v0.2) plus
 > a 44-item held-out dev set; all fifteen families sit between their target and +15%. That
-> flag covers the *mixture* only: before training exp-003, finish the steps in §5
-> (pre-register the experiment, confirm the CVE Terms of Use).
+> flag covers the *mixture* only; it is not a go-ahead. exp-003 is pre-registered
+> (`docs/experiments/exp-003.md`): its §6 bar and gates decide the run. Still open before
+> distribution: confirm the CVE Terms of Use (§5).
 >
 > **ATT&CK release: pinned to v18.1** (owner decision, 2026-12-26; see §3.1 and
 > `docs/decisions.md`), the release the registry and the frozen benchmarks assume.
@@ -18,7 +19,8 @@ python -m gemma_cyber.data.builder_v3        # -> data/training/sft_v0.3.jsonl,
 python scripts/validate_dataset.py --dataset data/training/sft_v0.3.jsonl \
     --check-contamination data/evaluation/benchmark_v1.jsonl \
     data/evaluation/benchmark_v2.jsonl data/evaluation/benchmark_v3.jsonl
-python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK index
+python scripts/verify_fact_registry.py       # registry vs the pinned ATT&CK index; exits 0
+                                             #   with the 2 reviewed name findings (§3.1)
 pytest tests/test_builder_v3.py tests/test_attack_index.py tests/test_hallucination_v3.py \
        tests/test_log_family_v3.py tests/test_ctf_family_v3.py tests/test_evidence_family_v3.py \
        tests/test_ad_family_v3.py tests/test_crypto_family_v3.py \

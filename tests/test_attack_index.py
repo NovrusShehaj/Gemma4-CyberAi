@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from gemma_cyber.knowledge.attack_index import AttackIndex, index_from_stix, load_attack_index
 from gemma_cyber.knowledge.facts import load_fact_registry
-from gemma_cyber.knowledge.verify import verify_registry
+from gemma_cyber.knowledge.verify import REVIEWED_FINDINGS, verify_registry
 
 
 def _ap(stix_id: str, ext: str, name: str, phases: list[str], **extra) -> dict:
@@ -80,7 +80,7 @@ def test_committed_index_is_the_pinned_release_with_attribution() -> None:
 #: before v18.1; they are left in the registry so builder_v2 still reproduces the
 #: frozen sft_v0.2 exactly (builder_v3 reads names from the index instead). Any NEW
 #: finding fails this test.
-KNOWN_FINDINGS = {("masquerading", "name"), ("remote_access_software", "name")}
+KNOWN_FINDINGS = set(REVIEWED_FINDINGS)
 
 
 def test_registry_matches_mitre_except_reviewed_findings() -> None:
