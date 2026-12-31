@@ -4,21 +4,28 @@ from __future__ import annotations
 
 import hashlib
 import json
+import platform
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+from gemma_cyber.training import exp003 as exp003_mod
 from gemma_cyber.training.exp003 import (
     CHECKPOINT_STEPS,
     CONFIG_REL,
     DATASET_REL,
     EXP_REL,
+    OVERWRITE_RC,
+    REFERENCE_WEIGHTS_REL,
     REGISTERED_MLX_SHA256,
     REGISTERED_SHA256,
     REGISTERED_TOTAL,
     REGISTERED_TRAIN,
     REGISTERED_VALID,
     arm_model,
+    check_reference_arm,
     check_training_config,
     command_plan,
     compare_registered_hashes,
@@ -26,10 +33,14 @@ from gemma_cyber.training.exp003 import (
     expected_iters,
     jsonl_id_diff,
     load_training_config,
+    main,
     missing_gate_paths,
     padded_step,
     prepare_mlx_splits,
+    refuse_or_log_overwrite,
     repo_root,
+    run_gates,
+    run_select,
     select_checkpoint,
     sha256_file,
     train_command,
@@ -120,7 +131,7 @@ def test_checkpoint_selection_prefers_higher_rate_then_earlier_epoch() -> None:
 
 def test_command_plan_is_the_registered_three_arm_loop() -> None:
     train = train_command(REPO)
-    assert train[-4:] == ["-c", str(REPO / CONFIG_REL), "--epochs", "3"]
+    assert train[-5:] == ["-c", str(REPO / CONFIG_REL), "--epochs", "3", "--skip-fuse"]
     assert "train_mlx_lora.py" in train[1]
     validate = validate_dataset_command(REPO)
     joined = " ".join(validate)
@@ -169,3 +180,96 @@ def test_ready_for_training_report_matches_pin() -> None:
     assert report["ready_for_training"] is True
     assert report["total"] == REGISTERED_TOTAL
     assert report["sha256"][DATASET_REL] == REGISTERED_SHA256[DATASET_REL]
+
+
+def test_jsonl_id_diff_raises_on_invalid_json(tmp_path: Path) -> None:
+    bad = tmp_path / "bad.jsonl"
+    ok = tmp_path / "ok.jsonl"
+    bad.write_text("{not json}\n", encoding="utf-8")
+    ok.write_text('{"id": "x"}\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="invalid JSON"):
+        jsonl_id_diff(bad, ok)
+    missing = tmp_path / "missing-id.jsonl"
+    missing.write_text('{"x": 1}\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="missing 'id'"):
+        jsonl_id_diff(missing, ok)
+
+
+def test_missing_pinned_file_is_not_ok(tmp_path: Path) -> None:
+    checks = compare_registered_hashes(tmp_path)
+    assert checks
+    assert all(c.missing and not c.ok and c.actual == "" for c in checks)
+
+
+def test_overwrite_refused_without_force(tmp_path: Path) -> None:
+    selection = tmp_path / EXP_REL / "selection.json"
+    selection.parent.mkdir(parents=True)
+    selection.write_text("{}\n", encoding="utf-8")
+    assert refuse_or_log_overwrite(tmp_path, "select", force=False) == OVERWRITE_RC
+    assert refuse_or_log_overwrite(tmp_path, "select", force=True) == 0
+    assert selection.is_file()
+
+
+def test_check_reference_arm_hash_mismatch(tmp_path: Path) -> None:
+    weights = tmp_path / REFERENCE_WEIGHTS_REL
+    weights.parent.mkdir(parents=True)
+    weights.write_bytes(b"not-the-fused-ep3-weights")
+    problems = check_reference_arm(tmp_path)
+    assert problems
+    assert "expected" in problems[0]
+    assert "got" in problems[0]
+
+
+def test_run_select_mocked_picks_earlier_epoch_on_tie(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    (tmp_path / EXP_REL).mkdir(parents=True)
+    rates = {337: 0.50, 674: 0.80, 1011: 0.80}
+
+    def fake_rate(path: Path) -> float:
+        step = int(path.parent.parent.name.split("-")[1])
+        return rates[step]
+
+    monkeypatch.setattr(exp003_mod, "stage_checkpoint_adapter", lambda repo, step: repo / "x")
+    monkeypatch.setattr(exp003_mod, "_run", lambda cmd, *, cwd: 0)
+    monkeypatch.setattr(exp003_mod, "read_pass_rate", fake_rate)
+    assert run_select(tmp_path, dry_run=False) == 0
+    selection = json.loads((tmp_path / EXP_REL / "selection.json").read_text(encoding="utf-8"))
+    assert selection["selected_step"] == 674
+    assert selection["scores"][-1]["pass_rate"] == 0.80
+
+
+def _copy_pin_files(dest: Path) -> None:
+    for rel in (
+        DATASET_REL,
+        CONFIG_REL,
+        "data/evaluation/benchmark_v4.jsonl",
+        "data/knowledge/benchmark_v4_ledger.json",
+    ):
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((REPO / rel).read_bytes())
+
+
+def test_runner_reports_hash_mismatch_without_rewriting(tmp_path: Path) -> None:
+    _copy_pin_files(tmp_path)
+    dataset = tmp_path / DATASET_REL
+    original = dataset.read_bytes()
+    dataset.write_bytes(original + b"\n")
+    rc = main(["--stage", "train", "--dry-run", "--repo", str(tmp_path)])
+    assert rc == 1
+    assert dataset.read_bytes() == original + b"\n"
+
+
+def test_real_train_stage_requires_reference_arm(tmp_path: Path) -> None:
+    _copy_pin_files(tmp_path)
+    rc = main(["--stage", "train", "--repo", str(tmp_path)])
+    assert rc == 2
+
+
+def test_gates_report_uses_platform_suffix(tmp_path: Path) -> None:
+    (tmp_path / EXP_REL).mkdir(parents=True)
+    rc = run_gates(tmp_path, skip_pytest=True, write_report=True)
+    assert rc != 0
+    assert (tmp_path / EXP_REL / f"gates.{platform.system()}.json").is_file()
+    assert not (tmp_path / EXP_REL / "gates.json").exists()

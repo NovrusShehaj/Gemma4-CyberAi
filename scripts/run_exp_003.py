@@ -8,6 +8,7 @@ experiments/exp-003-gemma3-4b-mlxlora-r16-sftv03/CHECKLIST.md.
     python scripts/run_exp_003.py              # Mac: full registered run
     python scripts/run_exp_003.py --dry-run    # gates + print remaining commands
     python scripts/run_exp_003.py --stage gates
+    python scripts/run_exp_003.py --force      # overwrite existing adapters/eval
     make exp-003
 """
 
