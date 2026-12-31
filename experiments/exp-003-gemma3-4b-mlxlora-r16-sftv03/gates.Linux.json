@@ -1,0 +1,80 @@
+{
+  "experiment": "exp-003",
+  "timestamp_utc": "2026-12-31T07:55:07.772502+00:00",
+  "platform": "Linux",
+  "checks": {
+    "paths": {
+      "ok": true,
+      "missing": []
+    },
+    "hashes": [
+      {
+        "relpath": "data/training/sft_v0.3.jsonl",
+        "expected": "d8676ce17f8cb2cdc065268cc7de3ffed5135637b606a22bff91ac8e38486a27",
+        "actual": "d8676ce17f8cb2cdc065268cc7de3ffed5135637b606a22bff91ac8e38486a27",
+        "missing": false,
+        "ok": true
+      },
+      {
+        "relpath": "data/evaluation/benchmark_v4.jsonl",
+        "expected": "6018f6b115f85d148b9c0fd31b782dd2eb1771aabfe53df5636061f476a353f6",
+        "actual": "6018f6b115f85d148b9c0fd31b782dd2eb1771aabfe53df5636061f476a353f6",
+        "missing": false,
+        "ok": true
+      },
+      {
+        "relpath": "data/knowledge/benchmark_v4_ledger.json",
+        "expected": "a987ddcf1e7b06295bc23a156c32a7ffd07f76a33e90882d464c24c5aa6db928",
+        "actual": "a987ddcf1e7b06295bc23a156c32a7ffd07f76a33e90882d464c24c5aa6db928",
+        "missing": false,
+        "ok": true
+      }
+    ],
+    "config": {
+      "ok": true,
+      "problems": []
+    },
+    "ready_for_training": {
+      "ok": true,
+      "problems": []
+    },
+    "benchmark_artifacts": {
+      "ok": true,
+      "problems": []
+    },
+    "mlx_split": {
+      "ok": true,
+      "counts": {
+        "train": 1348,
+        "valid": 180,
+        "total": 1528
+      },
+      "iters": 1011,
+      "hashes": [
+        {
+          "relpath": "MLX train.jsonl",
+          "expected": "c9a352f237dc113979f45861ccb3f4328c8b042bfcadbe508ad2a4c2c781050f",
+          "actual": "c9a352f237dc113979f45861ccb3f4328c8b042bfcadbe508ad2a4c2c781050f",
+          "missing": false,
+          "ok": true
+        },
+        {
+          "relpath": "MLX valid.jsonl",
+          "expected": "a28bf92e2f6de3e6c286e415615d2ecc38c3d9ff5e5b14056b810a64e5234994",
+          "actual": "a28bf92e2f6de3e6c286e415615d2ecc38c3d9ff5e5b14056b810a64e5234994",
+          "missing": false,
+          "ok": true
+        }
+      ]
+    },
+    "validate_dataset": {
+      "ok": true,
+      "returncode": 0
+    },
+    "pytest": {
+      "ok": true,
+      "returncode": 0
+    }
+  },
+  "ok": true
+}

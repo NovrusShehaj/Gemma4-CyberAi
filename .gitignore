@@ -68,3 +68,6 @@ experiments/**/raw_outputs/
 experiments/**/fused_model/
 experiments/**/fused_*_4bit/
 experiments/**/fused_ep*/
+# exp-003 per-epoch fuse dirs (tokenizer.json etc. are tens of MB).
+experiments/**/ckpt-*/fused/
+experiments/**/ckpt-*/adapter/

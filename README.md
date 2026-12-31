@@ -10,7 +10,8 @@ A cybersecurity-specialized language model built on Google's open-weight **`gemm
 > every targeted objective failed, including the flagship Kerberoasting trap.
 > A valid negative result with goalposts unchanged
 > ([`RESULTS.md`](experiments/exp-002r-gemma3-cyber-v0.2/RESULTS.md)); next is
-> exp-003 / `sft_v0.3`.
+> exp-003 / `sft_v0.3` (`python scripts/run_exp_003.py` on Apple Silicon;
+> [`CHECKLIST.md`](experiments/exp-003-gemma3-4b-mlxlora-r16-sftv03/CHECKLIST.md)).
 > See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap, rationale, risks, and safety model.
 
 This project is for **education, CTFs, defensive security, systems you own, and explicitly authorized testing only.** See [Safety](#safety).
