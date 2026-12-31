@@ -28,6 +28,7 @@ import math
 import subprocess
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import yaml
@@ -37,6 +38,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from gemma_cyber.training.mlx_data import build_mlx_dataset  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
+
+_MLX_LM: ModuleType | None
+try:
+    import mlx.core  # noqa: F401
+    import mlx_lm as mlx_lm_mod
+except ImportError:
+    _MLX_LM = None
+else:
+    _MLX_LM = mlx_lm_mod
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
@@ -58,19 +68,27 @@ def main() -> int:
     source = cfg.pop("_source_dataset")
     val_fraction = float(cfg.pop("_val_fraction", 0.12))
     data_dir = REPO / cfg["data"]
+    source_path = Path(source)
+    if not source_path.is_absolute():
+        source_path = REPO / source_path
+    if not source_path.is_file():
+        print(f"ERROR: source dataset not found: {source_path}", file=sys.stderr)
+        return 2
 
     print("=" * 64)
     print("MLX-LoRA training —", args.config.name)
     print("=" * 64)
 
-    try:
-        import mlx.core  # noqa: F401
-        import mlx_lm  # noqa: F401
-    except ImportError:
-        print("ERROR: mlx / mlx-lm not installed. `pip install mlx-lm` (Apple Silicon only).", file=sys.stderr)
+    mlx_ok = _MLX_LM is not None
+    if not args.dry_run and not mlx_ok:
+        print(
+            "ERROR: mlx / mlx-lm not installed. "
+            "`pip install mlx-lm` (Apple Silicon only).",
+            file=sys.stderr,
+        )
         return 3
 
-    manifest = build_mlx_dataset(REPO / source, data_dir, val_fraction=val_fraction)
+    manifest = build_mlx_dataset(source_path, data_dir, val_fraction=val_fraction)
     counts: dict[str, int] = manifest["counts"]
     print(f"data: {counts['train']} train / {counts['valid']} valid  ->  {data_dir}")
 
@@ -89,7 +107,14 @@ def main() -> int:
     print(f"materialised mlx config -> {materialised}")
 
     if args.dry_run:
-        print("\nDRY RUN OK. Data prepared, config materialised, mlx-lm importable.")
+        if mlx_ok:
+            print("\nDRY RUN OK. Data prepared, config materialised, mlx-lm importable.")
+        else:
+            print("\nDRY RUN OK. Data prepared, config materialised.")
+            print(
+                "NOTE: mlx / mlx-lm not installed (expected off Apple Silicon). "
+                "Training still needs a Mac."
+            )
         return 0
 
     adapter_path = REPO / cfg["adapter_path"]
@@ -125,9 +150,9 @@ def main() -> int:
 
     print("\n" + "=" * 64)
     print("DONE. Fused model:", fused_dir)
-    print("Register the candidate with Ollama:")
-    print(f'  printf \'FROM {fused_dir}\\n\' > /tmp/Modelfile.v0.2 && \\')
-    print("  ollama create gemma3-cyber:v0.2 -f /tmp/Modelfile.v0.2")
+    print("Register a passing candidate with Ollama only after the eval bar:")
+    print(f"  printf 'FROM {fused_dir}\\n' > /tmp/Modelfile.candidate && \\")
+    print("  ollama create <candidate-tag> -f /tmp/Modelfile.candidate")
     print("=" * 64)
     return 0
 

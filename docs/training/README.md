@@ -21,6 +21,12 @@ the first run and how the pipeline was hardened against them.
 > `scripts/train_mlx_lora.py` + `configs/training/mlx_lora_gemma3_4b_v0.2.yaml` +
 > `configs/training/requirements-train-mlx.txt`; evaluate a fused MLX model with
 > `scripts/run_baseline_mlx.py`.
+>
+> **exp-003 (pre-registered, not yet trained):** one-command Mac run is
+> `python scripts/run_exp_003.py` (or `make exp-003`). Config
+> `configs/training/mlx_lora_gemma3_4b_v0.3.yaml`, dataset `sft_v0.3.jsonl`.
+> Checklist: `experiments/exp-003-gemma3-4b-mlxlora-r16-sftv03/CHECKLIST.md`.
+> Do not change the §6 bar.
 
 ---
 
