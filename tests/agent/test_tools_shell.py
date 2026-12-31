@@ -213,33 +213,16 @@ def test_stdin_is_closed_so_a_command_cannot_block_on_input(ctx) -> None:
 # output until the process ended, so `yes` grew the agent by ~0.5 GB/s until the
 # 60 s timeout. These tests pin the capture itself.
 
-class _EndlessPipe:
-    """A pipe that would produce `chunks` * 64 KiB; counts what was read."""
-
-    def __init__(self, chunks: int) -> None:
-        self.remaining = chunks
-        self.closed = False
-
-    def read1(self, size: int) -> bytes:
-        if self.remaining == 0:
-            return b""
-        self.remaining -= 1
-        return b"y" * size
-
-    def close(self) -> None:
-        self.closed = True
-
-
-def test_drain_keeps_only_the_limit_but_counts_everything() -> None:
-    from gemma_cyber.agent.tools.shell import _Capture, _drain
+def test_capture_keeps_only_the_limit_but_counts_everything() -> None:
+    from gemma_cyber.agent.tools.shell import _Capture
 
     sink = _Capture()
-    pipe = _EndlessPipe(chunks=800)
-    _drain(pipe, 4096, sink)  # ~50 MB through the reader
+    chunk = b"y" * 65536
+    for _ in range(800):  # ~50 MB total through bounded capture
+        sink.append(chunk, 4096)
     assert len(sink.data) == 4096
     assert sink.total == 800 * 65536
     assert sink.truncated
-    assert pipe.closed, "the reader owns its pipe and must close it at EOF"
 
 
 def test_huge_output_completes_and_is_reported_as_truncated(ctx) -> None:
@@ -294,6 +277,7 @@ def test_a_descendant_that_escapes_the_kill_cannot_hang_the_tool(ctx, tmp_path) 
     reader holds inside read1(), so a 0.5 s timeout took as long as the
     descendant lived (found in review of #4; reproduced at 8 s for an 8 s sleeper)."""
     import signal
+    import threading
 
     pid_file = tmp_path / "escaped.pid"
     script = (
@@ -303,11 +287,18 @@ def test_a_descendant_that_escapes_the_kill_cannot_hang_the_tool(ctx, tmp_path) 
         f"pathlib.Path(r'{pid_file}').write_text(str(child.pid))\n"
     )
     ctx.shell_timeout_s = 0.5
+    # Warm up code paths before checking our pipe and reader ownership.
+    ShellExecTool().run(ShellArgs(argv=[sys.executable, "-c", "print('warm-up')"]), ctx)
+    baseline_fds = len(os.listdir("/dev/fd"))
+    baseline_threads = set(threading.enumerate())
     started = time.monotonic()
     try:
         with pytest.raises(CommandTimeout):
             ShellExecTool().run(ShellArgs(argv=[sys.executable, "-c", script]), ctx)
+        assert pid_file.is_file(), "fixture must have started its bounded sleeper"
         assert time.monotonic() - started < 5, "shell.exec waited for the escaped descendant"
+        assert len(os.listdir("/dev/fd")) <= baseline_fds, "aborted call retained pipes"
+        assert set(threading.enumerate()) <= baseline_threads, "aborted call retained readers"
     finally:
         if pid_file.exists():
             try:
@@ -317,7 +308,7 @@ def test_a_descendant_that_escapes_the_kill_cannot_hang_the_tool(ctx, tmp_path) 
 
 
 def test_pipes_are_closed_after_every_run(ctx) -> None:
-    """The readers own and close their pipes; repeated runs must not leak fds."""
+    """Repeated runs close their owned pipes; no file descriptor leak."""
     def open_fds() -> int:
         return len(os.listdir("/dev/fd"))
 
@@ -327,3 +318,91 @@ def test_pipes_are_closed_after_every_run(ctx) -> None:
     for _ in range(20):
         tool.run(ShellArgs(argv=[sys.executable, "-c", "print('x')"]), ctx)
     assert open_fds() - before <= 2
+
+
+def test_termination_escalates_owned_group_before_reaping(monkeypatch) -> None:
+    """Mock group signals: a reaped direct child must not cut escalation short."""
+    import signal
+    from unittest.mock import MagicMock
+
+    from gemma_cyber.agent.tools import shell
+
+    process = MagicMock()
+    process.pid = 12345
+    process.returncode = None
+    operations: list[tuple[int, signal.Signals] | str] = []
+    monkeypatch.setattr(shell.os, "killpg", lambda pid, sig: operations.append((pid, sig)))
+    monkeypatch.setattr(shell.time, "sleep", lambda _seconds: None)
+    process.wait.side_effect = lambda **_kwargs: operations.append("wait")
+    ShellExecTool._terminate(process)
+    assert operations == [(12345, signal.SIGTERM), (12345, signal.SIGKILL), "wait"]
+    process.poll.assert_not_called()
+
+
+def test_already_reaped_leader_is_not_signalled(monkeypatch) -> None:
+    from unittest.mock import MagicMock
+
+    from gemma_cyber.agent.tools import shell
+
+    process = MagicMock(returncode=0)
+    killpg = MagicMock()
+    monkeypatch.setattr(shell.os, "killpg", killpg)
+    ShellExecTool._terminate(process)
+    killpg.assert_not_called()
+    process.kill.assert_not_called()
+
+
+def test_capture_setup_failure_terminates_child_and_closes_pipes(ctx, monkeypatch) -> None:
+    """Fail during supervision setup, after spawning only a benign sleeper."""
+    from gemma_cyber.agent.tools import shell
+
+    real_popen = shell.subprocess.Popen
+    children = []
+
+    def capture_proc(*args, **kwargs):
+        child = real_popen(*args, **kwargs)
+        children.append(child)
+        return child
+
+    def setup_error(*_args, **_kwargs):
+        raise OSError("synthetic selector setup failure")
+
+    monkeypatch.setattr(shell.subprocess, "Popen", capture_proc)
+    monkeypatch.setattr(shell.selectors, "DefaultSelector", setup_error)
+    with pytest.raises(ToolError, match="output capture failed"):
+        ShellExecTool().run(ShellArgs(argv=[sys.executable, "-c", "import time; time.sleep(5)"]), ctx)
+    assert len(children) == 1
+    child = children[0]
+    assert child.returncode is not None
+    assert child.stdout is not None and child.stderr is not None
+    assert child.stdout.closed and child.stderr.closed
+
+
+def test_cancelled_before_spawn_creates_no_child(ctx, monkeypatch) -> None:
+    from unittest.mock import MagicMock
+
+    from gemma_cyber.agent.tools import shell
+
+    popen = MagicMock()
+    monkeypatch.setattr(shell.subprocess, "Popen", popen)
+    ctx.cancel.cancel()
+    with pytest.raises(UserCancelled):
+        ShellExecTool().run(ShellArgs(argv=[sys.executable, "-c", "print('not run')"]), ctx)
+    popen.assert_not_called()
+
+
+def test_unsupported_process_supervision_fails_closed(ctx, monkeypatch) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from gemma_cyber.agent.tools import shell
+
+    popen = MagicMock()
+    monkeypatch.setattr(shell, "os", SimpleNamespace(name="nt"))
+    monkeypatch.setattr(shell.subprocess, "Popen", popen)
+    args = ShellArgs(argv=[sys.executable, "-c", "print('not run')"])
+    with pytest.raises(ToolError, match="POSIX process supervision"):
+        ShellExecTool()._spawn(
+            args.argv or [], cwd=ctx.workspace.root, env={}, timeout=1.0, ctx=ctx, args=args
+        )
+    popen.assert_not_called()

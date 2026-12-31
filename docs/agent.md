@@ -50,8 +50,8 @@ Installing the base package does **not** enable tools. A base install still has 
 `gemma4` binary; it prints how to install the extra and exits non-zero.
 
 Platforms: **macOS and Linux are supported and tested.** Windows is P1 and not
-yet exercised — process-group termination and the `/bin/sh` path are POSIX
-assumptions; the shell tests skip there.
+yet exercised; `shell.exec` fails closed there until equivalent process-tree
+supervision and nonblocking pipe capture are available.
 
 Requires a running Ollama (`ollama serve`) with a pulled model, or any
 OpenAI-compatible endpoint. Check with `gemma4 doctor`.
@@ -180,9 +180,14 @@ argv); `shell=True` appears nowhere.
 The child environment is built from an **allowlist** (`PATH`, `HOME`, `USER`,
 `TERM`, `LANG`, `LC_*`, `TMPDIR`, `VIRTUAL_ENV`, …) and re-checked against a
 credential denylist, so `AWS_*`, `SSH_*`, `GPG_*`, `*_API_KEY`, `*_TOKEN` and
-friends never reach a command. Commands run in a new session so a timeout or
-Ctrl+C kills the whole process group, not just the direct child. There is no
-PTY; interactive programs are refused rather than left hanging.
+friends never reach a command. On timeout or cancellation the tool signals the
+process group it created and reaps the direct child. Capture is nonblocking and
+owned by the call, so stalled pipes cannot retain reader threads or descriptors.
+Process groups and the workspace working-directory check are **not** an OS
+sandbox: they do not contain detached processes, filesystem access outside the
+working directory, or network access by a program. Run only authorized, trusted
+commands and use separate OS isolation for untrusted execution. There is no PTY;
+interactive programs are refused rather than left hanging.
 
 ### Defensive security tools
 

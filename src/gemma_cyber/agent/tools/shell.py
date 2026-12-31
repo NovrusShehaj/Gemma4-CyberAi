@@ -11,22 +11,24 @@ Design choices that are security decisions, not style:
   the codebase where a string becomes a command, and it is auditable.
 * **Environment is built from an allowlist**, not filtered from `os.environ`.
   A denylist misses the next credential variable someone invents.
-* **New session / process group**, so a cancel or timeout kills the whole tree —
-  ``make test`` that forked three children does not survive Ctrl+C.
+* **New session / process group**, so a cancel or timeout can terminate the
+  group we created. Detached descendants are not contained by process groups.
+* **Nonblocking pipe ownership** stays in the spawning thread, so neither a
+  stalled pipe nor an exceptional capture setup can leak agent reader threads.
 * **No PTY.** A pty would add an escape-sequence channel and Windows complexity
   for no MVP benefit; interactive commands are refused instead.
 """
 
 from __future__ import annotations
 
+import logging
 import os
+import selectors
 import shlex
 import signal
 import subprocess
-import threading
 import time
 from pathlib import Path
-from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -40,6 +42,8 @@ from gemma_cyber.agent.tools.base import Tool, ToolContext
 from gemma_cyber.agent.types import SideEffect, ToolResult
 
 __all__ = ["ShellArgs", "ShellExecTool", "build_child_env"]
+
+log = logging.getLogger(__name__)
 
 #: The only variables a child process inherits. Everything else is dropped,
 #: including anything added to the parent environment in the future.
@@ -59,12 +63,12 @@ ENV_DENY_SUBSTRINGS = (
 
 _MAX_ARGV = 64
 _MAX_COMMAND_CHARS = 4000
-#: Shared grace period for both pipe readers after a kill or cancel. Normally the
-#: pipes hit EOF within milliseconds of the group kill. A descendant that escaped
-#: the group (a setsid'd daemon) may hold a pipe open forever; its reader is a
-#: daemon thread that owns and closes the pipe itself, so we stop waiting.
-_READER_GRACE_AFTER_KILL_S = 0.5
-
+#: Bound both the TERM grace period and direct-child reaping. Pipe ownership
+#: is synchronous and nonblocking on supported POSIX hosts.
+_GROUP_TERM_GRACE_S = 0.25
+_REAP_GRACE_S = 0.5
+_POLL_S = 0.1
+_READ_CHUNK = 65_536
 
 def _stream_char_budget(ctx: ToolContext) -> int:
     """Characters of each stream shown to the model (see `_format`)."""
@@ -77,55 +81,26 @@ def _capture_limit_bytes(ctx: ToolContext) -> int:
 
 
 class _Capture:
-    """What one pipe produced: the first ``limit`` bytes, and how many there were."""
+    """What one pipe produced: the first capped bytes, and how many there were."""
 
     __slots__ = ("data", "total")
 
     def __init__(self) -> None:
-        self.data = b""
+        self.data = bytearray()
         self.total = 0
+
+    def append(self, chunk: bytes, limit: int) -> None:
+        self.total += len(chunk)
+        room = limit - len(self.data)
+        if room > 0:
+            self.data.extend(chunk[:room])
 
     @property
     def truncated(self) -> bool:
         return self.total > len(self.data)
 
 
-def _drain(stream: Any, limit: int, sink: _Capture) -> None:
-    """Read ``stream`` to EOF, keeping at most ``limit`` bytes in memory.
-
-    The rest is read and thrown away: the child must never block on a full
-    pipe, but `yes` must not be able to grow this process by ~0.5 GB/s either
-    (it did: `communicate()` buffered everything until the timeout fired).
-
-    This thread owns ``stream`` and closes it at EOF; nothing else may. A
-    ``BufferedReader.close()`` from another thread waits for the lock held here
-    inside ``read1()``, so it blocks until the writer exits — for a descendant
-    that escaped the process-group kill, that is as long as it lives.
-    """
-    kept = bytearray()
-    total = 0
-    read = getattr(stream, "read1", None) or stream.read
-    try:
-        while True:
-            chunk = read(65536)
-            if not chunk:
-                break
-            total += len(chunk)
-            room = limit - len(kept)
-            if room > 0:
-                kept += chunk[:room]
-    except (OSError, ValueError):  # defensive: the pipe is unusable
-        pass
-    finally:
-        sink.data = bytes(kept)
-        sink.total = total
-        try:
-            stream.close()
-        except (OSError, ValueError):  # pragma: no cover - already closed
-            pass
-
-
-def _decode(data: bytes) -> str:
+def _decode(data: bytes | bytearray) -> str:
     """Bytes -> text with the same newline handling `text=True` used to give."""
     return data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
 
@@ -285,18 +260,19 @@ class ShellExecTool(Tool):
         self, argv: list[str], *, cwd: Path, env: dict[str, str], timeout: float,
         ctx: ToolContext, args: ShellArgs,
     ) -> ToolResult:
-        popen_kwargs: dict[str, Any] = {}
-        if os.name == "nt":  # pragma: no cover - POSIX is the tested platform
-            popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-        else:
-            # New session => its own process group => killpg reaches grandchildren.
-            popen_kwargs["start_new_session"] = True
+        if os.name != "posix":
+            # Windows job-object/tree containment and pipe polling are not yet
+            # supported. Do not start a command we cannot safely supervise.
+            raise ToolError("shell.exec requires supported POSIX process supervision")
+        if ctx.cancel.is_cancelled():
+            raise UserCancelled("command cancelled")
 
         started = time.monotonic()
         try:
             process = subprocess.Popen(  # noqa: S603 - argv list, never shell=True
                 argv, cwd=str(cwd), env=env, stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE, **popen_kwargs,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                start_new_session=True, bufsize=0,
             )
         except FileNotFoundError as exc:
             raise ToolError(f"command not found: {argv[0]}") from exc
@@ -305,82 +281,98 @@ class ShellExecTool(Tool):
         except OSError as exc:
             raise ToolError(f"could not start command: {exc.strerror}") from exc
 
-        # One bounded reader per pipe, instead of communicate(), which buffers
-        # the whole output in memory and only gets capped when formatted.
-        limit = _capture_limit_bytes(ctx)
         out, err = _Capture(), _Capture()
-        readers = [
-            threading.Thread(target=_drain, args=(process.stdout, limit, out), daemon=True),
-            threading.Thread(target=_drain, args=(process.stderr, limit, err), daemon=True),
-        ]
-        for reader in readers:
-            reader.start()
-
+        limit = _capture_limit_bytes(ctx)
         deadline = started + timeout
         finished = False
         try:
-            # Done = the child exited AND both pipes hit EOF. A grandchild that
-            # still holds a pipe keeps the command running until the deadline,
-            # where the process-group kill ends it — same as before.
-            while True:
-                alive = [r for r in readers if r.is_alive()]
-                if alive:
-                    alive[0].join(timeout=0.1)
-                else:
-                    try:
-                        process.wait(timeout=0.1)
+            assert process.stdout is not None and process.stderr is not None
+            # This thread owns both pipes, and os.read never blocks. Even a
+            # surviving detached writer cannot retain our file descriptors or
+            # leave a daemon thread behind after an aborted call.
+            with selectors.DefaultSelector() as selector:
+                for stream, capture in ((process.stdout, out), (process.stderr, err)):
+                    fd = stream.fileno()
+                    os.set_blocking(fd, False)
+                    selector.register(fd, selectors.EVENT_READ, capture)
+
+                while True:
+                    if ctx.cancel.is_cancelled():
+                        raise UserCancelled("command cancelled")
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise CommandTimeout(f"command exceeded {timeout:.0f}s")
+                    wait = min(_POLL_S, remaining)
+                    if not selector.get_map():
+                        # Both streams hit EOF. Wait for the direct child with
+                        # a short bound so cancellation stays responsive.
+                        try:
+                            process.wait(timeout=wait)
+                        except subprocess.TimeoutExpired:
+                            continue
+                        finished = True
                         break
-                    except subprocess.TimeoutExpired:
-                        pass
-                if not any(r.is_alive() for r in readers) and process.poll() is not None:
-                    break
-                if ctx.cancel.is_cancelled():
-                    self._terminate(process)
-                    raise UserCancelled("command cancelled") from None
-                if time.monotonic() >= deadline:
-                    self._terminate(process)
-                    raise CommandTimeout(
-                        f"command exceeded {timeout:.0f}s and its process group was killed"
-                    ) from None
-            finished = True
+                    for key, _ in selector.select(timeout=wait):
+                        try:
+                            chunk = os.read(key.fd, _READ_CHUNK)
+                        except BlockingIOError:
+                            continue
+                        if not chunk:
+                            selector.unregister(key.fd)
+                        else:
+                            key.data.append(chunk, limit)
+        except OSError as exc:
+            raise ToolError("command output capture failed") from exc
         finally:
-            if process.poll() is None:  # pragma: no cover - belt and braces
-                self._terminate(process)
-            if finished:
-                # Both pipes already hit EOF; the readers have closed them.
-                for reader in readers:
-                    reader.join()
-            else:
-                # Killed, cancelled, or unwinding. One shared, bounded grace
-                # period; never close a pipe here (see `_drain`) — a reader still
-                # blocked on a pipe held by an escaped descendant just lives on,
-                # draining and discarding, and closes it at EOF.
-                grace_end = time.monotonic() + _READER_GRACE_AFTER_KILL_S
-                for reader in readers:
-                    reader.join(timeout=max(0.0, grace_end - time.monotonic()))
+            try:
+                if not finished:
+                    self._terminate(process)
+            finally:
+                # No concurrent buffered reader holds a stream lock.
+                for owned_pipe in (process.stdout, process.stderr):
+                    if owned_pipe is not None:
+                        owned_pipe.close()
 
         duration_ms = int((time.monotonic() - started) * 1000)
         return self._format(process.returncode, out, err, args, ctx, duration_ms)
 
     @staticmethod
     def _terminate(process: subprocess.Popen[bytes]) -> None:
-        """SIGTERM the group, then SIGKILL what survives."""
+        """Signal only the group created at spawn, then reap the direct child."""
+        if process.returncode is not None:
+            # An already reaped leader's group identity is no longer assured.
+            return
+        # start_new_session made the child PID our group ID. Do not query the
+        # leader's current PGID or poll/reap it between TERM and KILL: it may
+        # already have exited while ordinary descendants are still alive.
         try:
-            if os.name == "nt":  # pragma: no cover - POSIX is the tested platform
-                process.kill()
-                return
-            group = os.getpgid(process.pid)
-            os.killpg(group, signal.SIGTERM)
-            for _ in range(20):
-                if process.poll() is not None:
-                    return
-                time.sleep(0.05)
-            os.killpg(group, signal.SIGKILL)
-        except (ProcessLookupError, PermissionError, OSError):
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            else:
+                try:
+                    time.sleep(_GROUP_TERM_GRACE_S)
+                finally:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+        except OSError:
+            # Group signalling failed. At least attempt direct-child cleanup.
             try:
                 process.kill()
-            except OSError:  # pragma: no cover - already gone
-                pass
+            except OSError:
+                log.warning("direct command termination failed")
+        finally:
+            try:
+                process.wait(timeout=_REAP_GRACE_S)
+            except subprocess.TimeoutExpired:
+                try:
+                    process.kill()
+                    process.wait(timeout=_REAP_GRACE_S)
+                except (OSError, subprocess.TimeoutExpired):
+                    log.warning("command leader could not be reaped after termination")
 
     def _format(
         self, code: int | None, out: _Capture, err: _Capture, args: ShellArgs,
